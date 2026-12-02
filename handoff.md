@@ -1,5 +1,34 @@
 # handoff.md - 多 Agent 交接紀錄
 
+## 2026-12-02 《我最○○的人》防敷衍三層防線、必選主角類型與六大主題差異化引導、Google 試算表正式接線與重整自動上傳
+- **執行人**：Antigravity Agent
+- **已推送 Commit**：
+  - `91d602b`：升級 PIRLS 46 格專屬提問、Step 2 修辭思考必選與 Step 3 四層必勾檢核。
+  - `3c9894b`：防敷衍寫作機制 v1（Step 1 分級字數門檻與動態追問小卡、Step 2 後半句親寫、Step 3 原創自主比例儀表板）。
+  - `9519f84`：防敷衍三層防線 v2、大綱後必選主角類型與六大主題四段差異化引導（含非校園開放情境修正）。
+  - `50a6a2c`：寫入《我最○○的人》專屬試算表 GAS Web App 網址、補齊完整欄位雲端讀寫，以及已登入學生重整即自動錯峰上傳機制。
+- **今日完成重點（[ocean-writing-adventure/index.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/index.html)、[preview-dev.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/preview-dev.html)、[sync_preview.py](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/sync_preview.py)）**：
+  1. **防敷衍 v2 三層防線全面收緊**：
+     - **Step 1**：提高各類空格最低字數（單格 ≥10、動作/事件 ≥8、形容/描寫 ≥6、稱謂名詞 ≥4、大師級 ≥12），導入 `countConcreteZh()` 具體語意密度檢核（攔截「他對我真的很好我很喜歡他」等空洞灌水句）、子字串閃躲／重複詞攔截，關閉初階偷懶後門，移除殘留《考試前後》分支卡。
+     - **Step 2**：移除可直接抄寫的完整示範句，改為 48 組方向提點（`optionPrompts`），新增 bi-gram / LCS 相似度 ≥60% 與連續 ≥10 字防抄襲判定、強制 ≥12 中文字且含具體細節。
+     - **Step 3**：新增重複抄句偵測、範文抄襲偵測、實質新增 ≥25 中文字＋具體細節檢核＋原創比例 ≥45%＋PIRLS 四層 4/4 全勾。
+  2. **大綱後強制必選「最○○的人」與六大主題 × 四段落差異化引導**：
+     - 移除預設 `"敬佩"`，讀完大綱後強制彈出不可跳過之 6 大主題卡片（`敬佩 / 感謝 / 喜歡 / 難忘 / 欣賞 / 想念`）＋自訂 1～4 字詞視窗。
+     - 新增 `getTopicProfile()` 與 `getTopicBlankGuidance()`，依學生所選主題動態切換抽屜羅盤橫幅、Step 1 逐格 `.guided-thinking-prompt`、placeholder、PIRLS L1～L4、大師題示、動態追問小卡公式、Step 2 修辭方向、Step 3 PIRLS L1～L4 與第四段 `{greet}` 結語。
+     - 全面解除「成長歲月／學校生活」校園綁定，改為開放涵蓋家人、遠方親友、鄰居與校外人物之生活情境。
+  3. **Google 試算表正式接線與課堂即刻補報到機制**：
+     - 查明學生登入卻未進試算表原因為 `DEFAULT_GAS_API_URL` 為空；寫入教師部署的獨立《我最○○的人》GAS Web App 網址。
+     - 新增 `hasLocalWork()` 與 `syncExistingLoginOnStartup()`：已登入學生重整（`F5`）後以 350～2350ms 隨機錯峰自動同步（失敗 3.5 秒後補送一次），若本機已有作答則直接上傳絕不被雲端空資料覆蓋，若本機尚無作答且雲端無舊檔亦立即寫入報到紀錄。
+     - 補齊 `ooWord`、`ooWordChosen`、`step2ExplicitChosen`、`pirlsCheckedState`、`step2StudentTails`、`step2EditedSentences`、`guidedSelections` 完整雲端儲存與跨機還原。
+     - 升級 [sync_preview.py](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/sync_preview.py)：`preview-dev.html` 預設維持嚴格防敷衍模式並可一鍵切換免驗證直通，且強制清空 `DEFAULT_GAS_API_URL` 並全面停用 `syncToCloud` / `loadFromCloud`，避免檢核測試汙染正式班級試算表。
+  4. **Git 鎖定檔修復**：清理 Google 雲端硬碟跨機同步產生的 `.git/refs/heads/main.lock`、`origin/main.lock`、`index (1).lock` 並安全對齊 `origin/main`。
+- **實測與資安驗證**：
+  - `node --check` 雙檔通過（`exit=0`）；全程以 **ego lite (`ego-browser`)** 實機驗證防敷衍攔截、六大主題動態引導切換、實連教師 GAS CORS（HTTP 200 `status: "ok"`）、有進度重整不覆蓋自動上傳、空白登入自動報到與 `preview-dev.html` 零外送隔離，全數通過並清理測試空間。
+  - 資安掃描通過：無 API Key、Token、私鑰、學生真實姓名、`*.xlsx` 或教材 `*.pdf` 進入版控。
+- **待接續事項**：
+  - 課堂確認全班 28 位同學重整後皆已顯示於試算表「📋 檢查全班 28 人登入狀態」，並視測試情況刪除 `test99` 測試列。
+  - 切換回 Mac 環境時，補同步 `2026-11-12`～`2026-12-02` 紀錄至 Obsidian 專案駕駛艙（`創作庫/115四上作文專案駕駛艙.md`）。
+
 ## 2026-11-19 《我最○○的人》海底探險全 5 站 1:1 概念圖精雕、四站寫作引導重寫、深海全景峽谷與免驗證檢核副本
 - **執行人**：Antigravity Agent
 - **本次完成重點（[ocean-writing-adventure/index.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/index.html)、[preview-dev.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/preview-dev.html)、[sync_preview.py](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/sync_preview.py)）**：
