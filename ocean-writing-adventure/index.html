@@ -6493,7 +6493,7 @@
         // ----------------------------------------------------
     // 2. 狀態管理器 (持久化支援)
     // ----------------------------------------------------
-    const DEFAULT_GAS_API_URL = ""; // 請貼入獨立新增的《我最○○的人》試算表 GAS Web App 網址
+    const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbzmBWSo8AW0xZP2y7uDeNOn3zkTmA7Xol8G52dh3uJlGPW-g7PEdJ0E8yahO03SH7Psiw/exec"; // 《我最○○的人》專屬試算表 GAS Web App 網址
 
     class IslandStateManager {
       constructor() {
@@ -6540,7 +6540,7 @@
         this.currentUser = localStorage.getItem("g4_ocean_current_user") || "";
         this.currentUserName = localStorage.getItem("g4_ocean_current_user_name") || "";
         this.currentUserAvatar = localStorage.getItem("g4_ocean_current_user_avatar") || "";
-        this.gasApiUrl = localStorage.getItem("g4_ocean_gas_api_url") || DEFAULT_GAS_API_URL;
+        this.gasApiUrl = (localStorage.getItem("g4_ocean_gas_api_url") || "").trim() || DEFAULT_GAS_API_URL;
         this.lastSyncTime = localStorage.getItem("g4_ocean_last_sync_time") || "";
         this.syncTimer = null;
         this.isSyncing = false;
@@ -6652,8 +6652,28 @@
         }
       }
 
+      hasLocalWork() {
+        if (this.ooWordChosen && this.ooWord) return true;
+        if (Array.isArray(this.paragraphs) && this.paragraphs.some(p => p && String(p).trim().length > 0)) return true;
+        if (Array.isArray(this.guidedSelections)) {
+          for (const g of this.guidedSelections) {
+            if (!g) continue;
+            for (const k of Object.keys(g)) {
+              const blanks = g[k]?.blanks;
+              if (blanks && Object.values(blanks).some(v => String(v || "").trim().length > 0)) return true;
+            }
+          }
+        }
+        if (Array.isArray(this.step2StudentTails)) {
+          for (const t of this.step2StudentTails) {
+            if (t && Object.values(t).some(v => String(v || "").trim().length > 0)) return true;
+          }
+        }
+        return false;
+      }
+
       syncToCloud(debounceMs = 0) {
-        if (!this.currentUser || !this.gasApiUrl) return;
+        if (!this.currentUser || !this.gasApiUrl) return Promise.resolve(false);
         if (this.syncTimer) clearTimeout(this.syncTimer);
 
         const doSync = async () => {
@@ -6667,6 +6687,8 @@
               user_id: this.currentUser,
               user_name: this.currentUserName || this.currentUser.split("@")[0],
               tier: this.tier,
+              ooWord: this.ooWord,
+              ooWordChosen: this.ooWordChosen,
               paragraphs: this.paragraphs,
               teacherApprovals: this.teacherApprovals,
               teacherStamps: this.teacherStamps,
@@ -6674,8 +6696,10 @@
               elementSelections: this.elementSelections,
               puzzleSelections: this.puzzleSelections,
               step2ClozeData: this.step2ClozeData,
-            step2StudentTails: this.step2StudentTails,
-            step2EditedSentences: this.step2EditedSentences,
+              step2StudentTails: this.step2StudentTails,
+              step2EditedSentences: this.step2EditedSentences,
+              step2ExplicitChosen: this.step2ExplicitChosen,
+              pirlsCheckedState: this.pirlsCheckedState,
               guidedSelections: this.guidedSelections
             };
 
@@ -6688,9 +6712,12 @@
             if (resJson && resJson.success) {
               this.lastSyncTime = new Date().toLocaleTimeString("zh-TW", { hour: '2-digit', minute: '2-digit', second: '2-digit' });
               localStorage.setItem("g4_ocean_last_sync_time", this.lastSyncTime);
+              return true;
             }
+            return false;
           } catch (err) {
             console.warn("雲端試算表同步暫時延遲:", err);
+            return false;
           } finally {
             this.isSyncing = false;
             if (window.islandApp && window.islandApp.updateGoogleAuthUI) {
@@ -6700,9 +6727,13 @@
         };
 
         if (debounceMs > 0) {
-          this.syncTimer = setTimeout(doSync, debounceMs);
+          return new Promise((resolve) => {
+            this.syncTimer = setTimeout(async () => {
+              resolve(await doSync());
+            }, debounceMs);
+          });
         } else {
-          doSync();
+          return doSync();
         }
       }
 
@@ -6720,6 +6751,18 @@
             if (data.elementSelections) this.elementSelections = data.elementSelections;
             if (data.puzzleSelections) this.puzzleSelections = data.puzzleSelections;
             if (data.step2ClozeData) this.step2ClozeData = data.step2ClozeData;
+            if (data.step2StudentTails) this.step2StudentTails = data.step2StudentTails;
+            if (data.step2EditedSentences) this.step2EditedSentences = data.step2EditedSentences;
+            if (data.step2ExplicitChosen) this.step2ExplicitChosen = data.step2ExplicitChosen;
+            if (data.pirlsCheckedState) this.pirlsCheckedState = data.pirlsCheckedState;
+            if (data.guidedSelections) this.guidedSelections = data.guidedSelections;
+            if (data.ooWordChosen !== undefined) {
+              this.ooWordChosen = !!(data.ooWordChosen && data.ooWord);
+              this.ooWord = this.ooWordChosen ? data.ooWord : "";
+            } else if (data.ooWord) {
+              this.ooWordChosen = true;
+              this.ooWord = data.ooWord;
+            }
             if (data.tier) this.tier = data.tier;
             this.saveState(true);
             this.lastSyncTime = new Date().toLocaleTimeString("zh-TW", { hour: '2-digit', minute: '2-digit' });
@@ -10841,6 +10884,11 @@
           this.sceneDirector.updateGuardianBadges();
         }
         this.loadIslandData(0);
+
+        // 【已登入學生重整即自動同步】：避免先前未連上雲端之本機進度漏報，並以隨機錯峰分散 28 人同時寫入試算表的碰撞
+        if (state.currentUser && state.gasApiUrl) {
+          this.syncExistingLoginOnStartup();
+        }
 
         // 每 6.5 秒自動輪播島民發言，加深大綱印象與專注提醒
         setInterval(() => {
@@ -18052,23 +18100,62 @@
         this.afterUserLoggedIn();
       }
 
+      syncExistingLoginOnStartup() {
+        if (!state.currentUser || !state.gasApiUrl) return;
+        const staggerMs = 350 + Math.floor(Math.random() * 2000);
+        setTimeout(async () => {
+          if (!state.currentUser || !state.gasApiUrl) return;
+          if (state.hasLocalWork()) {
+            // 本機已有作答內容：直接安全備份上傳，絕不以雲端空白紀錄覆蓋本機心血
+            const ok = await state.syncToCloud(0);
+            if (!ok) {
+              // 班級同時重整若遇短暫併發延遲，3.5 秒後自動補送一次
+              setTimeout(() => { state.syncToCloud(0); }, 3500);
+            }
+          } else {
+            // 本機尚無作答：先試著拉回雲端進度；若雲端也還沒有紀錄，立即寫入一筆登入報到紀錄
+            const hasCloudData = await state.loadFromCloud(state.currentUser);
+            if (hasCloudData) {
+              this.refreshOoTopicPreview(state.ooWordChosen ? state.ooWord : "");
+              this.loadIslandData(this.currentIsland);
+              this.updateNavStepDots();
+            } else {
+              const ok = await state.syncToCloud(0);
+              if (!ok) {
+                setTimeout(() => { state.syncToCloud(0); }, 3500);
+              }
+            }
+          }
+          this.updateGoogleAuthUI();
+        }, staggerMs);
+      }
+
       async afterUserLoggedIn() {
         state.loadState();
+        this.refreshOoTopicPreview(state.ooWordChosen ? state.ooWord : "");
         this.updateGoogleAuthUI(); if (this.sceneDirector?.updateAllIslandFogs) this.sceneDirector.updateAllIslandFogs();
         this.loadIslandData(this.currentIsland);
         this.updateNavStepDots();
 
-        // 嘗試從雲端試算表自動下載先前的寫作紀錄
+        // 嘗試從雲端試算表同步先前的寫作紀錄；若本機已先寫了內容則直接備份上傳避免被覆蓋
         if (state.gasApiUrl) {
-          this.showToast("☁️ 正在連線 Google 雲端試算表檢索您先前的寫作進度...", 2500);
-          const hasCloudData = await state.loadFromCloud(state.currentUser);
-          if (hasCloudData) {
-            this.showToast("📥 成功從 Google 試算表同步先前的寫作進度！", 3500);
-            this.loadIslandData(this.currentIsland);
-            this.updateNavStepDots();
+          if (state.hasLocalWork()) {
+            this.showToast("☁️ 正在將本機寫作進度同步至 Google 試算表...", 2200);
+            const ok = await state.syncToCloud(0);
+            if (!ok) setTimeout(() => { state.syncToCloud(0); }, 3000);
           } else {
-            // 本地若已有內容，自動備份上去
-            state.syncToCloud(0);
+            this.showToast("☁️ 正在連線 Google 雲端試算表檢索您先前的寫作進度...", 2500);
+            const hasCloudData = await state.loadFromCloud(state.currentUser);
+            if (hasCloudData) {
+              this.showToast("📥 成功從 Google 試算表同步先前的寫作進度！", 3500);
+              this.refreshOoTopicPreview(state.ooWordChosen ? state.ooWord : "");
+              this.loadIslandData(this.currentIsland);
+              this.updateNavStepDots();
+            } else {
+              // 雲端尚無紀錄：立即登記登入狀態至試算表
+              const ok = await state.syncToCloud(0);
+              if (!ok) setTimeout(() => { state.syncToCloud(0); }, 3000);
+            }
           }
         }
         this.updateGoogleAuthUI();
@@ -18110,9 +18197,13 @@
           return;
         }
         this.showToast("☁️ 正在上傳同步至 Google 試算表...", 2000);
-        await state.syncToCloud(0);
+        const ok = await state.syncToCloud(0);
         this.updateGoogleAuthUI();
-        this.showToast("✅ 已成功同步備份至 Google 試算表！", 2500);
+        if (ok) {
+          this.showToast("✅ 已成功同步備份至 Google 試算表！", 2500);
+        } else {
+          this.showToast("⚠️ 同步連線暫時忙碌，請 3 秒後再按一次「立刻備份上傳」。", 3500);
+        }
       }
 
       async manualLoadFromCloud() {
@@ -18127,6 +18218,7 @@
         this.showToast("📥 正在從 Google 試算表下載進度...", 2000);
         const ok = await state.loadFromCloud(state.currentUser);
         if (ok) {
+          this.refreshOoTopicPreview(state.ooWordChosen ? state.ooWord : "");
           this.loadIslandData(this.currentIsland);
           this.updateNavStepDots();
           this.updateGoogleAuthUI();

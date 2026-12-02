@@ -25,11 +25,26 @@ s = s.replace(
     1
 )
 
-# 2. 獨立 localStorage key 並停用雲端同步（避免汙染正式試算表）
+# 2. 獨立 localStorage key 並全面停用雲端同步（避免檢核測試汙染正式班級試算表）
+import re
 s = s.replace("g4_ocean_person_state_v1", "g4_ocean_preview_dev_v1")
+s = re.sub(
+    r'const DEFAULT_GAS_API_URL = "[^"]*";',
+    'const DEFAULT_GAS_API_URL = ""; // 🧪 檢核副本停用正式試算表同步',
+    s,
+    count=1
+)
 s = s.replace(
     "if (!skipCloud && this.currentUser && this.gasApiUrl) {",
     "if (false && !skipCloud && this.currentUser && this.gasApiUrl) {"
+)
+s = s.replace(
+    "      syncToCloud(debounceMs = 0) {",
+    "      syncToCloud(debounceMs = 0) {\n        return Promise.resolve(false); // 🧪 檢核副本全面停用雲端寫入"
+)
+s = s.replace(
+    "      async loadFromCloud(userId) {",
+    "      async loadFromCloud(userId) {\n        return false; // 🧪 檢核副本全面停用雲端讀取"
 )
 
 # 3. 預設全站解鎖、迷霧全散、教師模式開啟
