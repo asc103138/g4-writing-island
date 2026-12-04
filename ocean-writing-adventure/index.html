@@ -2140,6 +2140,156 @@
       line-height: 1.5;
     }
 
+    /* === 6×5 雙維度對象身分選擇與雙階段跑題提醒樣式 === */
+    .role-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 9px;
+    }
+    .role-chip-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.8px solid #cbd5e1;
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .role-chip-btn:hover {
+      border-color: #0ea5e9;
+      background: #f0f9ff;
+      transform: translateY(-1px);
+    }
+    .role-chip-btn.active {
+      border-color: #0284c7;
+      background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.22);
+    }
+    .role-chip-btn > span:first-child {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .role-chip-sub {
+      font-size: 11.8px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.35;
+    }
+    .topic-role-pill {
+      font-size: 12px;
+      font-weight: 900;
+      color: #0369a1;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #7dd3fc;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .offtopic-card {
+      margin-top: 10px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      padding: 13px 15px;
+      border: 1.8px solid #f59e0b;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      color: #78350f;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.14);
+    }
+    .offtopic-card.is-ok {
+      border-color: #86efac;
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      color: #166534;
+      box-shadow: none;
+      padding: 10px 14px;
+    }
+    .offtopic-card.is-confirmed {
+      border-color: #38bdf8;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      color: #0c4a6e;
+    }
+    .offtopic-head {
+      font-size: 14.5px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .offtopic-list {
+      margin: 0 0 0 18px;
+      padding: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    .offtopic-repair-box {
+      background: rgba(255, 255, 255, 0.85);
+      border-left: 4px solid #f97316;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #9a3412;
+      line-height: 1.55;
+    }
+    .offtopic-confirm-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: #ffffff;
+      border: 1.5px solid #fbbf24;
+      border-radius: 10px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.45;
+      user-select: none;
+    }
+    .offtopic-confirm-label input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #0284c7;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .dual-wordbank-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .dual-word-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      cursor: default;
+    }
+    .dual-word-badge.role-word {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #ddd6fe;
+    }
+
   </style>
 </head>
 <body>
@@ -2194,8 +2344,8 @@
       <div class="tier-badge" id="tierDisplay">
         <span>🌟 挑戰者模式</span>
       </div>
-      <button class="btn-top" id="ooTopicBtn" style="background: #f59e0b; color: white; border-color: #d97706; font-weight: 900;" onclick="window.islandApp.openOoTopicModal()" title="設定或修改題目：我最○○的人">
-        <span>🏷️ 我最「<span id="ooTopicBadge">＿＿（待選）</span>」的人</span>
+      <button class="btn-top" id="ooTopicBtn" style="background: #f59e0b; color: white; border-color: #d97706; font-weight: 900;" onclick="window.islandApp.openOoTopicModal()" title="設定或修改題目：我最○○的人與對象身分">
+        <span>🏷️ 我最「<span id="ooTopicBadge">＿＿（待選）</span>」的人<span id="ooRoleBadge" style="margin-left:4px; opacity:0.95; font-size:12px;"></span></span>
       </button>
       <button class="btn-top" style="background: #f59e0b; color: white; border-color: #d97706; font-weight: 900;" onclick="window.islandApp.openOutlineModal()" title="學生冒險指南：查看《我最○○的人》作文大綱與海底探險指南">
         <span>📖 作文大綱</span>
@@ -2383,14 +2533,15 @@
         <div id="authTeacherConfigWrap" style="border-top: 1px dashed var(--line); padding-top: 14px; margin-top: 14px;">
           <div style="font-size: 12.5px; font-weight: 800; color: #475569; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between;">
             <span>🏫 教師專區：Google 試算表 Web App API 網址</span>
-            <span style="font-size: 11px; color: #64748b;" id="gasApiStatusTag">已配置預設</span>
+            <span style="font-size: 11px; color: #059669; font-weight: 700;" id="gasApiStatusTag">✅ 已套用預設試算表</span>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <input type="text" id="gasApiUrlInput" placeholder="請貼入 Google Apps Script 部署後的 Web App URL (https://script.google.com/.../exec)" style="flex: 1; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-family: monospace;">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <input type="text" id="gasApiUrlInput" value="https://script.google.com/macros/s/AKfycbzmBWSo8AW0xZP2y7uDeNOn3zkTmA7Xol8G52dh3uJlGPW-g7PEdJ0E8yahO03SH7Psiw/exec" placeholder="請貼入 Google Apps Script 部署後的 Web App URL (https://script.google.com/.../exec)" style="flex: 1; min-width: 220px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-family: monospace;">
             <button class="btn-top" style="padding: 0 12px; font-size: 12px;" onclick="window.islandApp.saveGasApiUrl()">儲存網址</button>
+            <button class="btn-top" style="padding: 0 10px; font-size: 12px; color: #475569;" onclick="window.islandApp.resetGasApiUrlToDefault()" title="清除本機自訂覆寫，恢復使用內建預設試算表網址">↺ 恢復預設</button>
           </div>
           <p style="font-size: 11.5px; color: #64748b; margin-top: 6px; line-height: 1.4;">
-            ※ 檔案目錄中的 <code>google_sheets_gas_code.js</code> 提供完整 Apps Script 程式碼，複製貼上發佈後即可全班連動！
+            ※ 已內建預設《我最○○的人》試算表 API 網址；全班免設定即可自動同步。若日後更換新試算表，再於此貼上新網址儲存即可。
           </p>
         </div>
 
@@ -2662,6 +2813,9 @@
         <!-- 5 個要素點選卡容器 -->
         <div id="elementPickersList" style="display: flex; flex-direction: column; gap: 12px;"></div>
 
+        <!-- 🧭 Step 1 即時跑題與場景一致性提醒卡（柔和提醒，不阻擋進 Step 2） -->
+        <div id="step1OffTopicBanner"></div>
+
         <div class="step-actions-bar">
           <button class="btn-step-next" onclick="window.islandApp.goToStep(2)">
             <span>確認要素，前往第 2 步組句子 ➔</span>
@@ -2742,6 +2896,9 @@
           <!-- 📊 原創自主比例儀表板 -->
           <div id="step3OriginalityDashboard"></div>
 
+          <!-- 🎯 Step 3 主題扣緊與一鍵自我確認提醒卡 -->
+          <div id="step3OffTopicBox"></div>
+
           <!-- 字數靈力能量條 (80~140字) -->
           <div class="energy-bar-wrap">
             <div class="energy-bar-label">
@@ -2766,7 +2923,14 @@
 
           <div class="tool-box">
             <div class="tool-title">
-              <span>👀 四年級同儕佳作觀摩（欣賞寫法，請勿抄襲）</span>
+              <span>🐚 主題 × 對象專屬靈感詞庫（閱讀激發思考，請親手打字、不可點貼）</span>
+            </div>
+            <div class="dual-wordbank-wrap reference-word-badge" id="topicWordBankBox"></div>
+          </div>
+
+          <div class="tool-box">
+            <div class="tool-title">
+              <span>👀 四年級同儕佳作觀摩（依所選主題切換，欣賞寫法請勿抄襲）</span>
             </div>
             <div style="font-size: 15px; line-height: 1.7; color: #334155; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0;" id="peerExemplar"></div>
           </div>
@@ -2974,22 +3138,23 @@
     </div>
   </div>
 
-  <!-- 題目「我最○○的人」先選人物類型與防呆彈窗（大綱看完後必選，不預設） -->
+  <!-- 題目「我最○○的人」雙維度必選彈窗（6 大正向情感主題 × 5 大對象身分場域，不開放自由打字） -->
   <div class="modal-backdrop" id="ooTopicModalBackdrop">
-    <div class="modal-panel" style="width: 620px; max-width: 95vw;">
+    <div class="modal-panel" style="width: 680px; max-width: 95vw; max-height: 92vh; overflow-y: auto;">
       <div class="modal-header" style="background: linear-gradient(135deg, #0284c7, #0369a1); color: white; padding: 18px 24px;">
         <h2 class="modal-title" style="color: white; font-size: 20px;">
-          <span id="ooModalHeading">🏷️ 先決定主角類型：你要寫《我最＿＿的人》？</span>
+          <span id="ooModalHeading">🏷️ 先決定寫作主題與對象：《我最＿＿的人》</span>
         </h2>
         <button id="ooTopicCloseBtn" class="drawer-close" style="color: white;" onclick="window.islandApp.closeOoTopicModal()">✕</button>
       </div>
-      <div class="modal-body" style="padding: 22px 24px; gap: 16px;">
+      <div class="modal-body" style="padding: 20px 24px; gap: 16px;">
         <div class="oo-preview-box" id="ooPreviewBox">
-          <div style="font-size: 13px; color: #92400e; font-weight: 800;" id="ooPreviewSub">⏳ 尚未選擇題目，請先挑一種最想寫的人物類型！</div>
-          <div style="font-size: 28px; font-weight: 900; color: #0f172a; margin-top: 4px;" id="ooPreviewTitle">《我最＿＿的人》</div>
+          <div style="font-size: 13px; color: #92400e; font-weight: 800;" id="ooPreviewSub">⏳ 請依序完成下方 ① 情感主題 ＋ ② 對象身分場域（兩項皆必選）！</div>
+          <div style="font-size: 26px; font-weight: 900; color: #0f172a; margin-top: 4px;" id="ooPreviewTitle">《我最＿＿的人》</div>
+          <div style="font-size: 13.5px; font-weight: 800; color: #0369a1; margin-top: 4px;" id="ooPreviewRole">👤 對象身分場域：尚未選擇</div>
         </div>
         <div>
-          <div style="font-size: 14.5px; font-weight: 900; color: #1e293b; margin-bottom: 10px;">🌟 想一想：這位特別的人物，帶給你哪一種感覺？（點選卡片）</div>
+          <div style="font-size: 14.5px; font-weight: 900; color: #1e293b; margin-bottom: 9px;">① 選擇情感主題（6 選 1，必選）：這位人物帶給你哪一種感覺？</div>
           <div class="oo-chip-grid" id="ooPresetChips">
             <button type="button" class="oo-chip-btn" data-word="敬佩" onclick="window.islandApp.selectOoPreset('敬佩')">
               <span>🏆 敬佩</span>
@@ -2997,33 +3162,54 @@
             </button>
             <button type="button" class="oo-chip-btn" data-word="感謝" onclick="window.islandApp.selectOoPreset('感謝')">
               <span>💖 感謝</span>
-              <span class="oo-chip-sub">曾細心照顧你或伸出援手的人</span>
+              <span class="oo-chip-sub">細心照顧你或伸出援手守護你</span>
             </button>
             <button type="button" class="oo-chip-btn" data-word="喜歡" onclick="window.islandApp.selectOoPreset('喜歡')">
               <span>😊 喜歡</span>
-              <span class="oo-chip-sub">相處起來最開心親切、溫暖的人</span>
+              <span class="oo-chip-sub">相處最開心親切、溫柔陪伴你</span>
             </button>
             <button type="button" class="oo-chip-btn" data-word="難忘" onclick="window.islandApp.selectOoPreset('難忘')">
               <span>🌟 難忘</span>
-              <span class="oo-chip-sub">留下深刻回憶、一直記在心裡的人</span>
+              <span class="oo-chip-sub">留下深刻回憶、一直記在心底</span>
             </button>
             <button type="button" class="oo-chip-btn" data-word="欣賞" onclick="window.islandApp.selectOoPreset('欣賞')">
               <span>✨ 欣賞</span>
-              <span class="oo-chip-sub">很有才華、個性大方或優點閃亮的人</span>
+              <span class="oo-chip-sub">很有才華、個性大方或優點閃亮</span>
             </button>
             <button type="button" class="oo-chip-btn" data-word="想念" onclick="window.islandApp.selectOoPreset('想念')">
               <span>💌 想念</span>
-              <span class="oo-chip-sub">住得較遠或很久沒見、非常牽掛的人</span>
+              <span class="oo-chip-sub">住得較遠或很久沒見、深深牽掛</span>
             </button>
           </div>
         </div>
         <div>
-          <label for="ooCustomInput" style="display: block; font-size: 14px; font-weight: 800; color: #334155; margin-bottom: 6px;">✏️ 或自己輸入其他形容詞（限 1～4 個純中文字，例如：佩服、崇拜、信賴、心疼）：</label>
-          <input type="text" id="ooCustomInput" maxlength="6" placeholder="點上方卡片，或在此親手輸入 1～4 個中文字..." style="width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 16.5px; font-weight: 700;" oninput="window.islandApp.previewOoInput()" />
-          <div id="ooInputError" style="font-size: 13px; color: #dc2626; font-weight: 800; margin-top: 6px; display: none;"></div>
+          <div style="font-size: 14.5px; font-weight: 900; color: #1e293b; margin-bottom: 9px;">② 選擇對象身分與生活場域（5 選 1，必選）：你要寫的是哪一類人物？</div>
+          <div class="role-chip-grid" id="personRoleChips">
+            <button type="button" class="role-chip-btn" data-role="family" onclick="window.islandApp.selectPersonRole('family')">
+              <span>🏠 家人長輩</span>
+              <span class="role-chip-sub">爸媽、阿公阿嬤、外婆、兄姊、親戚</span>
+            </button>
+            <button type="button" class="role-chip-btn" data-role="teacher" onclick="window.islandApp.selectPersonRole('teacher')">
+              <span>🏫 校園師長</span>
+              <span class="role-chip-sub">導師、科任老師、教練、護理師</span>
+            </button>
+            <button type="button" class="role-chip-btn" data-role="friend" onclick="window.islandApp.selectPersonRole('friend')">
+              <span>🤝 同學朋友</span>
+              <span class="role-chip-sub">同班好友、社團夥伴、一起玩的朋友</span>
+            </button>
+            <button type="button" class="role-chip-btn" data-role="community" onclick="window.islandApp.selectPersonRole('community')">
+              <span>🏘️ 校外社區人物</span>
+              <span class="role-chip-sub">鄰居、老闆、警衛、醫師、才藝老師</span>
+            </button>
+            <button type="button" class="role-chip-btn" data-role="distant" onclick="window.islandApp.selectPersonRole('distant')">
+              <span>📮 遠方／久別親友</span>
+              <span class="role-chip-sub">外縣市親人、搬家好友、久未見師長</span>
+            </button>
+          </div>
+          <div id="ooInputError" style="font-size: 13px; color: #dc2626; font-weight: 800; margin-top: 8px; display: none;"></div>
         </div>
-        <button type="button" id="ooConfirmBtn" class="btn-step-next step2-locked" style="width: 100%; padding: 15px 20px; font-size: 17.5px; font-weight: 900; border-radius: 12px;" onclick="window.islandApp.applyOoTopic()">
-          <span>🔒 請先點選上方人物類型或輸入詞語（1～4 字）</span>
+        <button type="button" id="ooConfirmBtn" class="btn-step-next step2-locked" style="width: 100%; padding: 15px 20px; font-size: 17px; font-weight: 900; border-radius: 12px;" onclick="window.islandApp.applyOoTopic()">
+          <span>🔒 請先完成 ① 情感主題 ＋ ② 對象身分選擇</span>
         </button>
       </div>
     </div>
@@ -6489,6 +6675,101 @@
 
     const SLANG_FILTER = ["超廢", "完蛋了", "超狂", "GG", "芭比Q", "傻眼貓咪", "廢到笑", "很瞎", "很扯", "狂按猛按"];
 
+    // 🎯 鎖定 6 大正向主題 × 5 大對象身分場域（雙維度客製化核心設定）
+    const ALLOWED_OO_TOPICS = ["敬佩", "感謝", "喜歡", "難忘", "欣賞", "想念"];
+    const PERSON_ROLES = {
+      family: {
+        key: "family",
+        label: "家人長輩",
+        badge: "🏠 家人長輩",
+        groupName: "溫暖陪伴我的家人長輩",
+        whoEx: "媽媽、爸爸、阿公、阿嬤、外婆、哥哥姊姊",
+        placeEx: "溫暖的家裡客廳、飄著飯菜香的廚房、傍晚散步的巷口、書桌旁",
+        placeA: "燈火明亮的家裡客廳",
+        placeB: "飄著飯菜香的廚房餐桌旁",
+        objEx: "洗得微舊的棉布圍裙、客廳茶几上的保溫杯、老花眼鏡、雨天撐起的大雨傘",
+        timeEx: "每天清晨吃早餐時、放學回到家門口、假日全家一起散步的傍晚",
+        words: ["無微不至", "慈祥和藹", "細心呵護", "早出晚歸", "默默守護", "和樂融融"],
+        chips: {
+          place: ["溫暖明亮的家裡客廳", "飄著飯菜香的廚房餐桌旁", "夕陽灑落的家門口巷子", "安靜溫馨的書桌旁邊"],
+          person: ["溫柔又細心的媽媽", "幽默可靠的爸爸", "總是笑口常開的阿嬤", "慈祥有耐心的阿公"],
+          object: ["那條洗得微舊的棉布圍裙", "茶几上那只裝滿熱茶的保溫杯", "那副擦得亮晶晶的老花眼鏡", "雨天替我遮風擋雨的大傘"]
+        }
+      },
+      teacher: {
+        key: "teacher",
+        label: "校園師長",
+        badge: "🏫 校園師長",
+        groupName: "用心教導我的校園師長",
+        whoEx: "班導師、自然老師、體育教練、科任老師、健康中心護理師",
+        placeEx: "陽光灑落的教室講台前、操場跑道邊、圖書室、走廊轉角",
+        placeA: "陽光灑落的明亮教室講台前",
+        placeB: "微風吹拂的操場跑道旁",
+        objEx: "寫滿批改符號的紅筆、翻得微捲的備課本、掛在胸前的哨子、細框眼鏡",
+        timeEx: "上課認真講解時、下課耐心解答疑問時、練球流汗的下午",
+        words: ["循循善誘", "良師益友", "一絲不苟", "和藹可親", "春風化雨", "耐心指導"],
+        chips: {
+          place: ["陽光灑落的明亮教室講台前", "微風吹拂的操場跑道邊", "書香滿溢的圖書室角落", "安靜明亮的實驗桌旁"],
+          person: ["耐心又細心的班導師", "認真熱血的體育教練", "總是笑臉迎人的自然老師", "溫柔細心的健康中心阿姨"],
+          object: ["講桌上那支寫滿鼓勵的紅筆", "翻得邊角微捲的備課筆記本", "掛在胸前亮晶晶的哨子", "那副透出專注光芒的細框眼鏡"]
+        }
+      },
+      friend: {
+        key: "friend",
+        label: "同學朋友",
+        badge: "🤝 同學朋友",
+        groupName: "陪我一起成長的好朋友",
+        whoEx: "同班好朋友、社團夥伴、一起打球或畫畫的玩伴、貼心鄰居同學",
+        placeEx: "充滿笑聲的公園草地、一起討論作業的書桌旁、球場邊、回家的步道",
+        placeA: "充滿笑聲的公園草地旁",
+        placeB: "放學並肩走過的人行道上",
+        objEx: "一起分享的文具鉛筆、磨損邊角的籃球、寫滿加油字條的小卡、交換的貼紙",
+        timeEx: "假日相約公園玩耍時、一起討論難題時、放學並肩聊天的傍晚",
+        words: ["形影不離", "志同道合", "樂於分享", "並肩努力", "互相打氣", "真誠坦率"],
+        chips: {
+          place: ["充滿笑聲的社區公園草地", "放學並肩聊天的人行步道", "熱鬧歡樂的社區球場邊", "安靜一起看書的圖書桌旁"],
+          person: ["開朗又熱心的好朋友", "總是替我加油的知心夥伴", "愛分享趣事的同班好友", "陪我一起練習的社團夥伴"],
+          object: ["我們一起練習時拍舊的籃球", "那張寫滿加油鼓勵的小字條", "兩個人成對的可愛鑰匙圈", "那盒常一起分享的彩色筆"]
+        }
+      },
+      community: {
+        key: "community",
+        label: "校外社區人物",
+        badge: "🏘️ 校外社區人物",
+        groupName: "生活周遭熱心的社區人物",
+        whoEx: "親切鄰居阿姨、早餐店老闆、社區警衛伯伯、診所醫師、才藝教室老師",
+        placeEx: "熱氣騰騰的巷口早餐店、社區大門口、安靜整潔的才藝教室、街角診所",
+        placeA: "清晨飄著豆漿香氣的巷口早餐店",
+        placeB: "整潔明亮的社區門口與人行道旁",
+        objEx: "天天繫著的工作圍裙、亮黃色導護指揮旗、裝滿藥品的診療包、才藝樂譜本",
+        timeEx: "清晨買早餐經過巷口時、傍晚走過社區大門時、週末去才藝班練習時",
+        words: ["熱心助人", "平易近人", "敬業樂群", "親切友善", "風雨無阻", "笑臉迎人"],
+        chips: {
+          place: ["清晨飄著香氣的巷口早餐店", "陽光灑落的社區大門口旁", "飄著淡淡墨香的才藝教室", "乾淨明亮的街角小診所裡"],
+          person: ["總是笑口常開的早餐店阿姨", "風雨無阻守候的警衛伯伯", "手藝精湛又親切的鄰居叔叔", "耐心溫柔的才藝班老師"],
+          object: ["天天繫在腰間的深藍色工作圍裙", "高高舉起的亮黃色指揮旗", "擺得整整齊齊的工具箱", "翻滿記號的音樂樂譜本"]
+        }
+      },
+      distant: {
+        key: "distant",
+        label: "遠方／久別親友",
+        badge: "📮 遠方／久別親友",
+        groupName: "即使相隔遠方依然牽掛的親友",
+        whoEx: "住在外縣市的阿公阿嬤、搬去別城市的兒時好友、遠地工作的親人、以前教過我的老師",
+        placeEx: "充滿茶香的鄉下老家客廳、依依不捨的車站月台、夕陽灑落的舊家院子、視訊螢幕前",
+        placeA: "充滿熟悉茶香的鄉下老家客廳",
+        placeB: "夕陽餘暉灑落的老家門前院子",
+        objEx: "書架上泛黃的團圓合照、親手織的暖呼呼圍巾、臨別送我的小吊飾、手機視訊畫面",
+        timeEx: "每當過年暑假回去探望時、夜深看著合照想念時、最後一次揮手道別的傍晚",
+        words: ["念念不忘", "依依不捨", "情深意重", "歷歷在目", "真摯牽掛", "盼望重逢"],
+        chips: {
+          place: ["充滿熟悉茶香的鄉下老家客廳", "讓人依依不捨的火車站月台", "夕陽灑落的外婆家門前院子", "從前一起散步的舊社區公園"],
+          person: ["住在南部的慈祥阿公", "搬去外縣市的兒時好朋友", "遠在外地打拚的爸爸", "以前溫柔照顧我的幼兒園老師"],
+          object: ["書架上那張笑得燦爛的合照", "他親手送我的小熊紀念吊飾", "櫃子裡疊得整齊的暖呼呼圍巾", "手機裡捨不得刪的視訊截圖"]
+        }
+      }
+    };
+
     // ----------------------------------------------------
         // ----------------------------------------------------
     // 2. 狀態管理器 (持久化支援)
@@ -6533,6 +6814,9 @@
         this.guidedSelections = [ {}, {}, {}, {} ];
         this.ooWord = "";
         this.ooWordChosen = false;
+        this.personRole = "";
+        this.personRoleChosen = false;
+        this.offTopicWarnings = [null, null, null, null];
         this.manuscriptMode = "horizontal";
         this.isNightMode = false;
 
@@ -6540,7 +6824,12 @@
         this.currentUser = localStorage.getItem("g4_ocean_current_user") || "";
         this.currentUserName = localStorage.getItem("g4_ocean_current_user_name") || "";
         this.currentUserAvatar = localStorage.getItem("g4_ocean_current_user_avatar") || "";
-        this.gasApiUrl = (localStorage.getItem("g4_ocean_gas_api_url") || "").trim() || DEFAULT_GAS_API_URL;
+        const savedGasUrl = (localStorage.getItem("g4_ocean_gas_api_url") || "").trim();
+        const isValidSavedGasUrl = /^https:\/\/script\.google\.com\/macros\/s\/[^/\s]+\/exec$/i.test(savedGasUrl);
+        this.gasApiUrl = isValidSavedGasUrl ? savedGasUrl : DEFAULT_GAS_API_URL;
+        if (savedGasUrl && !isValidSavedGasUrl) {
+          localStorage.removeItem("g4_ocean_gas_api_url");
+        }
         this.lastSyncTime = localStorage.getItem("g4_ocean_last_sync_time") || "";
         this.syncTimer = null;
         this.isSyncing = false;
@@ -6599,15 +6888,24 @@
             ];
             this.guidedSelections = data.guidedSelections || [ {}, {}, {}, {} ];
             const hasStartedWriting = Array.isArray(data.paragraphs) && data.paragraphs.some(p => p && p.trim());
+            const validTopic = ALLOWED_OO_TOPICS.includes(data.ooWord);
             if (data.ooWordChosen !== undefined) {
-              this.ooWordChosen = !!(data.ooWordChosen && data.ooWord);
+              this.ooWordChosen = !!(data.ooWordChosen && validTopic);
               this.ooWord = this.ooWordChosen ? data.ooWord : "";
-            } else if (hasStartedWriting && data.ooWord) {
+            } else if (hasStartedWriting && validTopic) {
               this.ooWordChosen = true;
               this.ooWord = data.ooWord;
             } else {
               this.ooWordChosen = false;
               this.ooWord = "";
+            }
+            const validRole = !!(data.personRole && PERSON_ROLES[data.personRole]);
+            this.personRoleChosen = !!(data.personRoleChosen && validRole);
+            this.personRole = this.personRoleChosen ? data.personRole : (validRole ? data.personRole : "");
+            if (Array.isArray(data.offTopicWarnings) && data.offTopicWarnings.length === 4) {
+              this.offTopicWarnings = data.offTopicWarnings;
+            } else {
+              this.offTopicWarnings = [null, null, null, null];
             }
             this.manuscriptMode = data.manuscriptMode || "horizontal";
             this.isNightMode = !!data.isNightMode;
@@ -6615,6 +6913,15 @@
         } catch (e) {
           console.warn("無法讀取舊存檔", e);
         }
+      }
+
+      isTopicSetupComplete() {
+        return !!(
+          this.ooWordChosen &&
+          ALLOWED_OO_TOPICS.includes(this.ooWord) &&
+          this.personRoleChosen &&
+          PERSON_ROLES[this.personRole]
+        );
       }
 
       saveState(skipCloud = false) {
@@ -6636,6 +6943,9 @@
             guidedSelections: this.guidedSelections,
             ooWord: this.ooWord,
             ooWordChosen: this.ooWordChosen,
+            personRole: this.personRole,
+            personRoleChosen: this.personRoleChosen,
+            offTopicWarnings: this.offTopicWarnings,
             manuscriptMode: this.manuscriptMode,
             isNightMode: this.isNightMode,
             lastSavedAt: new Date().toISOString()
@@ -6654,6 +6964,7 @@
 
       hasLocalWork() {
         if (this.ooWordChosen && this.ooWord) return true;
+        if (this.personRoleChosen && this.personRole) return true;
         if (Array.isArray(this.paragraphs) && this.paragraphs.some(p => p && String(p).trim().length > 0)) return true;
         if (Array.isArray(this.guidedSelections)) {
           for (const g of this.guidedSelections) {
@@ -6689,6 +7000,9 @@
               tier: this.tier,
               ooWord: this.ooWord,
               ooWordChosen: this.ooWordChosen,
+              personRole: this.personRole,
+              personRoleChosen: this.personRoleChosen,
+              offTopicWarnings: this.offTopicWarnings,
               paragraphs: this.paragraphs,
               teacherApprovals: this.teacherApprovals,
               teacherStamps: this.teacherStamps,
@@ -6757,11 +7071,19 @@
             if (data.pirlsCheckedState) this.pirlsCheckedState = data.pirlsCheckedState;
             if (data.guidedSelections) this.guidedSelections = data.guidedSelections;
             if (data.ooWordChosen !== undefined) {
-              this.ooWordChosen = !!(data.ooWordChosen && data.ooWord);
+              const validTopic = ALLOWED_OO_TOPICS.includes(data.ooWord);
+              this.ooWordChosen = !!(data.ooWordChosen && validTopic);
               this.ooWord = this.ooWordChosen ? data.ooWord : "";
-            } else if (data.ooWord) {
+            } else if (data.ooWord && ALLOWED_OO_TOPICS.includes(data.ooWord)) {
               this.ooWordChosen = true;
               this.ooWord = data.ooWord;
+            }
+            if (data.personRole && PERSON_ROLES[data.personRole]) {
+              this.personRole = data.personRole;
+              this.personRoleChosen = data.personRoleChosen !== undefined ? !!data.personRoleChosen : true;
+            }
+            if (Array.isArray(data.offTopicWarnings) && data.offTopicWarnings.length === 4) {
+              this.offTopicWarnings = data.offTopicWarnings;
             }
             if (data.tier) this.tier = data.tier;
             this.saveState(true);
@@ -10877,6 +11199,7 @@
         this.updateNavStepDots();
         this.refreshOoTopicPreview(state.ooWordChosen ? state.ooWord : "");
         this.updateGoogleAuthUI();
+        this.updateGasApiUI();
         this.initScreenLabels();
         this.applyDayNightMode();
         this.setupAutoFullscreenAndScaleLock();
@@ -11348,17 +11671,18 @@
         if (modal) modal.classList.add("open");
         const startBtn = document.getElementById("outlineStartBtn");
         if (startBtn) {
-          startBtn.textContent = (state.ooWordChosen && state.ooWord)
-            ? `🚤 我看懂大綱了・進入全螢幕並搭潛水艇出發（《我最${state.ooWord}的人》）！`
-            : "🏷️ 我看懂大綱了・下一步：選擇「我最＿＿的人」➔";
+          const roleInfo = PERSON_ROLES[state.personRole];
+          startBtn.textContent = state.isTopicSetupComplete()
+            ? `🚤 我看懂大綱了・進入全螢幕並搭潛水艇出發（《我最${state.ooWord}的人》・${roleInfo.label}）！`
+            : "🏷️ 我看懂大綱了・下一步：選擇情感主題與對象身分 ➔";
         }
       }
 
       closeOutlineModal(fromStartFlow = false) {
         const modal = document.getElementById("outlineModalBackdrop");
         if (modal) modal.classList.remove("open");
-        // 若學生尚未選擇要寫「我最＿＿的人」，關閉大綱後立即引導選題（不可預設跳過）
-        if (!fromStartFlow && (!state.ooWordChosen || !state.ooWord) && !this.devBypassValidation) {
+        // 若學生尚未完成 6 大主題 × 5 大對象身分選擇，關閉大綱後立即引導選題（不可預設跳過）
+        if (!fromStartFlow && !state.isTopicSetupComplete() && !this.devBypassValidation) {
           this._launchAfterOoTopic = true;
           this.openOoTopicModal({ required: true });
         }
@@ -11370,8 +11694,8 @@
         }
         this.closeOutlineModal(true);
 
-        // 大綱看完後，若尚未選擇主角類型，先引導學生親手選擇《我最＿＿的人》再搭潛水艇出發！
-        if (!state.ooWordChosen || !state.ooWord) {
+        // 大綱看完後，若尚未完成 6 主題 × 5 對象身分選擇，先引導學生親手選擇再搭潛水艇出發！
+        if (!state.isTopicSetupComplete()) {
           this._launchAfterOoTopic = true;
           this.openOoTopicModal({ required: true });
           return;
@@ -12446,10 +12770,10 @@
 
       openDrawer(index = this.currentIsland ?? 0) {
         if (index === undefined || index === null) index = 0;
-        if ((!state.ooWordChosen || !state.ooWord) && !this.devBypassValidation) {
+        if (!state.isTopicSetupComplete() && !this.devBypassValidation) {
           this._pendingDrawerIsland = index;
           this.openOoTopicModal({ required: true });
-          this.showToast("🏷️ 請先決定你想寫「我最＿＿的人」，再開啟寫作抽屜喔！", 3000);
+          this.showToast("🏷️ 請先完成「情感主題＋對象身分」選擇，再開啟寫作抽屜喔！", 3000);
           return;
         }
         this.currentIsland = index;
@@ -12531,6 +12855,212 @@
         return out;
       }
 
+      getRoleProfile(roleKey = state.personRole) {
+        return PERSON_ROLES[roleKey] || PERSON_ROLES.family;
+      }
+
+      // 🎯 6 大情感主題 × 5 大對象身分 × 4 座潛水站：交叉客製詞庫、晶片、句框結構與高分範文（皆符合四年級適齡字詞）
+      getDualStationCustomization(islandIdx) {
+        const profile = this.getTopicProfile(state.ooWord);
+        const pk = ALLOWED_OO_TOPICS.includes(state.ooWord) ? profile.key : "grateful";
+        const role = this.getRoleProfile(state.personRole);
+        const oo = state.ooWord || "感謝";
+
+        const TOPIC_WORDS = {
+          respect: ["一絲不苟", "以身作則", "堅持不懈", "認真負責", "不屈不撓", "全神貫注"],
+          grateful: ["無微不至", "默默付出", "雪中送炭", "細心呵護", "溫柔體貼", "飲水思源"],
+          like: ["笑口常開", "平易近人", "幽默風趣", "樂於分享", "開朗大方", "親切溫暖"],
+          unforgettable: ["印象深刻", "歷歷在目", "難以忘懷", "念念不忘", "記憶猶新", "感人肺腑"],
+          admire: ["多才多藝", "神采奕奕", "落落大方", "全神貫注", "熱情洋溢", "才華出眾"],
+          miss: ["念念不忘", "依依不捨", "情深意重", "歷歷在目", "真摯牽掛", "盼望重逢"]
+        };
+
+        const TOPIC_PEERS = {
+          respect: [
+            "「清晨六點的社區球場邊，總有一道準時出現的身影。這位令我最敬佩的人，就是每天風雨無阻帶領大家熱身的羽球教練。每當看到他肩上那支磨舊的球拍，我就想起他一絲不苟示範揮拍的模樣，他像指引方向的燈塔，教會我什麼是真正的堅持。」",
+            "「他站在場邊示範時總是挺直腰桿，國字臉上透著沉穩的氣息，一雙眼睛明亮有神，彷彿能一眼看穿每個動作細節。平常他笑起來親切和藹，但訓練時卻一絲不苟、絕不馬虎，那份認真負責的態度最令我佩服。」",
+            "「那場決賽前我連輸好幾球，急得眼眶發紅差點想放棄。教練大步走過來蹲下身，輕輕拍著我的肩膀說：『跌倒沒關係，穩住呼吸一球一球打回來！』他堅定的眼神像暖流穿過心口，讓我擦乾汗水重新站起來。」",
+            "「回想這段一起揮汗練習的時光，以前的我遇到難題總想逃避，現在卻學會冷靜面對挑戰。教練教會我的不只是球技，更是比寶藏更珍貴的毅力，我會向這位最敬佩的榜樣看齊，勇敢迎向每一次考驗！」"
+          ],
+          grateful: [
+            "「每當清晨微涼的空氣裡飄出熱騰騰的早餐香氣，我心中總會湧起滿滿的溫暖。這位令我最感謝的人，就是每天早起打點全家的媽媽。每當看到廚房裡那條洗得發白的圍裙，我就會想起她忙碌卻從不喊累的背影，像暖陽般溫柔守護著我。」",
+            "「在柔和的客廳燈光下仔細端詳，媽媽有著圓潤親切的臉龐，笑起來眼睛彎成兩道可愛的月牙，雖然眼角悄悄多了幾條細紋，神情卻總是那麼溫柔安詳。她最令我感謝的是總把最好的留給家人，細心照顧我的每個生活小細節。」",
+            "「記得那個下著傾盆大雨的傍晚，我突然發燒渾身發抖，一個人縮在騎樓下不知所措。媽媽立刻拎著大傘快步奔來，把乾爽的外套披在我肩上，輕聲安慰說：『別怕，有媽媽在，我們慢慢回家休息！』那一刻我的心頭湧起一股暖流。」",
+            "「回望這些被細心呵護的日子，我才真正明白媽媽平日默默付出的辛苦。她的愛像深海裡最溫潤的珍珠，照亮我成長的每一步。謝謝您，我最感謝的人，未來我也要學會分擔家務，把這份溫暖回報給您！」"
+          ],
+          like: [
+            "「放學後微風輕拂的公園步道上，總能聽見一串清脆爽朗的笑聲。這位令我最喜歡的人，就是幽默風趣又熱心分享的好朋友小晴。每當看見書包上那對一起挑的卡通吊飾，我就想起我們肩並肩說笑的快樂模樣，和他在一起連陰天都變得閃閃發亮。」",
+            "「每次在樹蔭下聊天時，小晴總是神采奕奕，圓圓的臉蛋上有兩個可愛的小酒窩，一雙亮晶晶的大眼睛像藏著小星星。他個性開朗大方又樂於傾聽，只要他一開口講笑話，原本悶悶不樂的心情立刻就煙消雲散。」",
+            "「上個週末我在公園練習騎腳踏車一直摔跤，沮喪得坐在長椅上不想再試。小晴立刻跑過來幫我拍掉膝蓋上的灰塵，還笑著說：『我扶著後座陪你再騎一次，這次一定會成功！』在他的陪伴鼓勵下，我終於迎著風穩穩騎了出去。」",
+            "「回想起這段充滿歡笑的相處時光，原本害羞內向的我，因為小晴的真誠陪伴而變得大方又愛笑。這份純真的友誼像一顆溫暖的種子在我心底發芽，能遇見我最喜歡的好夥伴，真是我童年裡最棒的幸運！」"
+          ],
+          unforgettable: [
+            "「即使季節已經悄悄換了幾輪，巷口那家清晨飄著豆漿香的早餐店依然鮮明地留在我的記憶裡。這位令我最難忘的人，就是總是笑臉迎人的早餐店阿姨。每當聞到剛出爐的蛋餅香味，腦海就會浮現她俐落翻鍋又熱情招呼我的親切模樣。」",
+            "「在熱氣騰騰的煎台後方，阿姨紮著整齊俐落的馬尾，紅潤的臉龐總掛著像太陽一樣燦爛的笑容，雙手雖然長滿工作留下的薄繭，動作卻十分靈巧熟練。她不但做事勤快，還總能記住每位鄰居愛吃的口味，讓人一輩子都難忘。」",
+            "「記得有一次我趕時間買早餐卻發現忘記帶錢包，紅著臉站在櫃台前進退兩難。阿姨看見我著急的模樣，笑著遞過熱呼呼的飯糰說：『肚子餓會沒力氣，先拿去吃，下次經過再給阿姨就好！』那雙溫熱的手讓我至今記憶猶新。」",
+            "「雖然後來阿姨搬去別的街區開店，那份人情味卻一直珍藏在我心裡。因為她無私的信任與善意，我學會了主動體貼身邊每一個人。那位最令我難忘的早餐店阿姨，永遠是我心底最閃亮的美好回憶！」"
+          ],
+          admire: [
+            "「每個星期六下午，社區畫室裡總飄著淡淡的顏料香氣，吸引我忍不住停下腳步觀看。這位令我最欣賞的人，就是畫藝高超又謙虛大方的鄰居大姊姊。每當看見那盒沾滿繽紛色彩的畫筆，我就想起她全神貫注描繪海浪的自信神采。」",
+            "「站在畫架前創作時，大姊姊留著一頭俐落長髮，清秀的臉龐總是散發從容氣息，那雙專注的眼睛彷彿能捕捉光影裡最細微的變化。更令我欣賞的是，她雖然獲獎無數卻從不驕傲，反而大方和大家分享練習的心得。」",
+            "「有一次社區成果展前，我把水彩畫暈開了一大塊，急得差點把畫紙揉掉。大姊姊走過來仔細端詳，微笑著拿起畫筆示範說：『你看，順著水痕加幾筆光影，反而能變成最特別的晚霞！』她靈活的巧思與從容態度，讓我佩服得眼睛發亮。」",
+            "「回望這段向大姊姊學習的時光，以前的我只要畫錯一筆就想重來，現在學會冷靜觀察、發揮創意把小失誤變成亮點。我最欣賞她那份既專業又謙虛的風度，未來我也要像她一樣，在熱愛的事情上不斷精進發光！」"
+          ],
+          miss: [
+            "「每當傍晚夕陽灑滿陽台、微風輕輕吹過窗簾時，我心裡總會泛起一陣暖暖的牽掛。這位令我最想念的人，就是住在南部鄉下的慈祥外婆。每當翻開書架上那張泛黃的團圓合照，腦海就浮現她站在老家門口微笑招手的熟悉身影。」",
+            "「閉上眼睛回想記憶中的外婆，她有著一頭銀白色的整齊短髮，笑起來臉頰上會堆起溫柔的皺紋，那雙溫暖的大手總是牽著我慢慢散步。雖然我們現在隔著遙遠的距離，她那慈祥和藹的聲音卻一直清晰地留在我耳邊。」",
+            "「最讓我依依不捨的，是去年暑假結束搭車回家的傍晚。在安靜的車站月台旁，外婆緊緊抱住我，把剛蒸好的熱番薯塞進我手裡，輕聲叮嚀說：『回去要乖乖吃飯，外婆每天都會在老家想著你！』望著她揮手的背影，我的眼眶一陣溫熱。」",
+            "「現在每當透過手機視訊看見外婆親切的笑臉，心頭就湧起滿滿的勇氣與力量。雖然相隔兩地無法天天見面，但外婆的叮嚀就像珍貴的寶藏一直陪伴著我。我最想念的外婆，希望您身體健康，我好期待下次再回到您身邊！」"
+          ]
+        };
+
+        // 6 主題 × 4 站專屬句框骨架（搭配 5 對象身分晶片，徹底消除舊模板違和與校園綁定）
+        const TOPIC_FRAME_TEMPLATES = {
+          respect: {
+            0: {
+              time: { p1: { name: "句型 A：在……的時刻裡（敬佩起點）", template: "在{part1}中，我見識到什麼叫做堅持" }, p2: { name: "句型 B：從親眼看見……那天起", template: "從親眼看見{part1}的那天起" } },
+              place: { p1: { name: "句型 A：在……的現場裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
+              person: { p1: { name: "句型 A：我最敬佩的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最令我敬佩的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：每當看到……，腦海就浮現……", template: "每當看到{part1}，腦海就浮現{part2}" } },
+              event: { p1: { name: "句型 A：他總是……，用行動成為……", template: "他總是{part1}，用行動成為{part2}" } }
+            },
+            1: {
+              time: { p1: { name: "句型 A：每當他專注做事時……", template: "每當他{part1}，甚至遇到{part2}時" } },
+              event: { p1: { name: "句型 A：最令我敬佩的是他……", template: "最令我{oo}的是他總是{part1}，並且{part2}" } }
+            },
+            2: {
+              time: { p1: { name: "句型 A：親眼見證他迎戰困難的那天……", template: "記得{part1}的那天" } },
+              event: { p1: { name: "句型 A：我看見他不放棄的堅持……", template: "看見他{part1}，讓我頓時{part2}，內心湧起{part3}" } }
+            },
+            3: {
+              time: { p1: { name: "句型 A：回望一路向他學習的點滴……", template: "回想起{part1}裡他以身作則的點滴" } },
+              event: { p1: { name: "句型 A：我要向榜樣看齊……", template: "未來我也要{part1}，努力成為{part2}！" } }
+            }
+          },
+          grateful: {
+            0: {
+              time: { p1: { name: "句型 A：在……的日子裡（感恩起點）", template: "在{part1}裡，一直有份溫暖守護著我" }, p2: { name: "句型 B：從他……的那天起", template: "從他{part1}的那天起" } },
+              place: { p1: { name: "句型 A：在……的溫暖角落裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
+              person: { p1: { name: "句型 A：我最感謝的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最令我感謝的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：每當看到……，就想起……", template: "每當看到{part1}，我就想起{part2}" } },
+              event: { p1: { name: "句型 A：他總是無私地……，讓我體會……", template: "他總是無私地{part1}，讓我深深體會{part2}" } }
+            },
+            1: {
+              time: { p1: { name: "句型 A：每次看見他忙碌守護時……", template: "每次看見他{part1}，或在{part2}的時候" } },
+              event: { p1: { name: "句型 A：最令我感謝的是他……", template: "最令我{oo}的是他總是{part1}，而且{part2}" } }
+            },
+            2: {
+              time: { p1: { name: "句型 A：我最無助而他伸出援手的那天……", template: "記得{part1}的那個時刻" } },
+              event: { p1: { name: "句型 A：他暖心守護我，讓我……", template: "因為他{part1}，讓我瞬間{part2}，心頭湧起{part3}" } }
+            },
+            3: {
+              time: { p1: { name: "句型 A：回望被細心照顧的歲月……", template: "回望{part1}裡被細心守護的點點滴滴" } },
+              event: { p1: { name: "句型 A：我要把感謝化成行動……", template: "未來我也要{part1}，成為{part2}來回報這份溫暖！" } }
+            }
+          },
+          like: {
+            0: {
+              time: { p1: { name: "句型 A：在……的日常裡（快樂相處）", template: "在{part1}裡，有個人總能把平凡日子變得好有趣" }, p2: { name: "句型 B：從我們……的那天起", template: "從我們{part1}的那天起" } },
+              place: { p1: { name: "句型 A：在……的歡樂空間裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
+              person: { p1: { name: "句型 A：我最喜歡的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，我最喜歡親近的是……", template: "在眾多{part1}中，我最{oo}親近的是{part2}" } },
+              object: { p1: { name: "句型 A：每當看到……，就想到……", template: "每當看到{part1}，我就想起{part2}" } },
+              event: { p1: { name: "句型 A：和他相處不只……，更讓我……", template: "和他相處不只{part1}，更讓我覺得{part2}" } }
+            },
+            1: {
+              time: { p1: { name: "句型 A：每次和他開心相處時……", template: "每次和他{part1}，或者在{part2}的時候" } },
+              event: { p1: { name: "句型 A：最討人喜歡的是他……", template: "最令我{oo}的是他總是{part1}，又總是{part2}" } }
+            },
+            2: {
+              time: { p1: { name: "句型 A：我們最開心或最貼心的那次相處……", template: "記得{part1}那一次特別的相處" } },
+              event: { p1: { name: "句型 A：那次貼心互動讓我好開心……", template: "他{part1}的可愛舉動，讓我立刻{part2}，心裡滿是{part3}" } }
+            },
+            3: {
+              time: { p1: { name: "句型 A：回想一起歡笑的時光……", template: "回想起{part1}中滿滿的歡笑與溫暖陪伴" } },
+              event: { p1: { name: "句型 A：我會珍惜這份情誼……", template: "以後我也要{part1}，把這份像{part2}般的快樂一直傳下去！" } }
+            }
+          },
+          unforgettable: {
+            0: {
+              time: { p1: { name: "句型 A：即使時間過去，在……裡仍清晰如昨", template: "即使時間慢慢過去，在{part1}中仍有個畫面清晰如昨" }, p2: { name: "句型 B：從發生……的那天起", template: "從{part1}的那天起，我便永遠記住了他" } },
+              place: { p1: { name: "句型 A：在記憶深處那座……裡", template: "在記憶裡那處{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
+              person: { p1: { name: "句型 A：我最難忘的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最令我難忘的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：每當看到……，往事就浮現……", template: "每當看到{part1}，往事立刻浮現{part2}" } },
+              event: { p1: { name: "句型 A：他留給我的不只是記憶，更是……", template: "他曾經{part1}，至今仍{part2}" } }
+            },
+            1: {
+              time: { p1: { name: "句型 A：每當閉眼回想他的神情……", template: "每當回想起他{part1}，或是{part2}的樣子" } },
+              event: { p1: { name: "句型 A：最令我念念不忘的是他……", template: "最令我{oo}的是他總是{part1}，而且{part2}" } }
+            },
+            2: {
+              time: { p1: { name: "句型 A：讓我至今記憶猶新的那天……", template: "至今仍讓我記憶猶新的，是{part1}那天" } },
+              event: { p1: { name: "句型 A：那個瞬間永遠刻在我心底……", template: "他{part1}的那個瞬間，讓我頓時{part2}，心頭留下一道{part3}" } }
+            },
+            3: {
+              time: { p1: { name: "句型 A：雖然時間不斷往前走……", template: "雖然{part1}已經悄悄流逝，那段記憶卻絲毫沒有褪色" } },
+              event: { p1: { name: "句型 A：我要把這份珍貴記憶化作力量……", template: "未來我也要{part1}，帶著這份感動成為{part2}！" } }
+            }
+          },
+          admire: {
+            0: {
+              time: { p1: { name: "句型 A：在……的舞台或生活角落裡", template: "在{part1}中，有道特別耀眼的光芒吸引我的目光" }, p2: { name: "句型 B：從第一次見識他……那天起", template: "從第一次看見他{part1}的那天起" } },
+              place: { p1: { name: "句型 A：在充滿專注氛圍的……裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
+              person: { p1: { name: "句型 A：我最欣賞的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最讓我眼睛一亮的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：每當看到……，就想到他的專注風采", template: "每當看到{part1}，我就想起{part2}" } },
+              event: { p1: { name: "句型 A：我最欣賞他……，那股魅力總是……", template: "他不僅{part1}，那份大方自信更{part2}" } }
+            },
+            1: {
+              time: { p1: { name: "句型 A：每當他展現拿手本領時……", template: "每當他{part1}，或在{part2}展現實力時" } },
+              event: { p1: { name: "句型 A：最讓我佩服欣賞的是他……", template: "最令我{oo}的是他做事{part1}，待人更是{part2}" } }
+            },
+            2: {
+              time: { p1: { name: "句型 A：親眼見證他大放異彩的那一次……", template: "令我眼睛一亮的，是{part1}那一次" } },
+              event: { p1: { name: "句型 A：他的巧思與風度讓我好驚豔……", template: "他{part1}的精彩表現，讓我立刻{part2}，心裡激起{part3}" } }
+            },
+            3: {
+              time: { p1: { name: "句型 A：回想見賢思齊的這段收穫……", template: "回想起{part1}裡向他看齊的種種啟發" } },
+              event: { p1: { name: "句型 A：我也要發掘專長、大方發光……", template: "未來我也要{part1}，讓自己成長為{part2}！" } }
+            }
+          },
+          miss: {
+            0: {
+              time: { p1: { name: "句型 A：每當……的時刻，思念便湧上心頭", template: "每當在{part1}的靜謐時刻，思念便悄悄湧上心頭" }, p2: { name: "句型 B：自從……分開以後", template: "自從{part1}以後，我總是格外牽掛著他" } },
+              place: { p1: { name: "句型 A：想起記憶中那處……", template: "想起遠方記憶裡那處{part1}" }, p2: { name: "句型 B：無論是以前的……還是……", template: "無論是從前一起待過的{part1}，還是{part2}" } },
+              person: { p1: { name: "句型 A：我最想念的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最讓我日夜牽掛的是……", template: "在眾多{part1}中，最令我{oo}牽掛的是{part2}" } },
+              object: { p1: { name: "句型 A：每當翻出……，腦海就浮現……", template: "每當翻出{part1}，腦海就浮現{part2}" } },
+              event: { p1: { name: "句型 A：雖然隔著距離，但他以前……，始終……", template: "雖然現在隔著距離，但他以前{part1}，始終{part2}" } }
+            },
+            1: {
+              time: { p1: { name: "句型 A：閉上眼回想記憶裡他的樣子……", template: "每當閉上眼回想他{part1}，或{part2}的畫面" } },
+              event: { p1: { name: "句型 A：最讓我想念牽掛的是他……", template: "最令我{oo}的是他對人總是{part1}，並且{part2}" } }
+            },
+            2: {
+              time: { p1: { name: "句型 A：相聚或道別前最捨不得的那天……", template: "最讓我依依不捨的，是{part1}那天" } },
+              event: { p1: { name: "句型 A：那次道別／相聚讓我眼眶發熱……", template: "想起他{part1}的溫暖身影，讓我忍不住{part2}，心中充滿{part3}" } }
+            },
+            3: {
+              time: { p1: { name: "句型 A：雖然我們暫時相隔遠方……", template: "雖然{part1}隔著一段距離，但心意始終緊緊相連" } },
+              event: { p1: { name: "句型 A：我會好好長大並期待重逢……", template: "下次見面時我一定要{part1}，成為{part2}讓他為我驕傲！" } }
+            }
+          }
+        };
+
+        const topicWords = TOPIC_WORDS[pk] || TOPIC_WORDS.grateful;
+        const roleWords = (role.words || []).filter(w => !topicWords.includes(w)).slice(0, 4);
+        const peer = (TOPIC_PEERS[pk] && TOPIC_PEERS[pk][islandIdx]) || TOPIC_PEERS.grateful[islandIdx];
+        const frameOverrides = (TOPIC_FRAME_TEMPLATES[pk] && TOPIC_FRAME_TEMPLATES[pk][islandIdx]) || {};
+
+        return {
+          topicKey: pk,
+          roleKey: role.key,
+          role,
+          topicWords,
+          roleWords,
+          words: [...topicWords, ...roleWords],
+          peer,
+          frameOverrides
+        };
+      }
+
       getEffectiveIslandData(data) {
         if (!data) return data;
         let variant = null;
@@ -12540,15 +13070,12 @@
         } else if (data.id === 3 && state.twistOutcome === "better" && data.betterVariant) {
           variant = data.betterVariant;
         }
-        if (!variant) {
-          return {
-            ...data,
-            guidedFrames: this.simplifyFragmentedGuidedFrames(data.guidedFrames)
-          };
-        }
 
-        const mergedGuided = {};
-        if (data.guidedFrames) {
+        const dual = this.getDualStationCustomization(data.id);
+        let baseGuided = data.guidedFrames;
+
+        if (variant && data.guidedFrames) {
+          const mergedGuided = {};
           for (const key of Object.keys(data.guidedFrames)) {
             const baseFrame = data.guidedFrames[key];
             const guideOverride = (variant.guidedGuidance && variant.guidedGuidance[key]) || {};
@@ -12571,17 +13098,47 @@
               })
             };
           }
+          baseGuided = mergedGuided;
+        }
+
+        // 先簡化碎片雙格，再套用 6×5 雙維度主題句框與對象身分專屬晶片
+        const simplified = this.simplifyFragmentedGuidedFrames(baseGuided);
+        const customizedGuided = {};
+        if (simplified) {
+          for (const key of Object.keys(simplified)) {
+            const frame = simplified[key];
+            const keyOv = (dual.frameOverrides && dual.frameOverrides[key]) || {};
+            const roleChips = (dual.role && dual.role.chips && dual.role.chips[key]) || [];
+            customizedGuided[key] = {
+              ...frame,
+              patterns: (frame.patterns || []).map((pat) => {
+                const pOv = keyOv[pat.id] || {};
+                return {
+                  ...pat,
+                  name: pOv.name || pat.name,
+                  template: pOv.template || pat.template,
+                  blanks: (pat.blanks || []).map((b) => ({
+                    ...b,
+                    chips: roleChips.length > 0 ? [...new Set([...roleChips, ...(b.chips || [])])] : (b.chips || [])
+                  }))
+                };
+              })
+            };
+          }
         }
 
         return {
           ...data,
-          prompt: variant.prompt || data.prompt,
-          words: variant.words || data.words,
-          masterPrompts: variant.masterPrompts || data.masterPrompts,
-          elementOptions: variant.elementOptions || data.elementOptions,
-          clozeSentences: variant.clozeSentences || data.clozeSentences,
-          puzzleSentences: variant.puzzleSentences || data.puzzleSentences,
-          guidedFrames: this.simplifyFragmentedGuidedFrames(Object.keys(mergedGuided).length > 0 ? mergedGuided : data.guidedFrames)
+          prompt: (variant && variant.prompt) || data.prompt,
+          words: dual.words,
+          topicWords: dual.topicWords,
+          roleWords: dual.roleWords,
+          peer: dual.peer || data.peer,
+          masterPrompts: (variant && variant.masterPrompts) || data.masterPrompts,
+          elementOptions: (variant && variant.elementOptions) || data.elementOptions,
+          clozeSentences: (variant && variant.clozeSentences) || data.clozeSentences,
+          puzzleSentences: (variant && variant.puzzleSentences) || data.puzzleSentences,
+          guidedFrames: customizedGuided
         };
       }
 
@@ -14246,20 +14803,26 @@
         return PROFILES[key] || PROFILES.custom;
       }
 
-      // 渲染抽屜頂端【依主題分流之本段專屬寫作羅盤卡】
+      // 渲染抽屜頂端【依 6 主題 × 5 對象身分分流之本段專屬寫作羅盤卡】
       renderTopicGuidanceBanner(islandIdx = this.currentIsland) {
         const container = document.getElementById("topicGuidanceBanner");
         if (!container || islandIdx === undefined || islandIdx >= 4) return;
         const profile = this.getTopicProfile(state.ooWord);
+        const role = this.getRoleProfile(state.personRole);
+        const hasRole = !!(state.personRoleChosen && PERSON_ROLES[state.personRole]);
         const stGuide = (profile.stations && profile.stations[islandIdx]) || profile.stations[0];
         const stageNames = ["第一段【起・對象與相遇】", "第二段【承・外貌與優點】", "第三段【轉・難忘回憶】", "第四段【合・影響與結尾】"];
         container.innerHTML = `
           <div class="topic-guidance-banner" style="background: ${profile.bg}; border-color: ${profile.border};">
             <div class="topic-guidance-head">
-              <span class="topic-guidance-pill" style="background: ${profile.accent};">${this.escapeHtmlText(profile.label)}</span>
+              <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span class="topic-guidance-pill" style="background: ${profile.accent};">${this.escapeHtmlText(profile.label)}</span>
+                <span class="topic-role-pill">👤 對象場域：${this.escapeHtmlText(hasRole ? role.badge : "待選擇")}</span>
+              </div>
               <span style="font-size: 12.5px; font-weight: 900; color: #334155;">${stageNames[islandIdx] || ""}</span>
             </div>
             <div class="topic-guidance-focus">🧭 ${this.escapeHtmlText(stGuide.focus)}</div>
+            ${hasRole ? `<div style="font-size: 12.8px; font-weight: 800; color: #0369a1; line-height: 1.45;">📍 對象情境提醒（${this.escapeHtmlText(role.label)}）：取材可聚焦於「${this.escapeHtmlText(role.placeEx)}」，常見代表物如「${this.escapeHtmlText(role.objEx)}」。</div>` : ""}
             <div class="topic-guidance-avoid">${this.escapeHtmlText(stGuide.avoid)}</div>
           </div>
         `;
@@ -14443,11 +15006,25 @@
           }
         };
 
-        const tm = THEME_META[pk] || THEME_META.custom;
-        let prompt = stAngle || (b && b.thinkingPrompt) || `請依《我最${oo}的人》主題親手寫出【${b.label}】的具體細節。`;
+        const baseTm = THEME_META[pk] || THEME_META.custom;
+        const roleObj = (state.personRoleChosen && PERSON_ROLES[state.personRole]) ? PERSON_ROLES[state.personRole] : null;
+        // 將「對象身分場域（5 選 1）」交叉融合進該主題範例，確保場域、稱謂與物品 100% 貼合！
+        const tm = roleObj ? {
+          ...baseTm,
+          whoEx: roleObj.whoEx,
+          placeShort: roleObj.chips.place[0] || baseTm.placeShort,
+          placeA: roleObj.placeA || baseTm.placeA,
+          placeB: roleObj.placeB || baseTm.placeB,
+          personRole: (roleObj.chips.person || []).slice(0, 2).join("／") || baseTm.personRole,
+          groupEx: roleObj.groupName || baseTm.groupEx,
+          objItem: (roleObj.chips.object || []).slice(0, 2).join("、或") || baseTm.objItem,
+          lookPlace: `${roleObj.placeA}、或${roleObj.placeB}`
+        } : baseTm;
+        const roleHintTag = roleObj ? `（對象場域：${roleObj.badge}）` : "";
+        let prompt = stAngle || (b && b.thinkingPrompt) || `請依《我最${oo}的人》${roleHintTag}親手寫出【${b.label}】的具體細節。`;
         let placeholder = `請親手輸入具體內容（例：${tm.timeShort}）`;
         let l1 = prompt;
-        let l2 = `想想這個細節為什麼能呼應你對他的「${tm.mood}」？（不限校內，家人、遠方親友、社區鄰居或校外人士都完全適用！）`;
+        let l2 = `想想這個細節為什麼能呼應你對這位「${roleObj ? roleObj.label : "主角"}」的「${tm.mood}」？`;
         let l3 = `請依句型「${tpl}」的語順，親手寫出至少 ${rule.minZh} 個具體中文字（包含畫面、動作或具體形容）。`;
         let l4 = `把你填好的答案套回「${tpl}」大聲念一遍：語句通順、沒有空泛詞（如很好／很棒），且扣緊《我最${oo}的人》嗎？`;
 
@@ -14700,6 +15277,21 @@
       }
 
       renderWordChips(index) {
+        // ① 更新主題 × 對象身分專屬靈感詞庫（純閱讀激發，不可點貼與複製）
+        const wbBox = document.getElementById("topicWordBankBox");
+        if (wbBox) {
+          const dual = this.getDualStationCustomization(index);
+          const topicHtml = (dual.topicWords || []).map(w => `<span class="dual-word-badge" title="主題核心詞（僅供思考參考，請親手打字）" onclick="window.islandApp.onReferenceChipClick('${w}')">✨ ${this.escapeHtmlText(w)}</span>`).join("");
+          const roleHtml = (dual.roleWords || []).map(w => `<span class="dual-word-badge role-word" title="${this.escapeHtmlText(dual.role.label)}專屬詞（僅供思考參考，請親手打字）" onclick="window.islandApp.onReferenceChipClick('${w}')">${this.escapeHtmlText(dual.role.badge.split(" ")[0])} ${this.escapeHtmlText(w)}</span>`).join("");
+          wbBox.innerHTML = topicHtml + roleHtml;
+        }
+        // ② 同步刷新該主題專屬同儕佳作
+        const peerEl = document.getElementById("peerExemplar");
+        if (peerEl) {
+          const effData = this.getEffectiveIslandData(CURRICULUM_DATA[index]);
+          if (effData && effData.peer) peerEl.textContent = effData.peer;
+        }
+
         const box = document.getElementById("pirlsGuideBox");
         if (!box) return;
         const questions = this.getPirlsStationQuestions(index);
@@ -15493,12 +16085,355 @@
         };
       }
 
+      // ====================================================
+      // 🎯 雙階段（Step 1＋Step 3）主題跑題提醒引擎 ＋ 6×4（24組）具體修補引導句 ＋ 一鍵自我確認
+      //    偵測三大歪樓：① 對象身分與場景衝突 ② 段落任務跑偏（第 2 段採外貌／神態／特質專屬規則防假警報）③ 情感錯位（第 2 段豁免）
+      // ====================================================
+      getOffTopicRepairGuide(topicKey, islandIdx) {
+        const GUIDES = {
+          respect: [
+            "試著補上一句「他平常最認真堅持的態度或代表物品」，並點出為什麼他是值得你學習的好榜樣！",
+            "這段請聚焦描寫他專注工作或做事時的外貌、神情與認真負責的個性優點，暫時別寫完整故事喔！",
+            "請把鏡頭拉回他面對困難卻不輕言放棄的那次經過，補上他的具體動作與鼓勵你的話語！",
+            "結尾請呼應《我最敬佩的人》，寫出你向他學會了什麼好態度，以及未來想怎麼向這位榜樣看齊！"
+          ],
+          grateful: [
+            "試著點出他在生活中默默守護或照顧你的具體方式，讓讀者一眼感受到你滿滿的感謝！",
+            "這段請多描寫他慈祥親切的外貌細節（如笑容、眼神、忙碌的雙手）與細心體貼的優點喔！",
+            "請具體寫出你無助或遇到困難時，他伸出援手、貼心照顧或安慰你的動作與溫暖對話！",
+            "結尾請呼應《我最感謝的人》，寫出這份守護對你的影響，並具體說出你未來想怎麼謝謝與回報他！"
+          ],
+          like: [
+            "試著寫出和他相處時最讓你開心、放鬆或覺得有趣的地方，清楚點出為何他是我最喜歡的人！",
+            "這段請多描寫他愛笑的五官表情、開朗氣質，以及讓身邊的人都喜歡親近他的好個性！",
+            "請補上你們一起玩耍、分享趣事或他貼心陪你度過難題的那次生動互動與對話喔！",
+            "結尾請呼應《我最喜歡的人》，寫出這段陪伴帶給你的快樂與改變，並表達珍惜這份情誼的心意！"
+          ],
+          unforgettable: [
+            "試著點出是哪一個特別的畫面或物品，讓即使過了很久，他依然是你最難忘的人！",
+            "這段請描寫記憶裡最清晰的外貌特徵（如神態、聲音、招牌動作）與令人念念不忘的好特質！",
+            "請把那個讓你至今歷歷在目的關鍵事件寫清楚，加上當時動作細節與令你印象最深刻的一句話！",
+            "結尾請呼應《我最難忘的人》，寫出這段記憶為何一直珍藏在你心裡，以及帶給你什麼長遠啟發！"
+          ],
+          admire: [
+            "試著點出他最令你眼睛一亮的專長、才華或大方風度，清楚說明為什麼他是我最欣賞的人！",
+            "這段請描寫他專注投入才華時的神采、外貌神情，以及既優秀又謙虛大方的閃亮優點！",
+            "請寫出你親眼看見他展現拿手本領、巧妙化解問題或大方分享秘訣的精彩經過與對話！",
+            "結尾請呼應《我最欣賞的人》，寫出你從他身上學到的精神，以及未來想怎麼努力精進自己！"
+          ],
+          miss: [
+            "試著點出你們為何相隔距離或久未見面，並用舊合照、紀念物或熟悉場景帶出濃濃思念！",
+            "這段請從記憶裡細細描寫他的外貌、招牌笑容或溫柔聲音，讓讀者看見你腦海裡清晰的模樣！",
+            "請寫下離別前或上一次相聚時最讓你捨不得的畫面、溫暖動作，以及臨別叮嚀的對話喔！",
+            "結尾請呼應《我最想念的人》，寫出跨越距離仍緊緊相連的心意，以及對重逢的期待與祝福！"
+          ]
+        };
+        const arr = GUIDES[topicKey] || GUIDES.grateful;
+        return arr[islandIdx] || arr[0];
+      }
+
+      getStep1CombinedDraftText(islandIdx) {
+        const parts = [];
+        const elemKeys = ["time", "place", "person", "object", "event"];
+        if (state.tier === "master") {
+          const sel = (state.elementSelections && state.elementSelections[islandIdx]) || {};
+          elemKeys.forEach(k => {
+            const v = (sel[`${k}_custom`] || "").trim();
+            if (v) parts.push(v);
+          });
+        } else {
+          const gSel = (state.guidedSelections && state.guidedSelections[islandIdx]) || {};
+          elemKeys.forEach(k => {
+            const blanks = (gSel[k] && gSel[k].blanks) || {};
+            Object.values(blanks).forEach(v => {
+              const s = String(v || "").trim();
+              if (s) parts.push(s);
+            });
+          });
+        }
+        return parts.join("，");
+      }
+
+      analyzeOffTopic(islandIdx, rawText, stage = "step3") {
+        const text = String(rawText || "").trim();
+        const zhCount = this.countEffectiveZh(text);
+        const profile = this.getTopicProfile(state.ooWord);
+        const pk = ALLOWED_OO_TOPICS.includes(state.ooWord) ? profile.key : "grateful";
+        const oo = ALLOWED_OO_TOPICS.includes(state.ooWord) ? state.ooWord : "感謝";
+        const role = this.getRoleProfile(state.personRole);
+        const hasRole = !!(state.personRoleChosen && PERSON_ROLES[state.personRole]);
+        const issues = [];
+
+        if (!text || zhCount < (stage === "step1" ? 12 : 20)) {
+          return {
+            issues,
+            topicKey: pk,
+            roleKey: role.key,
+            repairGuide: this.getOffTopicRepairGuide(pk, islandIdx),
+            signature: ""
+          };
+        }
+
+        // ① 對象身分與場景衝突偵測（例：選校外／遠方親友卻寫校園上課、選校園師長卻寫同住起居）
+        if (hasRole) {
+          if (role.key === "community" || role.key === "distant" || role.key === "family") {
+            const schoolStrongMatches = text.match(/(上課鈴|下課鐘|黑板|粉筆|聯絡簿|全班同學|數學課|國語課|體育課|自然教室|走廊上課|月考發考卷|舉手發言|升旗典禮|朝會|段考|講台桌|教室座位)/g) || [];
+            const bridgeContext = /(放學後|接我放學|來學校看我|在學校也常想|在學校想到|從學校回來|老師說過要像)/.test(text);
+            if (schoolStrongMatches.length > 0 && !bridgeContext) {
+              const uniq = [...new Set(schoolStrongMatches)].slice(0, 3).join("、");
+              issues.push({
+                type: "role_scene_conflict",
+                label: "對象身分與場景衝突",
+                detail: `你選的對象是【${role.label}】，但內容出現了校園上課詞彙（${uniq}），請確認場景是否符合這位對象的真實生活空間！`
+              });
+            }
+          } else if (role.key === "teacher") {
+            const homeCohabMatches = text.match(/(幫我蓋棉被|睡同一間房|在我家廚房煮三餐|每天在家陪我看電視|半夜幫我蓋被子)/g) || [];
+            if (homeCohabMatches.length > 0) {
+              issues.push({
+                type: "role_scene_conflict",
+                label: "對象身分與場景衝突",
+                detail: `你選的對象是【校園師長】，但內容寫到居家同住場景（${homeCohabMatches[0]}），請確認對象身分或場景描述是否一致！`
+              });
+            }
+          }
+        }
+
+        // ② 段落任務跑偏偵測（第 2 段套用專屬外貌／神態／特質規則，不硬追情感詞以防假警報！）
+        if (stage === "step3") {
+          if (islandIdx === 1 && zhCount >= 35) {
+            const lookTraitMatches = text.match(/(眼|眉|臉|笑|髮|頭|高|矮|瘦|胖|壯|手|聲|音|穿|戴|眼鏡|鬍|皺紋|酒窩|神情|眼神|表情|樣子|模樣|氣質|背影|身材|體態|個性|脾氣|溫柔|嚴肅|認真|大方|親切|熱心|耐心|細心|開朗|幽默|慈祥|沉穩|堅定|俐落|和藹|專業|謙虛|專注|細紋|薄繭|優點|態度|風度)/g) || [];
+            const storyNarrativeMatches = text.match(/(有一天|那天下午|那天早上|突然發生|後來結果|最後我們|有一次我|當時我突然)/g) || [];
+            if (lookTraitMatches.length === 0) {
+              issues.push({
+                type: "paragraph_task_drift",
+                label: "段落任務跑偏",
+                detail: "第二段（承）的重點是描寫他的「外貌特徵、表情神態與個性優點」，目前較少看到外貌或特質描寫喔！"
+              });
+            } else if (storyNarrativeMatches.length >= 2 && lookTraitMatches.length <= 2) {
+              issues.push({
+                type: "paragraph_task_drift",
+                label: "段落任務跑偏",
+                detail: "第二段（承）寫成了完整經過故事，容易和第三段（轉）重複，建議多把焦點放回他的外貌神韻與優點！"
+              });
+            }
+          } else if (islandIdx === 2 && zhCount >= 45) {
+            const eventActionRe = /(那天|有一次|記得|當時|突然|立刻|馬上|走過|跑來|奔來|蹲下|拍|握|遞|說|笑著|安慰|叮嚀|「|『|教我|陪我|幫我|送我|抱|揮手|披上|遞來|鼓勵|示範|扶著|擦乾)/;
+            if (!eventActionRe.test(text)) {
+              issues.push({
+                type: "paragraph_task_drift",
+                label: "段落任務跑偏",
+                detail: "第三段（轉）需要透過「某一次具體事件的動作與對話」來證明你為什麼最" + oo + "他，目前較像泛泛介紹，建議加上具體經過與「……」對話！"
+              });
+            }
+          } else if (islandIdx === 3 && zhCount >= 35) {
+            const closingTopicEcho = {
+              respect: /(敬佩|佩服|榜樣|學習|看齊|典範|毅力)/,
+              grateful: /(感謝|謝謝|感恩|感激|回報|報答|守護)/,
+              like: /(喜歡|開心|快樂|溫暖|珍惜|陪伴|幸運|情誼)/,
+              unforgettable: /(難忘|忘記|銘記|珍藏|懷念|永遠記|回憶)/,
+              admire: /(欣賞|佩服|閃亮|才華|發光|精進|學習|風度)/,
+              miss: /(想念|思念|牽掛|見面|重逢|平安|保重|健康|想您|想你)/
+            };
+            const hasEcho = text.includes(oo) || (closingTopicEcho[pk] && closingTopicEcho[pk].test(text));
+            const hasGrowth = /(讓我|學會|影響|成長|改變|未來|以後|希望|永遠|珍貴|寶藏|珍珠|種子|銘記|看齊|回報|期待|珍惜|傳遞|謝謝|驕傲)/.test(text);
+            if (!hasEcho || !hasGrowth) {
+              issues.push({
+                type: "paragraph_task_drift",
+                label: "段落任務跑偏",
+                detail: !hasEcho
+                  ? `第四段（合）結尾尚未呼應題目《我最${oo}的人》，建議點出核心情感讓首尾相呼應！`
+                  : "第四段（合）建議補上「他帶給我的成長改變」或「未來期許」，讓結尾更有收束力！"
+              });
+            }
+          }
+        }
+
+        // ③ 情感錯位偵測（第 2 段承・外貌與特質依 RDQ 象限Ⅳ 豁免，避免認真寫長相被誤判！）
+        if (islandIdx !== 1 && zhCount >= (stage === "step1" ? 20 : 35)) {
+          const TOPIC_EMOTION_RULES = {
+            respect: {
+              anchor: /(敬佩|佩服|努力|堅持|認真|專業|辛苦|榜樣|學習|以身作則|不放棄|仔細|負責|勇敢|教導|一絲不苟|看齊|毅力|敬業|風範|守候|準時|專注|苦練|沉著|冷靜)/,
+              drift: /(買玩具|請吃|買糖|打電動|玩遊戲|買零食|送禮物|真好玩|好好笑|搞笑|帶我逛街|請喝飲料)/,
+              driftDesc: "你選的是【最敬佩的人】，目前多在寫玩樂或買東西，較少看到他努力堅持、認真負責或值得學習的榜樣特質！"
+            },
+            grateful: {
+              anchor: /(感謝|謝謝|感恩|感激|照顧|幫忙|幫我|守護|付出|辛苦|陪伴|安慰|鼓勵|呵護|援手|雨傘|外套|點心|耐心|細心|溫暖|回報|分擔|無微不至|雪中送炭|煮|接送|撐傘)/,
+              drift: /(長得帥|好漂亮|很會唱歌|最會畫畫|打電動|好搞笑|講冷笑話)/,
+              driftDesc: "你選的是【最感謝的人】，目前較少寫到他為你付出、細心照顧或伸出援手守護你的細節喔！"
+            },
+            like: {
+              anchor: /(喜歡|開心|快樂|幽默|親切|溫柔|笑聲|笑容|分享|一起|陪伴|有趣|好玩|舒服|溫暖|傾聽|鼓勵|貼心|大方|幸運|好友|夥伴|笑臉|歡笑)/,
+              drift: /(好兇|一直罵|發脾氣|好可怕|嚇哭|懲罰|討厭|嚴格處罰|大吼)/,
+              driftDesc: "你選的是【最喜歡的人】，但內容偏向嚴厲生氣或緊張氣氛，較少寫出和他相處時的親切與快樂感喔！"
+            },
+            unforgettable: {
+              anchor: /(難忘|忘記|記憶|記得|印象|深刻|特別|那天|有一次|畫面|歷歷在目|念念不忘|珍藏|感動|溫熱|一輩子|清晰|永遠|至今|猶新|驚喜)/,
+              drift: /(每天都一樣|平平淡淡|沒什麼特別|普普通通|一般般)/,
+              driftDesc: "你選的是【最難忘的人】，目前內容較像平淡日常，建議凸顯「為什麼這個人或這段回憶特別難忘」！"
+            },
+            admire: {
+              anchor: /(欣賞|才華|厲害|專長|拿手|畫|彈|唱|球技|手藝|作品|專注|自信|大方|謙虛|風度|創意|巧思|苦練|發光|閃亮|亮眼|精進|出色|表現|神采|巧手|從容|佩服)/,
+              drift: /(買糖果|買玩具|請我吃|送零食|帶我買東西|給零用錢)/,
+              driftDesc: "你選的是【最欣賞的人】，建議把重點放在他閃閃發光的專長才華、巧思創意或大方謙虛的好態度！"
+            },
+            miss: {
+              anchor: /(想念|思念|牽掛|遠方|外地|搬家|南部|北部|以前|從前|合照|照片|視訊|電話|道別|揮手|月台|重逢|見面|老家|隔著|距離|依依不捨|保重|平安|回憶|捨不得|想您|想你)/,
+              drift: /(每天見面|天天一起吃飯|就在隔壁教室|天天陪我回家|每天下課都在一起)/,
+              driftDesc: "你選的是【最想念的人】，但寫法看起來像天天見面，建議多帶出距離感、舊物回憶或期待再相見的牽掛！"
+            }
+          };
+          const rule = TOPIC_EMOTION_RULES[pk];
+          if (rule) {
+            const hasAnchor = rule.anchor.test(text);
+            const hasDrift = rule.drift.test(text);
+            if (hasDrift && !hasAnchor) {
+              issues.push({
+                type: "emotion_mismatch",
+                label: "情感錯位",
+                detail: rule.driftDesc
+              });
+            } else if (stage === "step3" && (islandIdx === 0 || islandIdx === 3) && zhCount >= 55 && !hasAnchor) {
+              issues.push({
+                type: "emotion_mismatch",
+                label: "情感扣題偏弱",
+                detail: `這一段字數足夠，但較少看見能直接凸顯「最${oo}」的核心語意，建議多補上一句緊扣《我最${oo}的人》的感受或特質！`
+              });
+            }
+          }
+        }
+
+        const signature = issues.map(it => it.type).sort().join("|");
+        return {
+          issues,
+          topicKey: pk,
+          roleKey: role.key,
+          repairGuide: this.getOffTopicRepairGuide(pk, islandIdx),
+          signature
+        };
+      }
+
+      updateStep1OffTopicUI() {
+        const box = document.getElementById("step1OffTopicBanner");
+        if (!box) return;
+        const islandIdx = this.currentIsland;
+        if (islandIdx === undefined || islandIdx >= 4) {
+          box.innerHTML = "";
+          return;
+        }
+        const combined = this.getStep1CombinedDraftText(islandIdx);
+        const res = this.analyzeOffTopic(islandIdx, combined, "step1");
+        if (!res.issues || res.issues.length === 0) {
+          box.innerHTML = "";
+          return;
+        }
+        const oo = state.ooWord || "＿＿";
+        const role = this.getRoleProfile(state.personRole);
+        box.innerHTML = `
+          <div class="offtopic-card">
+            <div class="offtopic-head">
+              <span>🧭 Step 1 即時主題小提醒（溫和提醒，不影響前往下一步）</span>
+              <span style="font-size:12px; color:#b45309;">《我最${this.escapeHtmlText(oo)}的人》・${this.escapeHtmlText(role.label)}</span>
+            </div>
+            <ul class="offtopic-list">
+              ${res.issues.map(it => `<li><strong>【${this.escapeHtmlText(it.label)}】</strong>${this.escapeHtmlText(it.detail)}</li>`).join("")}
+            </ul>
+            <div class="offtopic-repair-box">
+              💡 建議修補方向：${this.escapeHtmlText(res.repairGuide)}
+            </div>
+          </div>
+        `;
+      }
+
+      updateStep3OffTopicUI(existingText = null) {
+        const box = document.getElementById("step3OffTopicBox");
+        const islandIdx = this.currentIsland;
+        if (islandIdx === undefined || islandIdx >= 4) return { issues: [], confirmed: true };
+        const textarea = document.getElementById("paragraphInput");
+        const text = existingText !== null
+          ? existingText
+          : ((this.currentStep === 3 && textarea ? textarea.value : (state.paragraphs[islandIdx] || "")).trim());
+        const res = this.analyzeOffTopic(islandIdx, text, "step3");
+
+        if (!Array.isArray(state.offTopicWarnings) || state.offTopicWarnings.length !== 4) {
+          state.offTopicWarnings = [null, null, null, null];
+        }
+        const prevRec = state.offTopicWarnings[islandIdx];
+        const oo = state.ooWord || "＿＿";
+        const role = this.getRoleProfile(state.personRole);
+
+        if (!res.issues || res.issues.length === 0) {
+          if (prevRec && prevRec.triggered) {
+            state.offTopicWarnings[islandIdx] = null;
+            state.saveState();
+          }
+          if (box) {
+            const zhCount = this.countEffectiveZh(text);
+            box.innerHTML = zhCount >= 20
+              ? `<div class="offtopic-card is-ok"><div class="offtopic-head"><span>🎯 主題與對象扣緊檢核通過！內容與《我最${this.escapeHtmlText(oo)}的人》（${this.escapeHtmlText(role.label)}）方向一致</span></div></div>`
+              : "";
+          }
+          return { ...res, confirmed: true };
+        }
+
+        // 若文字未清掉跑題，保留先前針對同一組問題類型之確認狀態
+        const isConfirmed = !!(prevRec && prevRec.triggered && prevRec.confirmed && prevRec.signature === res.signature);
+        const nextRec = {
+          triggered: true,
+          confirmed: isConfirmed,
+          signature: res.signature,
+          types: res.issues.map(it => it.type),
+          labels: res.issues.map(it => it.label),
+          summary: res.issues.map(it => it.label).join("、"),
+          confirmedAt: isConfirmed ? (prevRec.confirmedAt || new Date().toISOString()) : ""
+        };
+        const changed = !prevRec || prevRec.signature !== nextRec.signature || prevRec.confirmed !== nextRec.confirmed;
+        state.offTopicWarnings[islandIdx] = nextRec;
+        if (changed) state.saveState();
+
+        if (box) {
+          box.innerHTML = `
+            <div class="offtopic-card ${isConfirmed ? "is-confirmed" : ""}" id="step3OffTopicCard">
+              <div class="offtopic-head">
+                <span>${isConfirmed ? "✅ 已完成主題自我確認（送出時將附註提醒紀錄給老師參考）" : "🧭 溫和跑題提醒：這一段可能稍微偏離主題或段落任務"}</span>
+                <span style="font-size:12px;">《我最${this.escapeHtmlText(oo)}的人》・${this.escapeHtmlText(role.label)}</span>
+              </div>
+              <ul class="offtopic-list">
+                ${res.issues.map(it => `<li><strong>【${this.escapeHtmlText(it.label)}】</strong>${this.escapeHtmlText(it.detail)}</li>`).join("")}
+              </ul>
+              <div class="offtopic-repair-box">
+                🛠️ 具體修補方向：${this.escapeHtmlText(res.repairGuide)}
+              </div>
+              <label class="offtopic-confirm-label" for="step3OffTopicConfirmChk">
+                <input type="checkbox" id="step3OffTopicConfirmChk" ${isConfirmed ? "checked" : ""} onchange="window.islandApp.toggleOffTopicConfirm(${islandIdx}, this.checked)">
+                <span>我已重讀這一段，並確認內容有扣緊《我最${this.escapeHtmlText(oo)}的人》（${this.escapeHtmlText(role.label)}）</span>
+              </label>
+            </div>
+          `;
+        }
+        return { ...res, confirmed: isConfirmed };
+      }
+
+      toggleOffTopicConfirm(islandIdx, checked) {
+        if (!Array.isArray(state.offTopicWarnings) || state.offTopicWarnings.length !== 4) {
+          state.offTopicWarnings = [null, null, null, null];
+        }
+        const rec = state.offTopicWarnings[islandIdx];
+        if (rec && rec.triggered) {
+          rec.confirmed = !!checked;
+          rec.confirmedAt = checked ? new Date().toISOString() : "";
+          state.saveState();
+        }
+        this.updateStep3OriginalityUI();
+      }
+
       updateStep3OriginalityUI() {
         const islandIdx = this.currentIsland;
         const textarea = document.getElementById("paragraphInput");
         const text = (this.currentStep === 3 && textarea ? textarea.value : (state.paragraphs[islandIdx] || "")).trim();
         const m = this.getStep3OriginalityMetrics(islandIdx, text);
         const allMetricOk = m.addedOk && m.ratioOk && !m.hasRepeatedPadding && !m.hasDuplicateClause && !m.copiedPeer;
+        const offTopicState = this.updateStep3OffTopicUI(text);
 
         const dash = document.getElementById("step3OriginalityDashboard");
         if (dash) {
@@ -15567,6 +16502,9 @@
           } else if (pirlsRemaining > 0) {
             nextBtn.classList.add("step2-locked");
             nextBtn.innerHTML = `<span>🔒 還有 ${pirlsRemaining} 層 PIRLS 檢核未打勾（點我跳至待勾題）</span>`;
+          } else if (offTopicState && offTopicState.issues && offTopicState.issues.length > 0 && !offTopicState.confirmed) {
+            nextBtn.classList.add("step2-locked");
+            nextBtn.innerHTML = `<span>🧭 請重讀上方主題提醒，並勾選「一鍵自我確認」即可送出</span>`;
           } else {
             nextBtn.classList.remove("step2-locked");
             nextBtn.innerHTML = `<span>✅ 原創擴寫與四層檢核完成！請老師蓋章審查 ➔</span>`;
@@ -15667,6 +16605,16 @@
           );
           return false;
         }
+        // 溫和跑題複檢：若觸發疑似跑題提醒，須勾選「一鍵自我確認」方可送出（防略過，但不硬退！）
+        const offTopicState = this.updateStep3OffTopicUI(val);
+        if (offTopicState && offTopicState.issues && offTopicState.issues.length > 0 && !offTopicState.confirmed) {
+          const cardEl = document.getElementById("step3OffTopicCard") || document.getElementById("step3OffTopicBox");
+          this.highlightMissingField(
+            cardEl,
+            "🧭 系統偵測到疑似跑題提醒，請重讀上方提示；若確認內容有扣緊主題，勾選「一鍵自我確認」即可送出！"
+          );
+          return false;
+        }
         return true;
       }
 
@@ -15729,11 +16677,12 @@
       // 載入當前島嶼資料
       loadIslandData(index) {
         const data = CURRICULUM_DATA[index];
+        const effData = this.getEffectiveIslandData(data);
         document.getElementById("drawerTitle").textContent = `🏝️ ${data.name}`;
         this.renderTopicGuidanceBanner(index);
-        document.getElementById("peerExemplar").textContent = data.peer;
+        document.getElementById("peerExemplar").textContent = (effData && effData.peer) || data.peer;
 
-        // 好詞百寶箱初始化（含轉之島分支詞庫）
+        // 好詞百寶箱與 PIRLS 檢核初始化（6 主題 × 5 對象身分交叉詞庫）
         this.renderWordChips(index);
 
         // 依據完成狀態決定停留步數（載入既有進度時略過切換防呆）
@@ -16134,6 +17083,7 @@
             list.appendChild(card);
           });
         }
+        this.updateStep1OffTopicUI();
       }
 
       // 🌟 挑戰者專屬：渲染句型結構框架（拒絕直接挑句子，透過句型與詞性引導親自填寫）
@@ -16381,6 +17331,7 @@
             statusEl.textContent = `✓ 具體度達標（${checkRes ? checkRes.zhCount : this.countEffectiveZh(trimmed)} 字）`;
           }
         }
+        this.updateStep1OffTopicUI();
       }
 
       onReferenceChipClick(word) {
@@ -16459,6 +17410,7 @@
         this.updateFollowupCard(`masterFollowup_${key}`, checkRes);
         const inputEl = document.getElementById(`masterInput_${key}`);
         if (inputEl && checkRes && checkRes.ok) inputEl.classList.remove("input-required-error");
+        this.updateStep1OffTopicUI();
       }
 
       // ====================================================
@@ -16543,17 +17495,186 @@
 
       getIslandSentenceSpecs(islandIdx, e) {
         const oo = state.ooWord || "＿＿";
-        const placePhrase = e.place && (e.place.startsWith("在") || e.place.startsWith("無論")) ? e.place : `在${e.place}`;
+        const cleanPlace = String(e.place || "").replace(/^(在|想起遠方記憶裡那處|想起|在記憶裡那處)/, "");
+        const placePhrase = e.place && (e.place.startsWith("在") || e.place.startsWith("無論") || e.place.startsWith("想起")) ? e.place : `在${e.place}`;
+        const cleanPerson = String(e.person || "").replace(/^我最.*?的人，就是/, "").replace(/^在眾多.*?是/, "");
+        const cleanObj = String(e.object || "").replace(/^(每當看到|每當翻出)/, "");
         const profile = this.getTopicProfile(state.ooWord);
+        const pk = ALLOWED_OO_TOPICS.includes(state.ooWord) ? profile.key : "grateful";
         const topicStep2 = (profile.stations && profile.stations[islandIdx] && profile.stations[islandIdx].step2) || [];
+
+        // 🎯 6 大主題 × 4 站專屬 Step 2 前半句連接骨架（徹底消除各主題開頭與轉折違和感）
+        const TOPIC_STEP2_PREFIX = {
+          respect: {
+            0: [
+              `${e.time}，身邊有許多不同特質的人，而在${cleanPlace}，`,
+              `這位最令我由衷敬佩的榜樣，就是${cleanPerson}，`,
+              `每當看到${cleanObj}，我腦海中總會浮現他`,
+              `${e.event}，`
+            ],
+            1: [
+              `${e.time}，在${cleanPlace}仔細觀察他的一舉一動，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `除了沉穩鮮明的外貌風範，最令我敬佩的是${e.event}，`
+            ],
+            2: [
+              `最令我肅然起敬的一次，是${e.time}，${placePhrase}，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.event}，`
+            ],
+            3: [
+              `${e.time}，回想起一路向他學習看齊的點點滴滴，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.place}，${e.event}，`
+            ]
+          },
+          grateful: {
+            0: [
+              `${e.time}，生活裡總有一份溫柔默默守護著我，而在${cleanPlace}，`,
+              `這位我最想真心感謝的人，就是${cleanPerson}，`,
+              `每當看到${cleanObj}，我腦海中就會浮現他`,
+              `${e.event}，`
+            ],
+            1: [
+              `${e.time}，在${cleanPlace}看著他細心忙碌的模樣，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `除了親切溫暖的外貌神情，最令我感謝的是${e.event}，`
+            ],
+            2: [
+              `讓我至今感念在心的，是${e.time}，${placePhrase}，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.event}，`
+            ],
+            3: [
+              `${e.time}，回想起被他細心守護的點點滴滴，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.place}，${e.event}，`
+            ]
+          },
+          like: {
+            0: [
+              `${e.time}，平凡的日子總因為有他而充滿笑聲，而在${cleanPlace}，`,
+              `這位我最喜歡親近的人，就是${cleanPerson}，`,
+              `每當看到${cleanObj}，我腦海中就會立刻浮現他`,
+              `${e.event}，`
+            ],
+            1: [
+              `${e.time}，每次在${cleanPlace}和他開心相處時，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `除了討人喜歡的生動神情，最令我喜歡的是${e.event}，`
+            ],
+            2: [
+              `和他在一起最開心貼心的一次，是${e.time}，${placePhrase}，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.event}，`
+            ],
+            3: [
+              `${e.time}，回想起我們一起歡笑陪伴的點點滴滴，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.place}，${e.event}，`
+            ]
+          },
+          unforgettable: {
+            0: [
+              `${e.time}，記憶裡有個溫暖畫面始終沒有褪色，而在${cleanPlace}，`,
+              `這位最令我難以忘懷的人，就是${cleanPerson}，`,
+              `每當看到${cleanObj}，往事立刻浮現他`,
+              `${e.event}，`
+            ],
+            1: [
+              `${e.time}，只要想起在${cleanPlace}見過他的模樣，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `除了鮮明深刻的外貌印象，最令我難忘的是${e.event}，`
+            ],
+            2: [
+              `至今依然歷歷在目的，是${e.time}，${placePhrase}，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.event}，`
+            ],
+            3: [
+              `${e.time}，雖然時間一直往前走，回想起這段珍貴回憶，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.place}，${e.event}，`
+            ]
+          },
+          admire: {
+            0: [
+              `${e.time}，每當在${cleanPlace}看見他投入發光的模樣，`,
+              `這位最令我由衷欣賞的人，就是${cleanPerson}，`,
+              `每當看到${cleanObj}，我腦海中就浮現他`,
+              `${e.event}，`
+            ],
+            1: [
+              `${e.time}，看著他在${cleanPlace}展現從容風采時，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `除了亮眼大方的外貌氣質，最令我欣賞的是${e.event}，`
+            ],
+            2: [
+              `最令我眼睛一亮、佩服不已的那一次，是${e.time}，${placePhrase}，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.event}，`
+            ],
+            3: [
+              `${e.time}，回想起見賢思齊、向他學習的收穫，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.place}，${e.event}，`
+            ]
+          },
+          miss: {
+            0: [
+              `${e.time}，即使現在暫時隔著距離，每當想起${cleanPlace}，`,
+              `這位讓我日夜最想念的人，就是${cleanPerson}，`,
+              `每當翻出${cleanObj}，我腦海中就會立刻浮現他`,
+              `${e.event}，`
+            ],
+            1: [
+              `${e.time}，閉上雙眼回想記憶裡在${cleanPlace}的他，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `除了記憶裡清晰親切的模樣，最讓我想念的是${e.event}，`
+            ],
+            2: [
+              `在所有珍貴回憶裡最捨不得的一次，是${e.time}，${placePhrase}，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.event}，`
+            ],
+            3: [
+              `${e.time}，雖然我們相隔兩地無法天天見面，但回想起相聚的點滴，`,
+              `${e.person}，`,
+              `${e.object}，`,
+              `${e.place}，${e.event}，`
+            ]
+          }
+        };
+
+        const customPrefixes = (TOPIC_STEP2_PREFIX[pk] && TOPIC_STEP2_PREFIX[pk][islandIdx]) || [];
         const applyTopicStep2 = (baseSpecs) => baseSpecs.map((sp, idx) => {
           const ov = topicStep2[idx];
-          if (!ov) return sp;
+          const customPre = customPrefixes[idx];
+          const endPunct = (islandIdx === 3 && idx === 3) ? "！" : "。";
           return {
             ...sp,
-            choosePrompt: ov.choosePrompt || sp.choosePrompt,
-            optionTags: ov.optionTags || sp.optionTags,
-            optionPrompts: ov.optionPrompts || sp.optionPrompts
+            previewPrefix: customPre || sp.previewPrefix,
+            template: customPre ? ((tail) => `${customPre}${tail}${endPunct}`) : sp.template,
+            choosePrompt: (ov && ov.choosePrompt) || sp.choosePrompt,
+            optionTags: (ov && ov.optionTags) || sp.optionTags,
+            optionPrompts: (ov && ov.optionPrompts) || sp.optionPrompts
           };
         });
 
@@ -17542,7 +18663,7 @@
       // 5. 守門獸審查與四格漫畫生成邏輯
       // ----------------------------------------------------
       openOoTopicModal(opts = {}) {
-        const required = !!opts.required || !state.ooWordChosen || !state.ooWord;
+        const required = !!opts.required || !state.isTopicSetupComplete();
         this._ooModalRequired = required;
         const modal = document.getElementById("ooTopicModalBackdrop");
         if (modal) modal.classList.add("open");
@@ -17553,48 +18674,60 @@
         const heading = document.getElementById("ooModalHeading");
         if (heading) {
           heading.textContent = required
-            ? "🏷️ 出發前先選主角類型：你要寫《我最＿＿的人》？"
-            : "🏷️ 修改作文題目：《我最＿＿的人》";
+            ? "🏷️ 出發前先選主題與對象：《我最＿＿的人》"
+            : "🏷️ 修改寫作主題與對象：《我最＿＿的人》";
         }
 
-        const currentWord = (state.ooWordChosen && state.ooWord) ? state.ooWord : "";
-        const input = document.getElementById("ooCustomInput");
-        if (input) input.value = currentWord;
+        this._draftOoWord = (state.ooWordChosen && ALLOWED_OO_TOPICS.includes(state.ooWord)) ? state.ooWord : "";
+        this._draftPersonRole = (state.personRoleChosen && PERSON_ROLES[state.personRole]) ? state.personRole : "";
         const err = document.getElementById("ooInputError");
         if (err) err.style.display = "none";
 
-        this.updateOoModalPreview(currentWord);
+        this.updateOoModalPreview(this._draftOoWord, this._draftPersonRole);
       }
 
       closeOoTopicModal() {
-        if (this._ooModalRequired && (!state.ooWordChosen || !state.ooWord) && !this.devBypassValidation) {
-          this.showToast("⚠️ 請先選擇或輸入你想寫的人物類型（1～4 個中文字），才能開始冒險喔！", 2600);
+        if (this._ooModalRequired && !state.isTopicSetupComplete() && !this.devBypassValidation) {
+          this.showToast("⚠️ 請先完成 ① 情感主題 ＋ ② 對象身分場域選擇，才能開始冒險喔！", 2600);
           return;
         }
         document.getElementById("ooTopicModalBackdrop")?.classList.remove("open");
       }
 
-      updateOoModalPreview(draftWord) {
-        const w = String(draftWord || "").trim();
-        const isValid = /^[\u4e00-\u9fa5]{1,4}$/.test(w) && !SLANG_FILTER.some(s => w.includes(s));
+      updateOoModalPreview(draftWord, draftRole = this._draftPersonRole) {
+        const w = ALLOWED_OO_TOPICS.includes(String(draftWord || "").trim()) ? String(draftWord).trim() : "";
+        const roleKey = (draftRole && PERSON_ROLES[draftRole]) ? draftRole : "";
+        const roleObj = roleKey ? PERSON_ROLES[roleKey] : null;
+        const isReady = Boolean(w && roleObj);
 
         const prevBox = document.getElementById("ooPreviewBox");
         const prevSub = document.getElementById("ooPreviewSub");
         const prevTitle = document.getElementById("ooPreviewTitle");
+        const prevRole = document.getElementById("ooPreviewRole");
+
         if (prevTitle) prevTitle.textContent = w ? `《我最${w}的人》` : "《我最＿＿的人》";
-        if (prevBox) prevBox.classList.toggle("is-ready", isValid);
+        if (prevRole) {
+          prevRole.textContent = roleObj
+            ? `👤 對象身分場域：${roleObj.badge}（${roleObj.whoEx}）`
+            : "👤 對象身分場域：尚未選擇（請點下方 5 張卡片之一）";
+          prevRole.style.color = roleObj ? "#0369a1" : "#9a3412";
+        }
+        if (prevBox) prevBox.classList.toggle("is-ready", isReady);
         if (prevSub) {
-          if (isValid) {
+          if (isReady) {
             prevSub.style.color = "#15803d";
             prevSub.textContent = this._launchAfterOoTopic
-              ? "✨ 太棒了！確認這個題目後，按下下方按鈕就搭潛水艇出發！"
-              : "✨ 題目格式正確，按下方按鈕即可套用到全部四座潛水站！";
-          } else if (w) {
+              ? "✨ 雙維度設定完成！四站句框、詞庫與提問將為你專屬客製，按下下方按鈕搭潛水艇出發！"
+              : "✨ 雙維度設定完成！按下方按鈕即可立即套用到全部四座潛水站！";
+          } else if (w && !roleObj) {
             prevSub.style.color = "#b45309";
-            prevSub.textContent = "⏳ 請輸入 1～4 個純中文字（不含空白或標點）";
+            prevSub.textContent = "⏳ 已選好情感主題，請接著點選下方 ②「對象身分與生活場域」！";
+          } else if (!w && roleObj) {
+            prevSub.style.color = "#b45309";
+            prevSub.textContent = "⏳ 已選好對象身分，請點選上方 ①「情感主題（6 選 1）」！";
           } else {
             prevSub.style.color = "#92400e";
-            prevSub.textContent = "⏳ 尚未選擇題目，請先點選下方一種人物類型或自己輸入！";
+            prevSub.textContent = "⏳ 請依序完成 ① 情感主題（6 選 1）＋ ② 對象身分場域（5 選 1）！";
           }
         }
 
@@ -17602,72 +18735,73 @@
           const btnWord = btn.dataset.word || btn.textContent.trim();
           btn.classList.toggle("active", !!w && btnWord === w);
         });
+        document.querySelectorAll("#personRoleChips .role-chip-btn").forEach(btn => {
+          const btnRole = btn.dataset.role || "";
+          btn.classList.toggle("active", !!roleKey && btnRole === roleKey);
+        });
 
         const confirmBtn = document.getElementById("ooConfirmBtn");
         if (confirmBtn) {
-          if (isValid) {
+          if (isReady) {
             confirmBtn.classList.remove("step2-locked");
             confirmBtn.innerHTML = this._launchAfterOoTopic
-              ? `<span>🚤 決定寫《我最${this.escapeHtmlText(w)}的人》・搭潛水艇出發！</span>`
-              : `<span>✅ 確認設定為《我最${this.escapeHtmlText(w)}的人》</span>`;
+              ? `<span>🚤 寫《我最${this.escapeHtmlText(w)}的人》・${this.escapeHtmlText(roleObj.badge)}・出發！</span>`
+              : `<span>✅ 套用《我最${this.escapeHtmlText(w)}的人》・${this.escapeHtmlText(roleObj.badge)}</span>`;
           } else {
             confirmBtn.classList.add("step2-locked");
-            confirmBtn.innerHTML = `<span>🔒 請先點選上方人物類型或輸入詞語（1～4 字）</span>`;
+            confirmBtn.innerHTML = !w
+              ? `<span>🔒 請先點選 ① 情感主題（6 選 1）</span>`
+              : `<span>🔒 請再點選 ② 對象身分場域（5 選 1）</span>`;
           }
         }
       }
 
       refreshOoTopicPreview(word) {
-        const chosen = !!(state.ooWordChosen && word);
-        const w = chosen ? word : "";
+        const validWord = ALLOWED_OO_TOPICS.includes(word) ? word : "";
+        const chosen = !!(state.ooWordChosen && validWord);
+        const w = chosen ? validWord : "";
+        const roleObj = (state.personRoleChosen && PERSON_ROLES[state.personRole]) ? PERSON_ROLES[state.personRole] : null;
+        const fullyReady = Boolean(chosen && roleObj);
+
         const badge = document.getElementById("ooTopicBadge");
         if (badge) badge.textContent = chosen ? w : "＿＿（待選）";
+        const roleBadge = document.getElementById("ooRoleBadge");
+        if (roleBadge) roleBadge.textContent = roleObj ? `・${roleObj.badge}` : (chosen ? "・對象待選" : "");
         const topBtn = document.getElementById("ooTopicBtn");
         if (topBtn) {
-          topBtn.style.background = chosen ? "#0284c7" : "#f59e0b";
-          topBtn.style.borderColor = chosen ? "#0369a1" : "#d97706";
+          topBtn.style.background = fullyReady ? "#0284c7" : "#f59e0b";
+          topBtn.style.borderColor = fullyReady ? "#0369a1" : "#d97706";
         }
         const heading = document.getElementById("manuscriptHeading");
         if (heading) heading.textContent = `📝 作文簿抄寫專區《我最${chosen ? w : "＿＿"}的人》`;
-        this.updateOoModalPreview(w);
+        this.updateOoModalPreview(w, roleObj ? roleObj.key : "");
       }
 
       selectOoPreset(word) {
-        const input = document.getElementById("ooCustomInput");
-        if (input) input.value = word;
+        if (!ALLOWED_OO_TOPICS.includes(word)) return;
+        this._draftOoWord = word;
         const err = document.getElementById("ooInputError");
         if (err) err.style.display = "none";
-        this.updateOoModalPreview(word);
+        this.updateOoModalPreview(this._draftOoWord, this._draftPersonRole);
       }
 
-      previewOoInput() {
-        const raw = (document.getElementById("ooCustomInput")?.value || "").trim();
+      selectPersonRole(roleKey) {
+        if (!PERSON_ROLES[roleKey]) return;
+        this._draftPersonRole = roleKey;
         const err = document.getElementById("ooInputError");
         if (err) err.style.display = "none";
-        this.updateOoModalPreview(raw);
+        this.updateOoModalPreview(this._draftOoWord, this._draftPersonRole);
       }
 
       applyOoTopic() {
-        const input = document.getElementById("ooCustomInput");
         const err = document.getElementById("ooInputError");
-        const raw = (input ? input.value : "").trim();
-        if (!raw) {
+        const raw = ALLOWED_OO_TOPICS.includes(this._draftOoWord) ? this._draftOoWord : "";
+        const roleKey = PERSON_ROLES[this._draftPersonRole] ? this._draftPersonRole : "";
+        if (!raw || !roleKey) {
           if (err) {
-            err.textContent = "⚠️ 還沒決定人物類型喔！請先點選上方卡片，或親手輸入 1～4 個中文字。";
-            err.style.display = "block";
-          }
-          return;
-        }
-        if (!/^[\u4e00-\u9fa5]{1,4}$/.test(raw)) {
-          if (err) {
-            err.textContent = "⚠️ 請輸入 1～4 個純中文字（不能有空白、數字或標點符號），例如：感謝、喜歡、敬佩、難忘！";
-            err.style.display = "block";
-          }
-          return;
-        }
-        if (SLANG_FILTER.some(s => raw.includes(s))) {
-          if (err) {
-            err.textContent = "⚠️ 請使用正向、端莊的書面語形容詞喔！";
+            err.textContent = !raw
+              ? "⚠️ 請先點選 ① 情感主題卡片（敬佩／感謝／喜歡／難忘／欣賞／想念）！"
+              : "⚠️ 請再點選 ② 對象身分與生活場域卡片（5 選 1）！";
             err.style.display = "block";
           }
           return;
@@ -17675,20 +18809,29 @@
 
         state.ooWord = raw;
         state.ooWordChosen = true;
+        state.personRole = roleKey;
+        state.personRoleChosen = true;
         this._ooModalRequired = false;
         state.saveState();
         this.refreshOoTopicPreview(raw);
 
-        // 同步刷新當前潛水站之主題寫作羅盤、Step 1 要素引導、Step 2 修辭方向與 Step 3 PIRLS 提問
+        // 同步刷新當前潛水站之雙維度寫作羅盤、Step 1 句框與要素引導、Step 2 修辭連接句、Step 3 PIRLS、詞庫、佳作與跑題檢查
         if (this.currentIsland !== undefined && this.currentIsland < 4) {
           this.renderTopicGuidanceBanner(this.currentIsland);
           const curData = CURRICULUM_DATA[this.currentIsland];
+          const effData = this.getEffectiveIslandData(curData);
+          const peerEl = document.getElementById("peerExemplar");
+          if (peerEl && effData && effData.peer) peerEl.textContent = effData.peer;
           if (this.currentStep === 1) this.renderStep1Pickers(curData);
           else if (this.currentStep === 2) this.renderStep2Sentences(curData);
+          else if (this.currentStep === 3) this.renderStep3Editor(curData);
           this.renderWordChips(this.currentIsland);
+          this.updateStep1OffTopicUI();
+          this.updateStep3OffTopicUI();
         }
 
         document.getElementById("ooTopicModalBackdrop")?.classList.remove("open");
+        const roleLabel = PERSON_ROLES[roleKey].label;
 
         if (this._launchAfterOoTopic) {
           this._launchAfterOoTopic = false;
@@ -17697,10 +18840,10 @@
         } else if (this._pendingDrawerIsland !== undefined) {
           const targetIdx = this._pendingDrawerIsland;
           this._pendingDrawerIsland = undefined;
-          this.showToast(`✅ 題目已設定為《我最${raw}的人》！`);
+          this.showToast(`✅ 已設定《我最${raw}的人》（${roleLabel}）！`);
           this.openDrawer(targetIdx);
         } else {
-          this.showToast(`✅ 題目已更新為《我最${raw}的人》！`);
+          this.showToast(`✅ 已更新為《我最${raw}的人》（${roleLabel}），四站引導與詞庫已同步切換！`);
         }
       }
 
@@ -17875,12 +19018,30 @@
         const modal = document.getElementById("googleAuthModalBackdrop");
         if (!modal) return;
         this.updateGoogleAuthUI();
-        const gasInput = document.getElementById("gasApiUrlInput");
-        if (gasInput) gasInput.value = state.gasApiUrl || "";
+        this.updateGasApiUI();
         this.updateSchoolAccountPreview();
         modal.classList.add("open");
         if (!state.currentUser) {
           setTimeout(() => document.getElementById("schoolAccountInput")?.focus(), 120);
+        }
+      }
+
+      updateGasApiUI() {
+        const gasInput = document.getElementById("gasApiUrlInput");
+        const statusTag = document.getElementById("gasApiStatusTag");
+        const activeUrl = (state.gasApiUrl || DEFAULT_GAS_API_URL || "").trim();
+        if (gasInput) gasInput.value = activeUrl;
+        if (statusTag) {
+          if (!activeUrl) {
+            statusTag.textContent = "⚠️ 尚未設定（僅本機儲存）";
+            statusTag.style.color = "#d97706";
+          } else if (activeUrl === DEFAULT_GAS_API_URL) {
+            statusTag.textContent = "✅ 已套用預設試算表";
+            statusTag.style.color = "#059669";
+          } else {
+            statusTag.textContent = "⚙️ 已套用自訂網址";
+            statusTag.style.color = "#0284c7";
+          }
         }
       }
 
@@ -18179,10 +19340,45 @@
       saveGasApiUrl() {
         const input = document.getElementById("gasApiUrlInput");
         const val = input ? input.value.trim() : "";
+        if (!val || val === DEFAULT_GAS_API_URL) {
+          localStorage.removeItem("g4_ocean_gas_api_url");
+          state.gasApiUrl = DEFAULT_GAS_API_URL;
+          this.updateGasApiUI();
+          this.showToast(
+            DEFAULT_GAS_API_URL
+              ? "✅ 已套用內建預設 Google 試算表 API 網址！"
+              : "已清除自訂 API 網址",
+            2800
+          );
+          if (state.gasApiUrl && state.currentUser) {
+            state.syncToCloud(0);
+          }
+          return;
+        }
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/\s]+\/exec$/i.test(val)) {
+          alert("⚠️ 網址格式不正確！請貼上完整的 Google Apps Script Web App 網址（開頭為 https://script.google.com/macros/s/，結尾為 /exec）。");
+          return;
+        }
         state.gasApiUrl = val;
         localStorage.setItem("g4_ocean_gas_api_url", val);
-        this.showToast(val ? "✅ Google 試算表 Web App API 網址儲存成功！" : "已清除自訂 API 網址", 2800);
-        if (val && state.currentUser) {
+        this.updateGasApiUI();
+        this.showToast("✅ 已儲存自訂 Google 試算表 Web App API 網址！", 2800);
+        if (state.currentUser) {
+          state.syncToCloud(0);
+        }
+      }
+
+      resetGasApiUrlToDefault() {
+        localStorage.removeItem("g4_ocean_gas_api_url");
+        state.gasApiUrl = DEFAULT_GAS_API_URL;
+        this.updateGasApiUI();
+        this.showToast(
+          DEFAULT_GAS_API_URL
+            ? "↺ 已恢復內建預設 Google 試算表 API 網址！"
+            : "ℹ️ 檢核副本不連線正式試算表",
+          2800
+        );
+        if (state.gasApiUrl && state.currentUser) {
           state.syncToCloud(0);
         }
       }

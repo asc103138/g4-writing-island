@@ -272,6 +272,52 @@ function formatParagraphReadingText(p) {
   return blocks.join("\n\n");
 }
 
+var PERSON_ROLE_LABELS = {
+  family: "家人長輩",
+  teacher: "校園師長",
+  friend: "同學朋友",
+  community: "校外社區人物",
+  distant: "遠方／久別親友"
+};
+
+function parseStudentReviewMeta(jsonStr, totalChars) {
+  var meta = {
+    topicLabel: "尚未選題",
+    roleLabel: "",
+    offTopicNote: ""
+  };
+  if (!jsonStr) return meta;
+  try {
+    var parsed = JSON.parse(String(jsonStr));
+    if (parsed && parsed.ooWord) {
+      meta.topicLabel = "我最" + String(parsed.ooWord) + "的人";
+    }
+    if (parsed && parsed.personRole && PERSON_ROLE_LABELS[parsed.personRole]) {
+      meta.roleLabel = PERSON_ROLE_LABELS[parsed.personRole];
+    }
+    if (parsed && Object.prototype.toString.call(parsed.offTopicWarnings) === "[object Array]") {
+      var stageNames = ["第1段", "第2段", "第3段", "第4段"];
+      var warnParts = [];
+      for (var wIdx = 0; wIdx < parsed.offTopicWarnings.length; wIdx++) {
+        var w = parsed.offTopicWarnings[wIdx];
+        if (w && w.triggered) {
+          var tag = w.confirmed ? "已自我確認" : "待確認";
+          var reason = w.summary || (w.labels && w.labels.join("、")) || "疑似跑題";
+          warnParts.push(stageNames[wIdx] + "(" + reason + "・" + tag + ")");
+        }
+      }
+      if (warnParts.length > 0) {
+        meta.offTopicNote = "⚠️ 跑題提醒紀錄：" + warnParts.join("；");
+      } else if (Number(totalChars || 0) > 0) {
+        meta.offTopicNote = "✅ 跑題檢核：全段扣題";
+      }
+    }
+  } catch (err) {
+    // 舊格式或非 JSON 忽略即可
+  }
+  return meta;
+}
+
 function syncTeacherReviewSheet(ss, mainSheet) {
   var reviewSheet = ss.getSheetByName(REVIEW_SHEET_NAME);
   if (!reviewSheet) {
@@ -281,7 +327,7 @@ function syncTeacherReviewSheet(ss, mainSheet) {
   var mainData = mainSheet.getDataRange().getValues();
   var headers = [
     "學生帳號 / 代號",
-    "批閱狀態 / 字數",
+    "主題・對象 / 批閱狀態",
     "完整四段作文（教師直式批閱版）",
     "教師評語紀錄",
     "最後更新時間"
@@ -298,7 +344,7 @@ function syncTeacherReviewSheet(ss, mainSheet) {
   reviewSheet.setFrozenRows(1);
   reviewSheet.setFrozenColumns(1);
 
-  var colWidths = [180, 155, 680, 260, 145];
+  var colWidths = [180, 235, 680, 260, 145];
   for (var c = 0; c < colWidths.length; c++) {
     reviewSheet.setColumnWidth(c + 1, colWidths[c]);
   }
@@ -317,7 +363,17 @@ function syncTeacherReviewSheet(ss, mainSheet) {
     if (!r[0]) continue;
     var seatLabel = String(resolveStudentSeatLabel(ss, r[0], r[1]) || "");
     var userLabel = seatLabel + "\n(" + r[0] + ")";
-    var statusLabel = "層級：" + (r[3] || "挑戰者") + "\n總字數：" + (r[8] || 0) + " 字\n" + (r[9] || "");
+    var meta = parseStudentReviewMeta(r[11], r[8]);
+    var topicLine = "主題：" + meta.topicLabel + (meta.roleLabel ? "（" + meta.roleLabel + "）" : "");
+    var statusLines = [
+      topicLine,
+      "層級：" + (r[3] || "挑戰者") + "｜總字數：" + (r[8] || 0) + " 字",
+      (r[9] || "")
+    ];
+    if (meta.offTopicNote) {
+      statusLines.push(meta.offTopicNote);
+    }
+    var statusLabel = statusLines.join("\n");
     var essayText = formatParagraphReadingText([r[4], r[5], r[6], r[7]]);
     var sortKey = (seatLabel.match(/\((\d+)\)/) || ["", "99999"])[1];
     rowsOut.push({ sortKey: sortKey, vals: [userLabel, statusLabel, essayText, r[10] || "", r[2] || ""] });

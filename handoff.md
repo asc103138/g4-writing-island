@@ -1,5 +1,19 @@
 # handoff.md - 多 Agent 交接紀錄
 
+## 2026-12-04 《我最○○的人》6×5 雙維度客製引導、雙階段跑題提醒與試算表批閱標籤升級（RDQ 規格已確認）
+- **執行人**：Antigravity Agent
+- **已確認 RDQ 規格卡**：[rdq/RDQ-spec-ocean-dual-guidance-20261204.md](file:///g:/我的雲端硬碟/115四上作文/rdq/RDQ-spec-ocean-dual-guidance-20261204.md)（`status: confirmed`，Full 2 輪 8 題，採納 5 項象限Ⅳ建議）
+- **本次完成重點（待教師確認後統一 commit & push）**：
+  1. **預設 GAS API 網址防呆與一鍵恢復預設**（[ocean-writing-adventure/index.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/index.html)）：輸入框預填預設網址、動態狀態標籤（預設／自訂）、異常 `localStorage` 網址自動自癒、清空儲存自動退回預設、新增「↺ 恢復預設」按鈕。
+  2. **6 大正向情感主題 × 5 大對象身分場域雙維度必選閘門**：關閉自由輸入框，鎖定 6 主題（敬佩／感謝／喜歡／難忘／欣賞／想念）× 5 對象身分（家人長輩／校園師長／同學朋友／校外社區人物／遠方或久別親友），狀態存入 `state.ooWord`、`state.personRole` 與 `state.offTopicWarnings` 並同步上雲。
+  3. **四站全層級交叉客製（`getDualStationCustomization`）**：依「主題 × 身分」動態切換抽屜羅盤、Step 1 填空句框（`guidedFrames`）、逐格提問與 placeholder、專屬 10 詞閱讀靈感詞庫（`words`）與身分晶片（`chips`）、Step 2 前半句連接骨架與修辭方向、Step 3 PIRLS 四層檢核與 6×4＝24 段主題專屬同儕佳作（`peer`）。
+  4. **雙階段跑題提醒引擎 ＋ 24 組修補引導句 ＋ 一鍵自我確認**：於 Step 1 即時柔和提醒＋Step 3 完稿複檢偵測「對象身分與場景衝突、段落任務跑偏、情感錯位」三類歪樓（第 2 段採外貌／神態／特質專屬規則豁免情感詞防假警報）；Step 3 觸發提醒時須勾選「一鍵自我確認」方可送出（防略過但不硬退）。
+  5. **試算表批閱閱讀版與檢核副本同步**：更新 [google_sheets_gas_code.js](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/google_sheets_gas_code.js) 於「教師批閱閱讀版」自動解析 JSON 顯示「主題（對象身分）」與「跑題提醒紀錄」；更新 [sync_preview.py](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/sync_preview.py) 與 [preview-dev.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/preview-dev.html)（維持零雲端寫入隔離）。
+- **實測驗證**：`node --check`（3 檔 exit=0）、GAS `parseStudentReviewMeta` 單元測試通過、**ego lite (`ego-browser`)** 6/6 全情境實機驗收通過（Console 0 Errors）。
+- **下一步**：
+  - 待老師確認本機檢視結果後，將本次變更（含前次預設網址強化與 RDQ 規格卡）統一提交推送至 GitHub Pages。
+  - 若欲在 Google 試算表「教師批閱閱讀版」立即顯示主題／身分／跑題提醒紀錄，請將新版 [google_sheets_gas_code.js](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/google_sheets_gas_code.js) 貼回 Apps Script 並執行「管理部署作業 ➔ 編輯 ➔ 新版本 ➔ 部署」。
+
 ## 2026-12-02 《我最○○的人》防敷衍三層防線、必選主角類型與六大主題差異化引導、Google 試算表正式接線與重整自動上傳
 - **執行人**：Antigravity Agent
 - **已推送 Commit**：

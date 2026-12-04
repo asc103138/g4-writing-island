@@ -34,6 +34,12 @@ s = re.sub(
     s,
     count=1
 )
+s = re.sub(
+    r'(<input type="text" id="gasApiUrlInput" )value="[^"]*" ',
+    r'\1value="" ',
+    s,
+    count=1
+)
 s = s.replace(
     "if (!skipCloud && this.currentUser && this.gasApiUrl) {",
     "if (false && !skipCloud && this.currentUser && this.gasApiUrl) {"
@@ -118,9 +124,11 @@ s = s.replace(
         const idx = this.currentIsland ?? 0;
         const d = CURRICULUM_DATA[idx];
         if (!d || idx >= 4) return;
-        if (!state.ooWordChosen || !state.ooWord) {
+        if (!state.isTopicSetupComplete()) {
           state.ooWord = "感謝";
           state.ooWordChosen = true;
+          state.personRole = "teacher";
+          state.personRoleChosen = true;
           this.refreshOoTopicPreview(state.ooWord);
         }
         this.renderTopicGuidanceBanner(idx);
