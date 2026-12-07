@@ -1,5 +1,18 @@
 # handoff.md - 多 Agent 交接紀錄
 
+## 2026-12-04（續）試算表後端 GAS＋Gemini 教師專用 AI 初審工作台（RDQ 規格已確認）
+- **執行人**：Antigravity Agent
+- **已確認 RDQ 規格卡**：[rdq/RDQ-spec-gas-ai-prereview-20261204.md](file:///g:/我的雲端硬碟/115四上作文/rdq/RDQ-spec-gas-ai-prereview-20261204.md)（`status: confirmed`，Full 2 輪 7 題，採納 4 項象限Ⅳ防護建議）
+- **本次完成重點（僅更新後端 [ocean-writing-adventure/google_sheets_gas_code.js](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/google_sheets_gas_code.js)，學生前端 `index.html` 零改動）**：
+  1. **對學生 100% 透明隔離**：學生端畫面零改動、全程不知曉 AI 初審；傳往 Gemini 之提示詞僅含匿名主題、對象身分與段落文字，絕不含學生真名或信箱；API Key 僅透過 HTTP Header `x-goog-api-key` 傳遞且安全存於 Apps Script `PropertiesService`（程式碼零明碼）。
+  2. **逐段初審＋四段完成全文總檢**：`doPost` 先以 `LockService` 安全寫入主表，隨後自動觸發初審（門檻 ≥30 字、無 `【______】` 空格、隱藏工作表 `_AI初審快取` Hash 指紋防重複呼叫、同段 45 秒冷卻防打字連發爆額度）；四段皆達標自動執行「🏆 AI 全文總檢」，均附教師診斷與「給四年級學生的溫柔叮嚀草稿句」。
+  3. **獨立分頁 `🤖 AI 教師批閱工作台` 與防覆蓋保護**：完全保留原有 `教師批閱閱讀版` 不動；右側第 8～9 欄為教師終審狀態下拉選單與終審評語區，不論自動更新或整表重排皆 100% 保留不覆蓋。
+  4. **選單內建安全管理與分批續跑**：於 `🌊 海底作文試算表工具` 新增設定 Gemini API Key、切換模型（支援 Gemini 4 系列自動套用 `thinkingLevel: "low"` 與防截斷 `maxOutputTokens >= 2048` 並濾除 `thought` 區塊／Gemini 3／預設 `gemini-2.5-flash`）、`📋 查詢本金鑰可用模型清單`、連線測試、分批補審（每次上限 8 筆、間隔 0.5 秒、HTTP 503／429 自動重試一次＋503 自動降級 `gemini-2.5-flash` 備援不中斷）與選用 5 分鐘背景補審排程。
+- **實測驗證**：`node --check` 通過（0 錯誤），Node.js 模擬 GAS 環境 7/7 情境＋Gemini 4 `thinkingConfig` 過濾測試＋HTTP 503 重試備援測試全數通過；教師端已完成 `appsscript.json` 外部連線授權並實測連線成功。
+- **下一步**：
+  - 待老師確認後提交推送 `google_sheets_gas_code.js`、RDQ 規格卡與 `handoff.md` 至 GitHub。
+  - 教師將更新後 [google_sheets_gas_code.js](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/google_sheets_gas_code.js) 貼入 Apps Script 並部署新版本，再於試算表選單設定 Gemini API Key 並執行連線測試即可啟用。
+
 ## 2026-12-04 《我最○○的人》6×5 雙維度客製引導、雙階段跑題提醒與試算表批閱標籤升級（RDQ 規格已確認）
 - **執行人**：Antigravity Agent
 - **已確認 RDQ 規格卡**：[rdq/RDQ-spec-ocean-dual-guidance-20261204.md](file:///g:/我的雲端硬碟/115四上作文/rdq/RDQ-spec-ocean-dual-guidance-20261204.md)（`status: confirmed`，Full 2 輪 8 題，採納 5 項象限Ⅳ建議）
