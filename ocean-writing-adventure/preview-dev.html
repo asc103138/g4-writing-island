@@ -2290,6 +2290,32 @@
       border-color: #ddd6fe;
     }
 
+    /* === 低階平板省電流暢模式：停用高耗能 backdrop-filter 合成模糊，大幅提升 FPS === */
+    body.low-perf-device .top-hud,
+    body.low-perf-device .nav-step-bar,
+    body.low-perf-device .modal-backdrop,
+    body.low-perf-device .writing-drawer,
+    body.low-perf-device .drawer-header,
+    body.low-perf-device .piranha-speech-bubble,
+    body.low-perf-device .npc-speech-bubble,
+    body.low-perf-device .flight-banner-pill,
+    body.low-perf-device .island-marker,
+    body.low-perf-device .island-screen-card,
+    body.low-perf-device .tier-badge {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    body.low-perf-device .top-hud,
+    body.low-perf-device .nav-step-bar {
+      background: rgba(255, 253, 249, 0.98) !important;
+    }
+    body.low-perf-device .modal-backdrop {
+      background: rgba(10, 25, 45, 0.84) !important;
+    }
+    body.low-perf-device .writing-drawer {
+      background: rgba(255, 253, 249, 0.99) !important;
+    }
+
   </style>
 </head>
 <body>
@@ -2366,6 +2392,9 @@
       <button class="btn-top" id="topFullscreenBtn" onclick="window.islandApp.toggleFullscreen()" title="切換全螢幕沉浸模式（Esc 可退出）">
         <span id="topFullscreenIcon">⛶</span>
         <span id="topFullscreenText">全螢幕</span>
+      </button>
+      <button class="btn-top" id="perfModeBtn" onclick="window.islandApp.togglePerfMode()" title="低階平板可切換為省電流暢模式（降低像素倍率與重光影）">
+        <span id="perfModeText">⚡ 流暢模式</span>
       </button>
     </div>
   </header>
@@ -3281,6 +3310,39 @@
     import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
     // ----------------------------------------------------
+    // -1. 硬體效能自動分級偵測 (低階平板／Chromebook 自動降載，保持流暢不卡頓)
+    // ----------------------------------------------------
+    const PERF_PREF = localStorage.getItem("g4_ocean_perf_mode") || "auto"; // "auto" | "lite" | "high"
+    const DETECTED_LOW_END = (() => {
+      try {
+        const cores = navigator.hardwareConcurrency || 8;
+        const mem = navigator.deviceMemory || 8;
+        const isMobileOrTablet = /Android|iPad|iPhone|iPod|Mobile|Tablet|Silk|Kindle/i.test(navigator.userAgent || "") ||
+          (navigator.maxTouchPoints > 1 && Math.min(window.screen?.width || 1920, window.screen?.height || 1080) <= 1024);
+        let lowGpu = false;
+        try {
+          const tc = document.createElement("canvas");
+          const gl = tc.getContext("webgl") || tc.getContext("experimental-webgl");
+          const dbg = gl && gl.getExtension("WEBGL_debug_renderer_info");
+          if (dbg) {
+            const ren = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "");
+            if (/SwiftShader|llvmpipe|Software|Mali-4|Mali-G5|Adreno\s*\(TM\)\s*[345]|PowerVR/i.test(ren)) {
+              lowGpu = true;
+            }
+          }
+        } catch (e) {}
+        return cores <= 4 || mem <= 4 || isMobileOrTablet || lowGpu;
+      } catch (e) {
+        return false;
+      }
+    })();
+    const IS_LOW_PERF = PERF_PREF === "lite" ? true : (PERF_PREF === "high" ? false : DETECTED_LOW_END);
+    const TEX_DIM = IS_LOW_PERF ? 256 : 512;
+    if (document.body) document.body.classList.toggle("low-perf-device", IS_LOW_PERF);
+    window.__OCEAN_IS_LOW_PERF = IS_LOW_PERF;
+    window.__OCEAN_PERF_PREF = PERF_PREF;
+
+    // ----------------------------------------------------
     // 0. 模型建造工具包 (微縮模型風格元件與樹脂微噪點材質)
     // ----------------------------------------------------
     // === 1. 程序化微縮模型漆面噪點貼圖 ===
@@ -3726,39 +3788,42 @@
 
     // === 4F. 深海峽谷專用：清透藍灰玄武岩紋理／海底波浪砂紋／Voronoi 柔和自然焦散光斑 ===
     const oceanBasaltRockTex = (() => {
+      const S = TEX_DIM;
       const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 512;
+      c.width = S;
+      c.height = S;
       const ctx = c.getContext('2d');
-      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      const grad = ctx.createLinearGradient(0, 0, 0, S);
       grad.addColorStop(0, '#6485a8');
       grad.addColorStop(0.45, '#466585');
       grad.addColorStop(1, '#283f59');
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillRect(0, 0, S, S);
 
       // 垂直玄武岩節理稜線與高光條帶
+      const sc = S / 512;
       for (let i = 0; i < 36; i++) {
-        const x = (i * 14.3) % 512;
+        const x = ((i * 14.3) % 512) * sc;
         ctx.fillStyle = i % 2 === 0 ? 'rgba(15, 23, 42, 0.24)' : 'rgba(224, 242, 254, 0.22)';
-        ctx.fillRect(x, 0, 3 + (i % 4), 512);
+        ctx.fillRect(x, 0, Math.max(1, (3 + (i % 4)) * sc), S);
       }
       // 火山岩孔隙斑點
-      for (let i = 0; i < 480; i++) {
-        const px = (i * 79 + 13) % 512;
-        const py = (i * 131 + 29) % 512;
-        const r = 1.2 + (i % 4) * 1.1;
+      const poreCount = IS_LOW_PERF ? 160 : 480;
+      for (let i = 0; i < poreCount; i++) {
+        const px = ((i * 79 + 13) % 512) * sc;
+        const py = ((i * 131 + 29) % 512) * sc;
+        const r = Math.max(1, (1.2 + (i % 4) * 1.1) * sc);
         ctx.fillStyle = i % 3 === 0 ? 'rgba(15, 23, 42, 0.28)' : 'rgba(186, 230, 253, 0.16)';
         ctx.beginPath();
         ctx.arc(px, py, r, 0, Math.PI * 2);
         ctx.fill();
       }
       // 柔和海底青綠苔蘚與微發光藻斑
-      for (let m = 0; m < 22; m++) {
-        const mx = (m * 113 + 37) % 512;
-        const my = (m * 89 + 21) % 340;
-        const mr = 18 + (m % 4) * 11;
-        const mg = ctx.createRadialGradient(mx, my, 2, mx, my, mr);
+      for (let m = 0; m < (IS_LOW_PERF ? 10 : 22); m++) {
+        const mx = ((m * 113 + 37) % 512) * sc;
+        const my = ((m * 89 + 21) % 340) * sc;
+        const mr = (18 + (m % 4) * 11) * sc;
+        const mg = ctx.createRadialGradient(mx, my, 1, mx, my, mr);
         mg.addColorStop(0, m % 2 === 0 ? 'rgba(94, 234, 212, 0.36)' : 'rgba(125, 211, 252, 0.28)');
         mg.addColorStop(1, 'rgba(30, 58, 95, 0)');
         ctx.fillStyle = mg;
@@ -3775,33 +3840,37 @@
     })();
 
     const oceanSandRipplesTex = (() => {
+      const S = TEX_DIM;
+      const sc = S / 512;
       const c = document.createElement('canvas');
-      c.width = 512;
-      c.height = 512;
+      c.width = S;
+      c.height = S;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#e5e7eb';
-      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillRect(0, 0, S, S);
       // 柔和海底水流沙丘波紋
-      for (let y = 0; y < 512; y += 24) {
-        const g = ctx.createLinearGradient(0, y, 0, y + 24);
+      const stepY = Math.round(24 * sc);
+      for (let y = 0; y < S; y += stepY) {
+        const g = ctx.createLinearGradient(0, y, 0, y + stepY);
         g.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
         g.addColorStop(0.5, 'rgba(203, 213, 225, 0.2)');
         g.addColorStop(1, 'rgba(100, 116, 139, 0.28)');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.moveTo(0, y);
-        for (let x = 0; x <= 512; x += 32) {
-          ctx.lineTo(x, y + Math.sin(x * 0.025 + y * 0.05) * 5);
+        for (let x = 0; x <= S; x += Math.max(16, Math.round(32 * sc))) {
+          ctx.lineTo(x, y + Math.sin((x / sc) * 0.025 + (y / sc) * 0.05) * 5 * sc);
         }
-        ctx.lineTo(512, y + 24);
-        ctx.lineTo(0, y + 24);
+        ctx.lineTo(S, y + stepY);
+        ctx.lineTo(0, y + stepY);
         ctx.closePath();
         ctx.fill();
       }
       // 細沙顆粒
-      for (let i = 0; i < 600; i++) {
-        const sx = (i * 97 + 11) % 512;
-        const sy = (i * 149 + 19) % 512;
+      const grainCount = IS_LOW_PERF ? 200 : 600;
+      for (let i = 0; i < grainCount; i++) {
+        const sx = ((i * 97 + 11) % 512) * sc;
+        const sy = ((i * 149 + 19) % 512) * sc;
         ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.35)' : 'rgba(71, 85, 105, 0.2)';
         ctx.fillRect(sx, sy, 2, 2);
       }
@@ -3814,7 +3883,7 @@
     })();
 
     const oceanCausticsTex = (() => {
-      const size = 256;
+      const size = IS_LOW_PERF ? 128 : 256;
       const c = document.createElement('canvas');
       c.width = size;
       c.height = size;
@@ -4413,7 +4482,8 @@
     }
 
     function signBoard(text, w = 1.4, h = 0.5, bg = '#1d5f8a', fg = '#ffffff') {
-      const tex = canvasTexture(512, Math.round(512 * (h / w)), (ctx, cw, ch) => {
+      const bw = IS_LOW_PERF ? 256 : 512;
+      const tex = canvasTexture(bw, Math.round(bw * (h / w)), (ctx, cw, ch) => {
         ctx.fillStyle = '#f4a261'; ctx.fillRect(0, 0, cw, ch);
         ctx.fillStyle = bg; ctx.fillRect(8, 8, cw - 16, ch - 16);
         ctx.fillStyle = fg; ctx.font = `bold ${ch * 0.46}px "Noto Sans TC", sans-serif`;
@@ -7309,9 +7379,11 @@
       subHeadlight.position.set(0, 0.9, 3.5);
       model.add(subHeadlight);
 
-      const subSelfGlow = new THREE.PointLight(0xfde047, 2.8, 12, 1.5);
-      subSelfGlow.position.set(0, 2.2, 0.2);
-      model.add(subSelfGlow);
+      if (!IS_LOW_PERF) {
+        const subSelfGlow = new THREE.PointLight(0xfde047, 2.8, 12, 1.5);
+        subSelfGlow.position.set(0, 2.2, 0.2);
+        model.add(subSelfGlow);
+      }
 
       const beamMat = new THREE.MeshStandardMaterial({
         color: 0x7dd3fc,
@@ -7693,9 +7765,13 @@
         const [x0, y0, z0] = CURRICULUM_DATA[0].position;
         this.camera.position.set(x0 + 15, y0 + 15, z0 + 18);
 
-        this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
+        this.renderer = new THREE.WebGLRenderer({
+          canvas: this.canvas,
+          antialias: !IS_LOW_PERF,
+          powerPreference: "high-performance"
+        });
         this.renderer.setSize(window.innerWidth, window.innerHeight);
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.setPixelRatio(IS_LOW_PERF ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
 
         // 核心渲染標準：ACESFilmic ToneMapping + sRGB + PCFSoft 柔和陰影
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -7703,6 +7779,11 @@
         this.renderer.toneMappingExposure = 1.08; // 確保童話繪本的明亮通透
         this.renderer.shadowMap.enabled = true;
         this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this._frameCount = 0;
+        this._lastRenderMs = 0;
+        this._lastIdleRenderMs = 0;
+        this._markerTmpVec = new THREE.Vector3();
+        this._labelTmpVec = new THREE.Vector3();
 
         this.controls = new OrbitControls(this.camera, this.renderer.domElement);
         this.controls.enableDamping = true;
@@ -7745,8 +7826,6 @@
         this.initSea();
         this.initSkyDome();
         this.initSunAndRays();
-        this.initNightSky();
-        this.initSkyClouds();
         this.buildAllIslands();
         this.buildGuardianSanctuary();
         this.buildAllAirports();
@@ -7755,6 +7834,13 @@
 
         window.addEventListener("resize", () => this.onResize());
         this.animate();
+
+        // 延後載入遠景峽谷、星空與水母氣泡，避免同步阻塞首屏與大綱開啟
+        setTimeout(() => {
+          this.initNightSky();
+          this.initSkyClouds();
+          this.buildAbyssalCanyon();
+        }, IS_LOW_PERF ? 120 : 40);
       }
 
       // 平滑阻尼縮放（統一處理滑鼠滾輪與觸控板捏合縮放，確保極致絲滑且不受瀏覽器 dpr < 1 影響）
@@ -7879,12 +7965,13 @@
         this.scene.add(hemiLight);
         this.hemiLight = hemiLight;
 
-        // ③ 方向主光 (Sun / Key Light)：斜上方 45 度清透暖光，1024x1024 柔和陰影
+        // ③ 方向主光 (Sun / Key Light)：斜上方 45 度清透暖光，低階平板自動降為 512x512 柔和陰影
         const sun = new THREE.DirectionalLight(0xf0f9ff, 1.05);
         sun.position.set(45, 65, 45);
         sun.castShadow = true;
-        sun.shadow.mapSize.width = 1024;
-        sun.shadow.mapSize.height = 1024;
+        const shadowSize = IS_LOW_PERF ? 512 : 1024;
+        sun.shadow.mapSize.width = shadowSize;
+        sun.shadow.mapSize.height = shadowSize;
         sun.shadow.camera.near = 5;
         sun.shadow.camera.far = 280;
         const d = 95;
@@ -7902,12 +7989,16 @@
         this.scene.add(rimLight);
         this.rimLight = rimLight;
 
-        // ⑤ 轉之島專屬氣候連動閃電光源
-        const stormPos = CURRICULUM_DATA[2].position;
-        const lightning = new THREE.PointLight(0xfef08a, 0, 70);
-        lightning.position.set(stormPos[0], stormPos[1] + 20, stormPos[2]);
-        this.scene.add(lightning);
-        this.lightningLight = lightning;
+        // ⑤ 轉之島專屬氣候連動閃電光源（低階平板不額外編譯多餘 PointLight 着色器）
+        if (!IS_LOW_PERF) {
+          const stormPos = CURRICULUM_DATA[2].position;
+          const lightning = new THREE.PointLight(0xfef08a, 0, 70);
+          lightning.position.set(stormPos[0], stormPos[1] + 20, stormPos[2]);
+          this.scene.add(lightning);
+          this.lightningLight = lightning;
+        } else {
+          this.lightningLight = null;
+        }
       }
 
       // 深海漸層天穹 (Deep-Sea Canyon Sky Dome)
@@ -7996,11 +8087,12 @@
       }
 
       initSkyClouds() {
-        // 平板效能輕量化：36 顆柔和氣泡 + 6 隻發光卡通水母
+        // 平板效能輕量化：低階裝置 14 顆氣泡 + 3 隻水母；高階裝置 36 顆 + 6 隻
         this.skyClouds = [];
         const bubbleMat = getMat(0xe0f2fe, { transparent: true, opacity: 0.65, roughness: 0.15, emissive: 0x7dd3fc, emissiveIntensity: 0.35 });
         const islandCenters = CURRICULUM_DATA.map(d => d.position);
-        for (let i = 0; i < 36; i++) {
+        const bubbleCount = IS_LOW_PERF ? 14 : 36;
+        for (let i = 0; i < bubbleCount; i++) {
           const anchor = islandCenters[i % islandCenters.length];
           const r = 0.22 + (i % 4) * 0.14;
           const b = ball(r, bubbleMat, 10, 8);
@@ -8020,10 +8112,11 @@
           });
         }
 
-        // 6 隻童趣發光水母（觸手可隨水流擺動）
+        // 童趣發光水母（觸手可隨水流擺動）
         this.jellyfishTentacles = [];
         const jellyColors = [0xf472b6, 0xa78bfa, 0x38bdf8, 0x34d399, 0xfbbf24, 0xfb7185];
-        for (let j = 0; j < 6; j++) {
+        const jellyCount = IS_LOW_PERF ? 3 : 6;
+        for (let j = 0; j < jellyCount; j++) {
           const jGroup = new THREE.Group();
           const jMat = getMat(jellyColors[j], { roughness: 0.35, transparent: true, opacity: 0.85, emissive: jellyColors[j], emissiveIntensity: 0.48 });
           const cap = new THREE.Mesh(new THREE.SphereGeometry(1.15, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), jMat);
@@ -8063,7 +8156,8 @@
 
       initSea() {
         // ① 正上方海面波光天花板 (y = +46)
-        const seaSurfaceGeo = new THREE.PlaneGeometry(960, 960, 48, 48);
+        const seaSeg = IS_LOW_PERF ? 18 : 32;
+        const seaSurfaceGeo = new THREE.PlaneGeometry(960, 960, seaSeg, seaSeg);
         const seaSurfaceMat = new THREE.MeshStandardMaterial({
           color: 0x38bdf8,
           emissive: 0x0284c7,
@@ -8093,7 +8187,8 @@
         floorSandTex.repeat.set(22, 22);
         floorSandTex.needsUpdate = true;
 
-        const floorGeo = new THREE.PlaneGeometry(960, 960, 36, 36);
+        const floorSeg = IS_LOW_PERF ? 16 : 28;
+        const floorGeo = new THREE.PlaneGeometry(960, 960, floorSeg, floorSeg);
         const floorMat = new THREE.MeshStandardMaterial({
           color: 0x1e5c82,
           map: floorSandTex,
@@ -8135,9 +8230,7 @@
         // ③ 依據 ocean_canyon_environment.png 建構：兩側階梯式六角玄武岩柱峽谷峭壁、大量發光珊瑚叢與海帶、6 道圓錐光束與發光引導燈徑
         // consolidated into buildAbyssalCanyon()
 
-        // ④ 【1:1 對齊 ocean_canyon_environment.png】：六角玄武岩深海峽谷峭壁 ＋ 發光珊瑚管 ＋ 站間導引珍珠光點
-        this.buildAbyssalCanyon();
-
+        // ④ 【1:1 對齊 ocean_canyon_environment.png】：六角玄武岩深海峽谷峭壁 ＋ 發光珊瑚管 ＋ 站間導引珍珠光點（已改於首幀後非同步建立）
         this.initPiranhas();
       }
 
@@ -8185,8 +8278,9 @@
 
         // 雙層全視野覆蓋：內圈精細峽谷梯田 + 外圈超廣角六角玄武岩深海山脈，拉到最遠也看不到空洞邊界！(依然僅 1 Draw Call)
         // A. 內圈與中景峽谷梯田 [-190..215] x [-145..135]
-        for (let gx = -190; gx <= 215; gx += 14) {
-          for (let gz = -145; gz <= 135; gz += 14) {
+        const innerStep = IS_LOW_PERF ? 20 : 14;
+        for (let gx = -190; gx <= 215; gx += innerStep) {
+          for (let gz = -145; gz <= 135; gz += innerStep) {
             const x = gx + (rand() - 0.5) * 8.5;
             const z = gz + (rand() - 0.5) * 8.5;
             const dSafe = distToStationsAndPath(x, z);
@@ -8212,8 +8306,9 @@
           }
         }
         // B. 外圈超廣角遠景六角玄武岩山脈 [-340..360] x [-280..250]，徹底填滿最大縮放視野邊緣！
-        for (let gx = -340; gx <= 360; gx += 26) {
-          for (let gz = -280; gz <= 250; gz += 26) {
+        const outerStep = IS_LOW_PERF ? 36 : 26;
+        for (let gx = -340; gx <= 360; gx += outerStep) {
+          for (let gz = -280; gz <= 250; gz += outerStep) {
             if (gx > -185 && gx < 210 && gz > -140 && gz < 130) continue;
             const x = gx + (rand() - 0.5) * 14;
             const z = gz + (rand() - 0.5) * 14;
@@ -8238,8 +8333,9 @@
           tmpCol.setHex(basaltPalette[idx % basaltPalette.length]);
           basaltInst.setColorAt(idx, tmpCol);
 
-          // 挑選約 70 根岩柱頂端作為發光粉藍珊瑚管簇基點
-          if (idx % 3 === 0 && coralAnchors.length < 130) {
+          // 挑選岩柱頂端作為發光粉藍珊瑚管簇基點
+          const maxCorals = IS_LOW_PERF ? 55 : 130;
+          if (idx % 3 === 0 && coralAnchors.length < maxCorals) {
             coralAnchors.push({ x: c.x, y: c.y + c.ry / 2, z: c.z });
           }
         });
@@ -8299,7 +8395,8 @@
           roughness: 0.7
         });
         const kelpList = [];
-        for (let i = 0; i < 180; i++) {
+        const kelpTries = IS_LOW_PERF ? 75 : 180;
+        for (let i = 0; i < kelpTries; i++) {
           const kx = -240 + rand() * 500;
           const kz = -200 + rand() * 380;
           if (distToStationsAndPath(kx, kz) < 20) continue;
@@ -9010,10 +9107,12 @@
           apexKnob.position.set(0, 3.45 + domeRadius + 0.22, 0);
           domeGroup.add(apexKnob);
 
-          // 玻璃罩內部暖黃氧氣照明燈
-          const interiorLight = new THREE.PointLight(0xfef08a, 3.6, 26, 1.3);
-          interiorLight.position.set(0, 10.5, 1.5);
-          domeGroup.add(interiorLight);
+          // 玻璃罩內部暖黃氧氣照明燈（低階平板略過額外 PointLight，改由自發光材質保持亮度）
+          if (!IS_LOW_PERF) {
+            const interiorLight = new THREE.PointLight(0xfef08a, 3.6, 26, 1.3);
+            interiorLight.position.set(0, 10.5, 1.5);
+            domeGroup.add(interiorLight);
+          }
 
           islandGroup.add(domeGroup);
 
@@ -9210,9 +9309,11 @@
         bollardPost.position.set(-0.2, 0.5, 5.7);
         pod.add(bollardPost);
 
-        const coreLight = new THREE.PointLight(0xfef08a, 2.0, 12, 1.6);
-        coreLight.position.set(0, 3.2, 2.5);
-        pod.add(coreLight);
+        if (!IS_LOW_PERF) {
+          const coreLight = new THREE.PointLight(0xfef08a, 2.0, 12, 1.6);
+          coreLight.position.set(0, 3.2, 2.5);
+          pod.add(coreLight);
+        }
 
         group.add(pod);
       }
@@ -9370,9 +9471,11 @@
           speed: 0.9,
           phase: 0.2
         });
-        const magGlow = new THREE.PointLight(0x2dd4bf, 1.5, 9, 1.6);
-        magGlow.position.set(2.35, 4.45, 2.5);
-        st.add(magGlow);
+        if (!IS_LOW_PERF) {
+          const magGlow = new THREE.PointLight(0x2dd4bf, 1.5, 9, 1.6);
+          magGlow.position.set(2.35, 4.45, 2.5);
+          st.add(magGlow);
+        }
 
         // 5. 左側：薄荷綠 & 粉紫管狀海綿珊瑚叢 + 泡泡球珊瑚
         const mintTubeMat = getMat(0x5eead4, { roughness: 0.55 });
@@ -9642,9 +9745,11 @@
         });
 
         // 強烈溫暖的寶藏盒金光 (照亮船側與暖杏沙地！)
-        const chestGlow = new THREE.PointLight(0xfde047, 4.2, 15, 1.4);
-        chestGlow.position.set(0, 1.95, 0.35);
-        chest.add(chestGlow);
+        if (!IS_LOW_PERF) {
+          const chestGlow = new THREE.PointLight(0xfde047, 4.2, 15, 1.4);
+          chestGlow.position.set(0, 1.95, 0.35);
+          chest.add(chestGlow);
+        }
         st.add(chest);
 
         // 散落沙地上的金幣
@@ -9678,9 +9783,11 @@
         });
 
         // 站內溫暖主照明燈（徹底告別灰暗陰影，呈現設計圖暖金光澤！）
-        const stationWarmLight = new THREE.PointLight(0xfff3c4, 3.4, 24, 1.4);
-        stationWarmLight.position.set(0.5, 8.2, 3.5);
-        st.add(stationWarmLight);
+        if (!IS_LOW_PERF) {
+          const stationWarmLight = new THREE.PointLight(0xfff3c4, 3.4, 24, 1.4);
+          stationWarmLight.position.set(0.5, 8.2, 3.5);
+          st.add(stationWarmLight);
+        }
 
         group.add(st);
       }
@@ -9737,9 +9844,11 @@
         const pearl = ball(1.08, pearlGlowMat, 22, 18);
         pearl.position.set(0, 1.68, 0.08);
         clamGrp.add(pearl);
-        const pearlLight = new THREE.PointLight(0xfef08a, 2.8, 14, 1.5);
-        pearlLight.position.set(0, 2.4, 0.5);
-        clamGrp.add(pearlLight);
+        if (!IS_LOW_PERF) {
+          const pearlLight = new THREE.PointLight(0xfef08a, 2.8, 14, 1.5);
+          pearlLight.position.set(0, 2.4, 0.5);
+          clamGrp.add(pearlLight);
+        }
 
         this.animatedObjects.push({
           obj: pearl,
@@ -10264,9 +10373,11 @@
           p.position.set(px, py, pz);
           chestGroup.add(p);
         });
-        const chestLight = new THREE.PointLight(0xfef08a, 3.4, 15, 1.5);
-        chestLight.position.set(0, 2.8, 0.8);
-        chestGroup.add(chestLight);
+        if (!IS_LOW_PERF) {
+          const chestLight = new THREE.PointLight(0xfef08a, 3.4, 15, 1.5);
+          chestLight.position.set(0, 2.8, 0.8);
+          chestGroup.add(chestLight);
+        }
         group.add(chestGroup);
 
         // 寶箱旁散落金幣與發光大白珍珠
@@ -10284,13 +10395,15 @@
         palaceWarmLight.position.set(sx, sy + 16.5, sz + 9.0);
         group.add(palaceWarmLight);
 
-        const crystalCyanLight = new THREE.PointLight(0x67e8f9, 2.6, 26, 1.5);
-        crystalCyanLight.position.set(sx - 11.0, sy + 11.0, sz - 2.0);
-        group.add(crystalCyanLight);
+        if (!IS_LOW_PERF) {
+          const crystalCyanLight = new THREE.PointLight(0x67e8f9, 2.6, 26, 1.5);
+          crystalCyanLight.position.set(sx - 11.0, sy + 11.0, sz - 2.0);
+          group.add(crystalCyanLight);
 
-        const crystalGoldLight = new THREE.PointLight(0xfde047, 2.6, 26, 1.5);
-        crystalGoldLight.position.set(sx + 11.0, sy + 11.0, sz - 2.0);
-        group.add(crystalGoldLight);
+          const crystalGoldLight = new THREE.PointLight(0xfde047, 2.6, 26, 1.5);
+          crystalGoldLight.position.set(sx + 11.0, sy + 11.0, sz - 2.0);
+          group.add(crystalGoldLight);
+        }
 
         // 後方左右輕量化發光小魚與氣泡點綴
         const miniFishMat = getMat(0xbae6fd, { emissive: 0x38bdf8, emissiveIntensity: 0.8, roughness: 0.3 });
@@ -10749,20 +10862,20 @@
       updateMarkers() {
         const halfW = window.innerWidth / 2;
         const halfH = window.innerHeight / 2;
-        const tempV = new THREE.Vector3();
+        const tempV = this._markerTmpVec || (this._markerTmpVec = new THREE.Vector3());
 
         this.markers.forEach((m) => {
           tempV.copy(m.position);
           tempV.project(this.camera);
 
           if (tempV.z > 1) {
-            m.element.style.display = "none";
+            if (m.element.style.display !== "none") m.element.style.display = "none";
           } else {
-            m.element.style.display = "flex";
+            if (m.element.style.display !== "flex") m.element.style.display = "flex";
             const x = (tempV.x * halfW) + halfW;
             const y = -(tempV.y * halfH) + halfH;
-            m.element.style.left = `${x}px`;
-            m.element.style.top = `${y}px`;
+            m.element.style.left = `${x.toFixed(1)}px`;
+            m.element.style.top = `${y.toFixed(1)}px`;
           }
         });
       }
@@ -10859,14 +10972,38 @@
         const h = Math.max(window.innerHeight || document.documentElement.clientHeight, 1);
         this.camera.aspect = w / h;
         this.camera.updateProjectionMatrix();
-        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        this.renderer.setPixelRatio(IS_LOW_PERF ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
         this.renderer.setSize(w, h);
+      }
+
+      isOccludedByModal() {
+        return Boolean(document.querySelector(".modal-backdrop.open"));
       }
 
       // 【新技能規範流水線】：統一驅動水體波動、岸邊浪花、微風植被、落雨粒子與 Action-Ready 守門獸
       animate() {
         requestAnimationFrame(() => this.animate());
         const frameNow = performance.now();
+
+        // 效能保護 1：分頁隱藏或全螢幕彈窗（大綱／選題／神殿／登入）遮蔽時暫停高頻 WebGL 重繪，把算力還給 UI 與輸入
+        const isFlying = Boolean(window.islandApp?.isFlyingAirplane || this._isFlyingTo);
+        if (document.hidden || (!isFlying && this.isOccludedByModal())) {
+          if (frameNow - (this._lastIdleRenderMs || 0) < 400) return;
+          this._lastIdleRenderMs = frameNow;
+          this._lastZoomFrameTime = frameNow;
+          this.renderer.render(this.scene, this.camera);
+          return;
+        }
+
+        // 效能保護 2：低階平板或開啟作答抽屜時限頻至 ~20-30fps，避免打字輸入與畫面爭搶 CPU
+        const isDrawerOpen = Boolean(document.getElementById("islandDrawer")?.classList.contains("open"));
+        const minFrameMs = (!isFlying && (IS_LOW_PERF ? (isDrawerOpen ? 50 : 32) : (isDrawerOpen ? 32 : 0)));
+        if (minFrameMs > 0 && (frameNow - (this._lastRenderMs || 0) < minFrameMs)) {
+          return;
+        }
+        this._lastRenderMs = frameNow;
+        this._frameCount = (this._frameCount || 0) + 1;
+
         const dt = (frameNow - (this._lastZoomFrameTime || frameNow)) * 0.001;
         this._lastZoomFrameTime = frameNow;
 
@@ -10876,7 +11013,9 @@
           }
           this.controls.update();
         }
-        this.updateMarkers();
+        if (!IS_LOW_PERF || (this._frameCount % 2 === 0) || isFlying) {
+          this.updateMarkers();
+        }
 
         const now = Date.now() * 0.001;
 
@@ -11052,8 +11191,8 @@
           });
         }
 
-        // ⑥ 【新技能規範 Pass 3】：雙波長程序化動態微波浪
-        if (this.sea && this.seaOriginalZ) {
+        // ⑥ 【新技能規範 Pass 3】：雙波長程序化動態微波浪（低階平板每 3 幀更新一次頂點以省 CPU）
+        if (this.sea && this.seaOriginalZ && (this._frameCount % (IS_LOW_PERF ? 3 : 2) === 0)) {
           const pos = this.sea.geometry.attributes.position;
           for (let i = 0; i < pos.count; i++) {
             const u = pos.getX(i);
@@ -11126,8 +11265,8 @@
           this.adventureAirplane.userData.propeller.rotation.z += 0.05;
         }
 
-        // ⑦ 2D 螢幕浮動標籤投影更新
-        if (window.islandApp && window.islandApp.updateScreenLabels) {
+        // ⑦ 2D 螢幕浮動標籤投影更新（低階平板每 2 幀更新一次）
+        if (window.islandApp && window.islandApp.updateScreenLabels && (!IS_LOW_PERF || (this._frameCount % 2 === 0))) {
           window.islandApp.updateScreenLabels();
         }
 
@@ -11207,6 +11346,7 @@
         this.updateGasApiUI();
         this.initScreenLabels();
         this.applyDayNightMode();
+        this.updatePerfModeUI();
         // 🧪 檢核副本：不強制鎖定全螢幕
         if (this.sceneDirector && this.sceneDirector.updateGuardianBadges) {
           this.sceneDirector.updateGuardianBadges();
@@ -11237,22 +11377,55 @@
           }
         });
 
-        // 【核心設定】：一進入網頁 Loader 淡出後，先自動彈出學生作文大綱指南，引導學生理解篇章冒險架構，點擊出發後潛水艇破浪降落起之島！
-        setTimeout(() => {
-          const loader = document.getElementById("islandLoader");
-          if (loader) loader.classList.add("is-done");
+        // 【核心設定】：首幀完成後立即淡出 Loader 並彈出大綱指南，避免低階平板被固定倒數或重繪卡住
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            const loader = document.getElementById("islandLoader");
+            if (loader) loader.classList.add("is-done");
 
-          // 鏡頭維持在高空雲端俯瞰視角，等待學生閱讀大綱後觸發潛水艇海面進場著陸起之島！
-          if (this.sceneDirector) {
-            const [x, y, z] = CURRICULUM_DATA[0].position;
-            this.sceneDirector.camera.position.set(x - 48, y + 115, z + 62);
-            this.sceneDirector.controls.target.set(x - 1.0, y + 3.2, z);
-            this.sceneDirector.camera.lookAt(this.sceneDirector.controls.target);
+            // 鏡頭維持在高空雲端俯瞰視角，等待學生閱讀大綱後觸發潛水艇海面進場著陸起之島！
+            if (this.sceneDirector) {
+              const [x, y, z] = CURRICULUM_DATA[0].position;
+              this.sceneDirector.camera.position.set(x - 48, y + 115, z + 62);
+              this.sceneDirector.controls.target.set(x - 1.0, y + 3.2, z);
+              this.sceneDirector.camera.lookAt(this.sceneDirector.controls.target);
+            }
+
+            // 彈出大綱指南讓學生清楚本次寫作冒險任務
+            // 🧪 檢核副本：啟動不自動彈出大綱視窗
+          }, IS_LOW_PERF ? 120 : 280);
+        });
+      }
+
+      updatePerfModeUI() {
+        document.body.classList.toggle("low-perf-device", IS_LOW_PERF);
+        const btn = document.getElementById("perfModeBtn");
+        const txt = document.getElementById("perfModeText");
+        if (btn && txt) {
+          if (IS_LOW_PERF) {
+            txt.textContent = "⚡ 流暢模式";
+            btn.style.background = "#ecfdf5";
+            btn.style.borderColor = "#6ee7b7";
+            btn.style.color = "#047857";
+          } else {
+            txt.textContent = "✨ 高畫質";
+            btn.style.background = "";
+            btn.style.borderColor = "";
+            btn.style.color = "";
           }
+        }
+      }
 
-          // 彈出大綱指南讓學生清楚本次寫作冒險任務
-          // 🧪 檢核副本：啟動不自動彈出大綱視窗
-        }, 550);
+      togglePerfMode() {
+        const nextPref = IS_LOW_PERF ? "high" : "lite";
+        localStorage.setItem("g4_ocean_perf_mode", nextPref);
+        this.showToast(
+          nextPref === "lite"
+            ? "⚡ 正在切換為【省電流暢模式】（降低光影與解析度）…"
+            : "✨ 正在切換為【高畫質模式】…",
+          1600
+        );
+        setTimeout(() => { window.location.reload(); }, 450);
       }
 
       // ====================================================
@@ -11297,50 +11470,57 @@
         const h = window.innerHeight;
         const isDrawerOpen = document.getElementById("islandDrawer")?.classList.contains("open");
         const isGuardianOpen = document.getElementById("guardianModalBackdrop")?.classList.contains("open");
+        const pos = this._screenLabelTmpPos || (this._screenLabelTmpPos = new THREE.Vector3());
+        const screenPos = this._screenLabelTmpProj || (this._screenLabelTmpProj = new THREE.Vector3());
 
         this.screenLabelElements.forEach(({ index, el }) => {
+          if (isDrawerOpen || isGuardianOpen) {
+            if (el.style.display !== "none") el.style.display = "none";
+            return;
+          }
           const data = CURRICULUM_DATA[index];
-          const pos = new THREE.Vector3(data.position[0], data.position[1] + (index === 4 ? 10.9 : 9.5), data.position[2]);
+          pos.set(data.position[0], data.position[1] + (index === 4 ? 10.9 : 9.5), data.position[2]);
 
           const dist = camera.position.distanceTo(pos);
-          const screenPos = pos.clone().project(camera);
+          screenPos.copy(pos).project(camera);
 
           // 若在相機背後或抽屜展開時淡出
-          if (screenPos.z >= 1 || isDrawerOpen || isGuardianOpen) {
-            el.style.display = "none";
+          if (screenPos.z >= 1) {
+            if (el.style.display !== "none") el.style.display = "none";
             return;
           }
 
-          el.style.display = "flex";
+          if (el.style.display !== "flex") el.style.display = "flex";
           const x = (screenPos.x * 0.5 + 0.5) * w;
           const y = (-(screenPos.y * 0.5) + 0.5) * h;
           const scale = Math.max(0.75, Math.min(1.08, 62 / dist));
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(2)})`;
 
-          // 更新蓋章或鎖定狀態
-          const statusEl = document.getElementById(`screenLblStatus_${index}`);
+          // 更新蓋章或鎖定狀態（僅狀態改變時寫 DOM）
+          const statusEl = el._statusEl || (el._statusEl = document.getElementById(`screenLblStatus_${index}`));
           if (statusEl) {
+            let nextCls = "lbl-tag-status";
+            let nextTxt = "可探索";
             if (index < 4) {
               const isApproved = state.teacherApprovals[index];
               const isCurrent = this.currentIsland === index;
               if (isApproved) {
-                statusEl.className = "lbl-tag-status approved";
-                statusEl.textContent = `💮 ${state.teacherStamps[index] || "甲上"}`;
+                nextCls = "lbl-tag-status approved";
+                nextTxt = `💮 ${state.teacherStamps[index] || "甲上"}`;
               } else if (isCurrent) {
-                statusEl.className = "lbl-tag-status active";
-                statusEl.textContent = "✍️ 寫作中";
+                nextCls = "lbl-tag-status active";
+                nextTxt = "✍️ 寫作中";
               } else if (index > 0 && !state.teacherApprovals[index - 1]) {
-                statusEl.className = "lbl-tag-status locked";
-                statusEl.textContent = "🔒 待解鎖";
-              } else {
-                statusEl.className = "lbl-tag-status";
-                statusEl.textContent = "可探索";
+                nextCls = "lbl-tag-status locked";
+                nextTxt = "🔒 待解鎖";
               }
             } else {
               const allDone = state.teacherApprovals.slice(0, 4).every(Boolean);
-              statusEl.className = allDone ? "lbl-tag-status approved" : "lbl-tag-status locked";
-              statusEl.textContent = allDone ? "🐲 試煉開啟" : "🔒 待全島通關";
+              nextCls = allDone ? "lbl-tag-status approved" : "lbl-tag-status locked";
+              nextTxt = allDone ? "🐲 試煉開啟" : "🔒 待全島通關";
             }
+            if (statusEl.className !== nextCls) statusEl.className = nextCls;
+            if (statusEl.textContent !== nextTxt) statusEl.textContent = nextTxt;
           }
         });
       }
@@ -19571,8 +19751,9 @@
     window.islandApp = new IslandApp();
     window.app = window.islandApp.sceneDirector;
 
-    // === 【規格任務 4：Three.js 微縮場景自動驗收審查腳本】 ===
-    setTimeout(() => {
+    // === 【規格任務 4：Three.js 微縮場景自動驗收審查腳本（僅高階或 ?debug=1 執行，避免低階平板開機掃描卡頓）】 ===
+    if (!IS_LOW_PERF || window.location.search.includes("debug=1")) {
+      setTimeout(() => {
       const app = window.app || (window.islandApp ? window.islandApp.sceneDirector : null);
       if (!app) return;
       console.group("【Three.js 微縮場景驗收報告】");
@@ -19602,7 +19783,8 @@
         console.log("4. 材質合格判定: ✅ 通過 (物理材質為主體)");
       }
       console.groupEnd();
-    }, 2000);
+      }, 2000);
+    }
   </script>
 </body>
 </html>
