@@ -1,5 +1,16 @@
 # handoff.md - 多 Agent 交接紀錄
 
+## 2026-12-07 低階學生平板啟動與渲染效能分級優化
+- **執行人**：Antigravity Agent
+- **已推送 Commit**：`f76af58`（`perf(ocean): add low-end tablet adaptive lite mode, reduce point lights, defer canyon & pause modal 3D`）
+- **本次完成重點（[ocean-writing-adventure/index.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/index.html)、[preview-dev.html](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/preview-dev.html)）**：
+  1. **硬體自動分級與手動切換鈕（`⚡ 流暢模式` ⇄ `✨ 高畫質`）**：自動偵測 `hardwareConcurrency <= 4`、`deviceMemory <= 4`、平板／行動 UA 或低階 GPU，為低階平板啟用 `IS_LOW_PERF`（設定存於 `localStorage` `g4_ocean_perf_mode`）。
+  2. **大幅降低 WebGL 著色器與像素負荷**：低階模式將場景 `PointLight` 由 13 盞縮減為 2 盞核心光源（減少 85% 點光源著色器迴圈）、`pixelRatio` 鎖定 `1`、關閉 MSAA、陰影貼圖改為 `512×512`（仍維持 `PCFSoftShadowMap`）、程序化貼圖降採樣為 `256px`、海面波浪頂點由 `2,401` 降至 `361`（每 3 幀更新），並透過 CSS `body.low-perf-device` 停用高耗能 `backdrop-filter: blur()`。
+  3. **非同步延後遠景建置＋全螢幕彈窗暫停 3D 重繪**：`initNightSky()`、`initSkyClouds()` 與 `buildAbyssalCanyon()` 延後至首幀繪製後建置；全螢幕彈窗（大綱／選題／神殿／登入）開啟或分頁隱藏時暫停 3D 高頻重繪，展開作答抽屜時限頻至 ~20 FPS；`updateMarkers()` 與 `updateScreenLabels()` 改用預配置向量與文字快取消除每幀 GC。
+- **實測驗證**：`node --check` 雙檔通過（`exit=0`）；**ego lite (`ego-browser`)** 模擬低階平板（1024×768, `dpr=2`, 4-core, 2GB RAM）實測自動進入流暢模式、彈窗期間 3D 重繪幀數 `0`、場景渲染順暢、Console `0` Errors。
+- **下一步**：
+  - 待回 Mac 環境時，補同步 `2026-11-12`～`2026-12-07` 紀錄至 Obsidian 專案駕駛艙（`創作庫/115四上作文專案駕駛艙.md`）。
+
 ## 2026-12-04（續）試算表後端 GAS＋Gemini 教師專用 AI 初審工作台（RDQ 規格已確認）
 - **執行人**：Antigravity Agent
 - **已確認 RDQ 規格卡**：[rdq/RDQ-spec-gas-ai-prereview-20261204.md](file:///g:/我的雲端硬碟/115四上作文/rdq/RDQ-spec-gas-ai-prereview-20261204.md)（`status: confirmed`，Full 2 輪 7 題，採納 4 項象限Ⅳ防護建議）
