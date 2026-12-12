@@ -6016,72 +6016,87 @@
         },
         guidedFrames: {
           time: {
-            label: "⏰ 【時】觀察神態的時機引導",
+            label: "⏰ 【時】觀察神態與反差時機",
             patterns: [
               {
                 id: "p1",
-                name: "句型 A：平常……，但……的時候",
-                template: "平常他總是{part1}，但當{part2}的時候",
+                name: "句型 A：平常……，但……時（反差對比）",
+                template: "平常{part1}，但{part2}時",
                 blanks: [
-                  { key: "part1", label: "平時狀態", pos: "動詞片語", thinkingPrompt: "想一想：他平常大多數時間給人的感覺是什麼？", ideaAngles: "思考方向：笑咪咪、脾氣很好、輕聲細語。", placeholder: "請輸入平時表現...", chips: ["脾氣很好、笑口常開", "安靜又溫和", "親切地和大家打招呼"] },
-                  { key: "part2", label: "特殊時刻", pos: "短句", thinkingPrompt: "想一想：什麼時候他的表情或神態會忽然變得不一樣？", ideaAngles: "思考方向：同學吵鬧時、專心工作時、認真比賽時。", placeholder: "請輸入特殊時刻...", chips: ["大家在教室吵鬧", "他全神貫注工作", "我犯錯或遇到困難"] }
+                  { key: "part1", label: "平時狀態", pos: "動詞片語", thinkingPrompt: "想一想：他平常大多數時間給人的感覺是什麼？", ideaAngles: "思考方向：笑咪咪、脾氣溫和、輕聲細語。", placeholder: "請輸入平時表現...", chips: ["脾氣溫和又愛笑", "親切地打招呼", "輕聲細語說話"] },
+                  { key: "part2", label: "專注／嚴肅時刻", pos: "短句", thinkingPrompt: "想一想：什麼時候他的神態會變成專注或嚴肅？", ideaAngles: "思考方向：全神貫注工作、大家吵鬧、指導難題。", placeholder: "請輸入反差時刻...", chips: ["全神貫注工作", "大家在教室吵鬧", "指導難題"] }
+                ]
+              },
+              {
+                id: "p2",
+                name: "句型 B：每當……的時候",
+                template: "每當{part1}的時候",
+                blanks: [
+                  { key: "part1", label: "觀察時機", pos: "短句", thinkingPrompt: "想一想：在什麼時刻最容易看見他的忙碌或專注模樣？", ideaAngles: "思考方向：早自習進教室、在廚房煮飯、整理筆記。", placeholder: "請輸入觀察時機...", chips: ["早自習走進教室", "在書桌前專心批改", "揮汗準備餐點"] }
                 ]
               }
             ]
           },
           place: {
-            label: "🏫 【地】觀察位置與視角引導",
+            label: "🏫 【地】觀察位置引導",
             patterns: [
               {
                 id: "p1",
-                name: "句型 A：在……下／前",
-                template: "站在{part1}的他",
+                name: "句型 A：在……",
+                template: "在{part1}",
                 blanks: [
-                  { key: "part1", label: "所在位置", pos: "地點名詞", thinkingPrompt: "想一想：他在哪個位置時，看起來特別有精神或特別顯眼？", ideaAngles: "思考方向：講臺上、陽光下、廚房流理臺前、書桌前。", placeholder: "請輸入位置名詞...", chips: ["陽光灑落的講臺上", "燈光明亮的書桌前", "微風吹拂的操場中央"] }
+                  { key: "part1", label: "所在位置", pos: "地點名詞", thinkingPrompt: "想一想：他在哪個位置時，看起來特別有精神？", ideaAngles: "思考方向：講臺上、陽光下、書桌前、操場邊。", placeholder: "請輸入位置...", chips: ["陽光灑落的講臺上", "明亮的書桌前", "操場中央"] }
                 ]
               }
             ]
           },
           person: {
-            label: "👤 【人】臉型、五官、體型、髮型描寫引導",
+            label: "👤 【人】雙格焦點外貌（挑最像他的特徵）",
             patterns: [
               {
                 id: "p1",
-                name: "句型 A：在……的臉上，有著……的眼睛，一頭……的頭髮",
-                template: "在他{part1}的臉上，有著一雙{part2}的眼睛，配上一頭{part3}，身材{part4}",
+                name: "句型 A：他有著……，特別是……（臉型體型＋五官眼神）",
+                template: "他有著{part1}，特別是{part2}",
                 blanks: [
-                  { key: "part1", label: "臉型形容", pos: "臉型名詞/形容詞", thinkingPrompt: "想一想：他的臉型是什麼形狀？（國字臉、瓜子臉、圓圓的臉？）", ideaAngles: "思考方向：慈祥的圓臉、方正的國字臉、瘦削的瓜子臉。", placeholder: "請輸入臉型...", chips: ["方正的國字", "慈祥紅潤", "秀氣瓜子", "圓滾滾"] },
-                  { key: "part2", label: "眼睛神韻", pos: "形容詞", thinkingPrompt: "想一想：他的眼睛看起來像什麼？有什麼特別的樣子？", ideaAngles: "思考方向：又圓又亮、像星星般閃亮、細長有神、笑起來像彎月。", placeholder: "請輸入眼睛形容詞...", chips: ["又圓又亮", "閃閃發光", "笑起來像彎彎月牙", "充滿智慧與慈愛"] },
-                  { key: "part3", label: "髮型描寫", pos: "名詞片語", thinkingPrompt: "想一想：他的頭髮長什麼樣子？短髮、長髮、捲髮還是帶點白髮？", ideaAngles: "思考方向：烏黑亮麗的長髮、俐落的短髮、夾雜幾絲銀白。", placeholder: "請輸入髮型...", chips: ["俐落的短髮", "烏黑亮麗的長髮", "微捲的短髮", "夾雜著些許銀絲的頭髮"] },
-                  { key: "part4", label: "體型特徵", pos: "形容詞", thinkingPrompt: "想一想：他的身材給人什麼感覺？高大、瘦小、結實還是高挑？", ideaAngles: "思考方向：又高又壯、身材高挑、中等結實、嬌小靈活。", placeholder: "請輸入體型...", chips: ["又高又壯", "高挑挺拔", "結實有力", "嬌小卻充滿活力"] }
+                  { key: "part1", label: "臉型／髮型或體型特色", pos: "形容詞＋名詞", thinkingPrompt: "想一想：不用四項全寫！挑一個最顯眼的臉型、髮型或體型來寫：", ideaAngles: "思考方向：方正國字臉與俐落短髮、慈祥圓臉、高挑挺拔的身材。", placeholder: "例：方正國字臉與俐落短髮", chips: ["方正親切的國字臉", "烏黑亮麗的長髮", "高挑挺拔的身材", "慈祥紅潤的圓臉"] },
+                  { key: "part2", label: "眼神或五官譬喻", pos: "形容詞＋譬喻", thinkingPrompt: "想一想：他的眼睛或五官最特別的地方像什麼？", ideaAngles: "思考方向：又圓又亮的眼睛、笑起來像彎彎月牙、充滿智慧的眼神。", placeholder: "例：笑起來像月牙的亮眼", chips: ["又圓又亮像星星的眼睛", "笑起來像彎彎月牙的雙眼", "鏡片下充滿智慧的眼神"] }
+                ]
+              },
+              {
+                id: "p2",
+                name: "句型 B：遠看他……，近看則有……（由遠到近）",
+                template: "遠看他{part1}，近看則有{part2}",
+                blanks: [
+                  { key: "part1", label: "遠看身形或姿態", pos: "形容詞＋名詞", thinkingPrompt: "想一想：遠遠看見他時，身材、髮型或站姿給人什麼印象？", ideaAngles: "思考方向：高大挺拔如大樹、嬌小卻充滿活力、俐落清爽的背影。", placeholder: "例：高大挺拔如大樹", chips: ["高大挺拔如大樹", "嬌小卻充滿朝氣", "俐落有精神的背影"] },
+                  { key: "part2", label: "近看五官或神韻", pos: "形容詞＋譬喻", thinkingPrompt: "想一想：走近看他的臉龐或眼睛，有什麼最動人的細節？", ideaAngles: "思考方向：明亮如繁星的雙眼、帶著微笑的眼角、紅潤慈祥的臉龐。", placeholder: "例：明亮如繁星的雙眼", chips: ["明亮如繁星的雙眼", "微彎像月牙的笑眼", "親切紅潤的慈祥臉龐"] }
                 ]
               }
             ]
           },
           object: {
-            label: "😊 【物】表情與小特徵引導",
+            label: "😊 【物】招牌表情與帶給人的感受",
             patterns: [
               {
                 id: "p1",
-                name: "句型 A：他的臉上總是掛著……，讓人覺得……",
-                template: "他的臉上總是掛著{part1}，讓人覺得{part2}",
+                name: "句型 A：臉上總掛著……，讓人覺得……",
+                template: "臉上總掛著{part1}，讓人覺得{part2}",
                 blanks: [
-                  { key: "part1", label: "招牌表情", pos: "名詞片語", thinkingPrompt: "想一想：他臉上最常出現什麼樣的表情或配件？", ideaAngles: "思考方向：親切的笑容、認真的神情、滑稽的表情。", placeholder: "請輸入招牌表情...", chips: ["溫暖如春風的笑容", "親切和藹的微笑", "專注又認真的神情"] },
-                  { key: "part2", label: "帶給人的感受", pos: "形容詞", thinkingPrompt: "想一想：看到他這個表情，你心裡會有什麼感覺？", ideaAngles: "思考方向：安心、倍感溫暖、不敢造次、如沐春風。", placeholder: "請輸入感受...", chips: ["如沐春風、格外安心", "充滿力量與勇氣", "像陽光一樣溫暖"] }
+                  { key: "part1", label: "招牌表情", pos: "名詞片語", thinkingPrompt: "想一想：他臉上最常出現什麼樣的表情或神態？", ideaAngles: "思考方向：春風般的笑容、專注認真的神情。", placeholder: "請輸入招牌表情...", chips: ["溫暖如春風的笑容", "親切和藹的微笑", "專注認真的神情"] },
+                  { key: "part2", label: "帶給人的感受", pos: "形容詞", thinkingPrompt: "想一想：看到他這個表情，你心裡會有什麼感覺？", ideaAngles: "思考方向：格外安心、像暖陽般溫暖、充滿勇氣。", placeholder: "請輸入感受...", chips: ["格外安心舒暢", "像暖陽一樣溫暖", "充滿勇氣與力量"] }
                 ]
               }
             ]
           },
           event: {
-            label: "✨ 【事】優點與才華展現引導",
+            label: "✨ 【事】內在優點與處事態度",
             patterns: [
               {
                 id: "p1",
-                name: "句型 A：別看他……，其實他既……又……",
-                template: "他不只外表令人印象深刻，在個性與能力上更是既{part1}又{part2}",
+                name: "句型 A：他既……，又……",
+                template: "他既{part1}，又{part2}",
                 blanks: [
-                  { key: "part1", label: "優點一", pos: "形容詞", thinkingPrompt: "想一想：他做事情或對待別人時，第一個最棒的優點是什麼？", ideaAngles: "思考方向：細心負責、勤奮努力、善良體貼、幽默風趣。", placeholder: "請輸入第一個優點...", chips: ["認真負責", "溫柔體貼", "勤勞不懈", "誠實守信"] },
-                  { key: "part2", label: "優點二", pos: "形容詞", thinkingPrompt: "想一想：他還有哪一個也很厲害的優點或才華？", ideaAngles: "思考方向：博學多聞、多才多藝、樂於助人、非常有耐心。", placeholder: "請輸入第二個優點...", chips: ["樂於助人", "非常有耐心", "多才多藝", "勇敢堅強"] }
+                  { key: "part1", label: "優點一", pos: "形容詞＋行為", thinkingPrompt: "想一想：他做事或對人最棒的第一個優點是什麼？（加上副詞更生動）", ideaAngles: "思考方向：細心地指導、一絲不苟不馬虎、溫柔體貼。", placeholder: "請輸入第一個優點...", chips: ["細心地指導大家", "做事一絲不苟", "溫柔體貼又真誠"] },
+                  { key: "part2", label: "優點二", pos: "形容詞＋行為", thinkingPrompt: "想一想：他還有哪一個互補的優點或好態度？", ideaAngles: "思考方向：熱心助人、很有耐心、勇敢堅強。", placeholder: "請輸入第二個優點...", chips: ["熱心地幫助同學", "有耐心地傾聽鼓勵", "勇敢堅強不放棄"] }
                 ]
               }
             ]
@@ -13103,7 +13118,7 @@
             },
             1: {
               time: { p1: { name: "句型 A：每當他……時", template: "每當他{part1}或{part2}時" } },
-              event: { p1: { name: "句型 A：最令我敬佩的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
+              event: { p1: { name: "句型 A：最令我敬佩的是他既……又……", template: "最令我{oo}的是他既{part1}又{part2}" } }
             },
             2: {
               time: { p1: { name: "句型 A：記得……那天", template: "記得{part1}那天" } },
@@ -13124,7 +13139,7 @@
             },
             1: {
               time: { p1: { name: "句型 A：每次看見他……", template: "每次看見他{part1}或{part2}時" } },
-              event: { p1: { name: "句型 A：最令我感謝的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
+              event: { p1: { name: "句型 A：最令我感謝的是他既……又……", template: "最令我{oo}的是他既{part1}又{part2}" } }
             },
             2: {
               time: { p1: { name: "句型 A：記得……那天", template: "記得{part1}" } },
@@ -13145,7 +13160,7 @@
             },
             1: {
               time: { p1: { name: "句型 A：每次和他相處時……", template: "每次和他{part1}或{part2}時" } },
-              event: { p1: { name: "句型 A：最討人喜歡的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
+              event: { p1: { name: "句型 A：最討人喜歡的是他既……又……", template: "最令我{oo}的是他既{part1}又{part2}" } }
             },
             2: {
               time: { p1: { name: "句型 A：記得……那天", template: "記得{part1}" } },
@@ -13166,7 +13181,7 @@
             },
             1: {
               time: { p1: { name: "句型 A：每當回想……", template: "回想他{part1}或{part2}時" } },
-              event: { p1: { name: "句型 A：最令我難忘的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
+              event: { p1: { name: "句型 A：最令我難忘的是他既……又……", template: "最令我{oo}的是他既{part1}又{part2}" } }
             },
             2: {
               time: { p1: { name: "句型 A：記憶猶新的那天……", template: "記得{part1}那天" } },
@@ -13187,7 +13202,7 @@
             },
             1: {
               time: { p1: { name: "句型 A：每當他展現本領時……", template: "每當他{part1}或{part2}時" } },
-              event: { p1: { name: "句型 A：最讓我欣賞的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
+              event: { p1: { name: "句型 A：最讓我欣賞的是他既……又……", template: "最令我{oo}的是他既{part1}又{part2}" } }
             },
             2: {
               time: { p1: { name: "句型 A：見證他發光的那一次……", template: "記得{part1}那一次" } },
@@ -13208,7 +13223,7 @@
             },
             1: {
               time: { p1: { name: "句型 A：閉眼回想他的樣子……", template: "回想他{part1}或{part2}" } },
-              event: { p1: { name: "句型 A：最讓我想念的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
+              event: { p1: { name: "句型 A：最讓我想念的是他既……又……", template: "最令我{oo}的是他既{part1}又{part2}" } }
             },
             2: {
               time: { p1: { name: "句型 A：最捨不得的那天……", template: "記得{part1}那天" } },
@@ -15298,19 +15313,25 @@
             l3 = `用「環境光影形容＋具體位置」填入「站在【＿＿】的他」（至少 ${rule.minZh} 字）！`;
             l4 = `默念「站在【你的答案】的他」：畫面像不像一幅清晰的肖像畫？`;
           } else if (key === "person") {
-            const partTips = {
-              part1: ["【臉型與氣色】", "他的臉是什麼形狀（圓臉、方正國字臉、瓜子臉）？氣色是紅潤、慈祥還是曬得黝黑？", "例：方正親切、氣色紅潤且帶著暖暖笑意"],
-              part2: ["【眼神與五官】", "他的眼睛有什麼特色（又圓又亮、笑成月牙、戴著細框眼鏡）？眼神傳遞出什麼感覺？", "例：清澈明亮、笑起來彷彿彎彎月牙般溫柔"],
-              part3: ["【髮型與細節】", "他的頭髮長短、顏色與造型如何（烏黑短髮、整齊長髮、夾雜幾絲辛勞銀髮）？", "例：烏黑發亮又修剪得整齊俐落的短髮"],
-              part4: ["【體型與姿態】", "他的身高體格與站姿給人什麼感覺（高大挺拔可靠、嬌小靈活親切、肩膀寬厚）？", "例：高大挺拔、讓人一看就覺得格外安心可靠"]
-            };
+            const isP2 = patternId === "p2";
+            const partTips = isP2
+              ? {
+                  part1: ["【遠看身形或姿態】", "遠遠看見他時，他的身材高矮、髮型或站姿給人什麼整體印象？", "例：高大挺拔如大樹、俐落有精神的背影"],
+                  part2: ["【近看五官或神韻】", "走近看他的臉龐或雙眼，有什麼最動人或特別的細節？", "例：明亮如繁星的雙眼、微彎像月牙的笑眼"]
+                }
+              : {
+                  part1: ["【臉型／髮型或體型特色】", "不用四項全塞！挑一個最像他的臉型、髮型或體型特色來寫：", "例：方正親切的國字臉、或烏黑亮麗的長髮"],
+                  part2: ["【眼神或五官譬喻】", "他的眼睛或五官有什麼特別的樣子？像什麼？（月牙、星星、太陽？）", "例：笑起來像彎彎月牙般溫柔的雙眼"]
+                };
             const [lbl, qTxt, ph] = partTips[bKey] || partTips.part1;
             prompt = `想一想${lbl}：${qTxt}（緊扣你對他的「${tm.mood}」！）`;
             placeholder = ph;
-            l1 = `仔細觀察（或憑記憶回想）這位最${oo}的人：${qTxt}`;
-            l2 = `這個外貌細節背後，隱約透露出他什麼樣的生活歷練或個性特質？`;
-            l3 = `用具體形容詞或譬喻寫出至少 ${rule.minZh} 字，自然嵌入「在他【臉型】的臉上，有著一雙【眼睛】的眼睛，配上一頭【髮型】，身材【體型】」！`;
-            l4 = `連讀整句外貌描寫：不重複「臉／眼睛」字眼，沒見過他的人能畫出他的樣子嗎？`;
+            l1 = `仔細觀察（或回想）這位最${oo}的人：${qTxt}`;
+            l2 = `這個最鮮明的外貌特徵，隱約透露出他什麼樣的生活歷練或個性特質？`;
+            l3 = isP2
+              ? `用具體形容詞或譬喻寫出至少 ${rule.minZh} 字，自然填入「遠看他【身形姿態】，近看則有【五官神韻】」！`
+              : `用具體形容詞或譬喻寫出至少 ${rule.minZh} 字，自然填入「他有著【臉型髮型體型】，特別是【眼神五官】」！`;
+            l4 = `連讀整句外貌描寫：挑 2～3 個最像他的焦點寫生動，沒見過他的人能畫出他的樣子嗎？`;
           } else if (key === "object") {
             const isP1 = bKey === "part1";
             prompt = isP1
@@ -15319,7 +15340,7 @@
             placeholder = isP1 ? "例：親切和藹、像和煦春風一樣溫暖的微笑" : "例：彷彿被暖陽輕輕擁抱般無比安心舒暢";
             l1 = isP1 ? `他臉上最常出現、最讓你「${oo}」的招牌表情或笑容是什麼樣子？` : `每當看見他的這個表情，你或身旁的人心情會發生什麼變化？`;
             l2 = `為什麼這個表情能成為他最打動人心的標誌？`;
-            l3 = `填入至少 ${rule.minZh} 字具象描寫，完成「他的臉上總是掛著【招牌表情】，讓人覺得【內心感受】」！`;
+            l3 = `填入至少 ${rule.minZh} 字具象描寫，完成「臉上總掛著【招牌表情】，讓人覺得【內心感受】」！`;
             l4 = `檢查前後因果：前面的表情細節和後面的感受有自然呼應嗎？`;
           } else if (key === "event") {
             const isP1 = bKey === "part1";
@@ -15329,7 +15350,7 @@
             placeholder = isP1 ? "例：細心體貼又總能替別人著想" : "例：真誠大方、對待每件事都一絲不苟";
             l1 = isP1 ? `他身上哪一項內在優點最直接解釋了你為什麼最${oo}他？` : `再找出第二項不重複的優點，讓他的形象更加立體完整！`;
             l2 = `從生活中的哪些真實行為，可以證明他確實擁有這兩項優點？`;
-            l3 = `用具體品格詞片語寫出至少 ${rule.minZh} 字，完成「更是既【優點一】又【優點二】」！`;
+            l3 = `用具體品格詞與行為寫出至少 ${rule.minZh} 字，完成「他既【優點一】，又【優點二】」！`;
             l4 = `確認避免空泛的「很好／很棒」，兩個優點念起來鏗鏘有力、互補不重複！`;
           }
         } else if (islandIdx === 2) {
@@ -17253,6 +17274,14 @@
           `;
           list.appendChild(tipCard);
 
+        if (islandIdx === 1) {
+          const station1Tip = document.createElement("div");
+          station1Tip.id = "station1WordFocusTip";
+          station1Tip.style.cssText = "background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; font-weight: 800; color: #92400e; line-height: 1.65;";
+          station1Tip.innerHTML = "💡 <strong>第 2 段 85 字寫作小提醒</strong>：不用把臉型、眼睛、髮型、體型四項全塞進去變成點名清單！挑最像他的 <strong>2～3 項焦點</strong>寫生動，再搭配招牌表情與具體優點，就能穩穩寫出 85 字以內的精彩人物素描！";
+          list.appendChild(station1Tip);
+        }
+
           const mp = data.masterPrompts || {};
 
           elemKeys.forEach(({ key, color }) => {
@@ -17320,6 +17349,14 @@
           </div>
         `;
         list.appendChild(tipCard);
+
+        if (islandIdx === 1) {
+          const station1Tip = document.createElement("div");
+          station1Tip.id = "station1WordFocusTip";
+          station1Tip.style.cssText = "background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1.5px solid #fcd34d; border-radius: 12px; padding: 12px 14px; font-size: 14.5px; font-weight: 800; color: #92400e; line-height: 1.65;";
+          station1Tip.innerHTML = "💡 <strong>第 2 段 85 字寫作小提醒</strong>：不用把臉型、眼睛、髮型、體型四項全塞進去變成點名清單！挑最像他的 <strong>2～3 項焦點</strong>寫生動，再搭配招牌表情與具體優點，就能穩穩寫出 85 字以內的精彩人物素描！";
+          list.appendChild(station1Tip);
+        }
 
         const elemKeys = [
           { key: "time", color: "#fee2e2" },

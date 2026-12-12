@@ -141,11 +141,11 @@ s = s.replace(
             event: { part1: "耐心地教導", part2: "微笑地鼓勵" }
           },
           {
-            time: { part1: "微笑整教具", part2: "討論卡關時" },
-            place: { part1: "明亮講台前" },
-            person: { part1: "方正親切的臉", part2: "明亮如繁星", part3: "俐落的短髮", part4: "高大如大樹" },
+            time: { part1: "整理教具", part2: "討論卡關" },
+            place: { part1: "講台前" },
+            person: { part1: "方正國字臉", part2: "彎彎月牙笑眼" },
             object: { part1: "親切的微笑", part2: "像暖陽安心" },
-            event: { part1: "細心地指導", part2: "熱心地關懷" }
+            event: { part1: "細心指導", part2: "熱心關懷" }
           },
           {
             time: { part1: "大雨的週三" },
