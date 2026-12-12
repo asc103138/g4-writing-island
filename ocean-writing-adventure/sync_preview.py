@@ -164,35 +164,25 @@ s = s.replace(
         ];
         const sampleTails = [
           [
-            "像陽光般亮起",
-            "佩服他教學熱情",
-            "彎腰調整顯微鏡",
-            "鼓勵我勇敢發問"
+            "在陽光柔和的早晨，明亮實驗桌旁總有個身影",
+            "我最感謝的自然王老師，拿著微舊的教鞭示範",
+            "他耐心地教導實驗，像春風般微笑鼓勵我"
           ],
           [
-            "散發安心的氣場",
-            "微笑像彎彎月牙",
-            "皺眉讓全班安靜",
-            "拿粉筆畫圖講解"
+            "每當討論卡關時，在明亮講台前總見他專注身影",
+            "方正親切的臉上，微笑像彎彎月牙般溫柔",
+            "他細心地指導大家，熱心地關懷每位同學"
           ],
           [
-            "報告淋濕發抖",
-            "立刻脫外套擋雨",
-            "鼓勵像暖流穿胸",
-            "把溫暖銘記在心"
+            "大雨的週三在走廊轉角，報告淋濕發抖",
+            "撐傘老師遞毛巾笑說：「別慌，我們一起想辦法！」",
+            "他溫柔陪伴，讓我破涕為笑把溫暖銘記在心"
           ],
           [
-            "化成成長的甘霖",
-            "微笑迎接每次挑戰",
-            "像種子長出新芽",
-            "感謝您當我北極星"
+            "回望歡笑的校園時光，夾楓葉獎狀想起良師",
+            "過去緊張退縮的我，如今帶著珍貴勇氣微笑迎戰",
+            "我要傳遞這份溫暖，成為像您一樣照亮別人的榜樣！"
           ]
-        ];
-        const sampleExtraStep3 = [
-          "他微笑說別怕。",
-          "那雙手充滿敬意。",
-          "我抱報告。",
-          "我微笑傳遞勇氣！"
         ];
         const curSample1 = sampleStep1[idx] || sampleStep1[0];
         if (!state.guidedSelections[idx]) state.guidedSelections[idx] = {};
@@ -201,16 +191,16 @@ s = s.replace(
           const blanksObj = curSample1[k] || {};
           state.guidedSelections[idx][k] = { patternIdx: 0, blanks: { ...blanksObj } };
           const joined = Object.values(blanksObj).join("，");
-          state.elementSelections[idx][`${k}_custom`] = joined.length >= 12 ? joined : (joined + "，總是帶著微笑溫柔鼓勵我");
+          state.elementSelections[idx][`${k}_custom`] = joined.length >= 6 ? joined : (joined + "，總是微笑鼓勵我");
         });
-        if (!state.step2ExplicitChosen) state.step2ExplicitChosen = [[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]];
-        state.step2ExplicitChosen[idx] = [true, true, true, true];
+        if (!state.step2ExplicitChosen) state.step2ExplicitChosen = [[false,false,false],[false,false,false],[false,false,false],[false,false,false]];
+        state.step2ExplicitChosen[idx] = [true, true, true];
         if (!state.step2StudentTails) state.step2StudentTails = [{}, {}, {}, {}];
-        state.step2StudentTails[idx] = { 0: sampleTails[idx][0], 1: sampleTails[idx][1], 2: sampleTails[idx][2], 3: sampleTails[idx][3] };
+        state.step2StudentTails[idx] = { 0: sampleTails[idx][0], 1: sampleTails[idx][1], 2: sampleTails[idx][2] };
         if (!state.pirlsCheckedState) state.pirlsCheckedState = [[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]];
         state.pirlsCheckedState[idx] = [true, true, true, true];
         const draft = this.getCombinedStep2Text(d);
-        state.paragraphs[idx] = draft + sampleExtraStep3[idx];
+        state.paragraphs[idx] = draft;
         state.saveState(true);
         this.renderStep1Pickers(d);
         this.renderStep2Sentences(d);

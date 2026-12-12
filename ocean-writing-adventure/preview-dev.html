@@ -2846,6 +2846,9 @@
         <!-- 5 個要素點選卡容器 -->
         <div id="elementPickersList" style="display: flex; flex-direction: column; gap: 12px;"></div>
 
+        <!-- 📏 Step 1 五要素總字數即時控管條 (≤ 60 字) -->
+        <div id="step1WordBudgetBar" style="margin-top: 10px;"></div>
+
         <!-- 🧭 Step 1 即時跑題與場景一致性提醒卡（柔和提醒，不阻擋進 Step 2） -->
         <div id="step1OffTopicBanner"></div>
 
@@ -2862,10 +2865,10 @@
       <div class="wizard-panel" id="wizardPanel2">
         <div class="step-header-card" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-left-color: #2563eb;">
           <div class="step-header-title" style="color: #1e40af;">
-            <span>💡 第 2 步：組裝段落句子（開頭 ➔ 發展 ➔ 轉折 ➔ 結尾）</span>
+            <span>💡 第 2 步：3 句核心句修辭改寫（每段 3 句・總長 ≤ 60 字）</span>
           </div>
           <div class="step-header-desc" style="color: #1e3a8a;">
-            系統已承接你在 Step 1 的五要素作為開頭！請先比較 3 種修辭方向並點選最貼近你主角的一張，再依提示親手創作出<strong>至少 5 個中文字</strong>的具體後半句（含畫面、動作、對話或譬喻，不可寫空話或照抄；單段總長限 60 字內）：
+            系統已完整承接你在 Step 1 的五要素組合成 <strong>3 句核心句</strong>！請為每句挑選最適合的修辭方向，並<strong>直接在原句上修改或替換生動字詞</strong>（加入譬喻、動作或感官細節，不要再另外疊加長句），讓整段維持在 <strong>60 中文字內</strong>：
           </div>
         </div>
 
@@ -2877,9 +2880,9 @@
 
         <!-- 即時組合預覽 -->
         <div class="preview-box">
-          <div class="preview-title" style="display: flex; justify-content: space-between; align-items: center;">
+          <div class="preview-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
             <span>👁️ 目前段落組裝即時預覽：</span>
-            <span style="font-size: 13.5px; color: #0284c7; font-weight: 800;">（綠色底線＝你挑選的修辭句；紅框＝尚未挑選）</span>
+            <span id="step2DraftBudget" style="font-size: 13.5px; color: #0284c7; font-weight: 900;">目前草稿 0 / 60 字</span>
           </div>
           <div class="preview-text" id="step2CombinedPreview"></div>
         </div>
@@ -2903,7 +2906,7 @@
             <span>📝 第 3 步：段落檢查與字數靈力充能</span>
           </div>
           <div class="step-header-desc" style="color: #78350f;">
-            以下是你組裝好的段落草稿！本段請精準控制在 <strong>60 個中文字內</strong>（不含標點，四段合計勿超過 <strong>300 字</strong>）。請親手潤飾或補充具體細節（不可複製貼上或填萬用空話；原創比例須達 <strong>45%</strong> 以上），並勾滿 PIRLS 四層檢核即可過關！
+            這是你在第 2 步完成修辭改寫的段落！請再通讀檢查一次順暢度與錯別字，確保單段在 <strong>60 個中文字內</strong>（四段合計 ≤ <strong>300 字</strong>、原創比例 ≥ <strong>45%</strong>），並勾滿 PIRLS 四層檢核即可送出蓋章！
           </div>
         </div>
 
@@ -2959,13 +2962,6 @@
               <span>🐚 主題 × 對象專屬靈感詞庫（閱讀激發思考，請親手打字、不可點貼）</span>
             </div>
             <div class="dual-wordbank-wrap reference-word-badge" id="topicWordBankBox"></div>
-          </div>
-
-          <div class="tool-box">
-            <div class="tool-title">
-              <span>👀 四年級同儕佳作觀摩（依所選主題切換，欣賞寫法請勿抄襲）</span>
-            </div>
-            <div style="font-size: 15px; line-height: 1.7; color: #334155; background: #f8fafc; padding: 12px 14px; border-radius: 10px; border: 1px solid #e2e8f0;" id="peerExemplar"></div>
           </div>
         </div>
 
@@ -3118,7 +3114,7 @@
         <button style="padding: 12px; border-radius: 10px; border: 2px solid var(--primary); background: #e3f2fd; text-align: left; display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="window.islandApp.setTier('intermediate')">
           <div>
             <strong style="color: var(--primary); font-size: 15px;">🌟🌟 挑戰者（中成就・引導填空・全班預設推薦）</strong>
-            <div style="font-size: 12px; color: #555; margin-top: 2px;">透過引導提問親自動手填空實作，組裝 50~80 字段落。</div>
+            <div style="font-size: 12px; color: #555; margin-top: 2px;">透過引導提問親自動手填空實作，組裝 60 字內精煉段落。</div>
           </div>
           <span style="font-size: 20px;">⚔️</span>
         </button>
@@ -13104,128 +13100,128 @@
         const TOPIC_FRAME_TEMPLATES = {
           respect: {
             0: {
-              time: { p1: { name: "句型 A：在……的時刻裡（敬佩起點）", template: "在{part1}中，我見識到什麼叫做堅持" }, p2: { name: "句型 B：從親眼看見……那天起", template: "從親眼看見{part1}的那天起" } },
-              place: { p1: { name: "句型 A：在……的現場裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
-              person: { p1: { name: "句型 A：我最敬佩的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最令我敬佩的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
-              object: { p1: { name: "句型 A：每當看到……，腦海就浮現……", template: "每當看到{part1}，腦海就浮現{part2}" } },
-              event: { p1: { name: "句型 A：他總是……，用行動成為……", template: "他總是{part1}，用行動成為{part2}" } }
+              time: { p1: { name: "句型 A：在……的時候（敬佩起點）", template: "在{part1}" }, p2: { name: "句型 B：從看見……那天起", template: "從看見{part1}那天起" } },
+              place: { p1: { name: "句型 A：在……", template: "在{part1}" }, p2: { name: "句型 B：無論在……還是……", template: "無論在{part1}或{part2}" } },
+              person: { p1: { name: "句型 A：我最敬佩的……", template: "我最{oo}的{part1}{part2}" }, p2: { name: "句型 B：眾多……中最敬佩……", template: "{part1}中最{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：看到……就想起……", template: "看到{part1}，就想起{part2}" } },
+              event: { p1: { name: "句型 A：他總是……成為……", template: "他總是{part1}，成為{part2}" } }
             },
             1: {
-              time: { p1: { name: "句型 A：每當他專注做事時……", template: "每當他{part1}，甚至遇到{part2}時" } },
-              event: { p1: { name: "句型 A：最令我敬佩的是他……", template: "最令我{oo}的是他總是{part1}，並且{part2}" } }
+              time: { p1: { name: "句型 A：每當他……時", template: "每當他{part1}或{part2}時" } },
+              event: { p1: { name: "句型 A：最令我敬佩的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
             },
             2: {
-              time: { p1: { name: "句型 A：親眼見證他迎戰困難的那天……", template: "記得{part1}的那天" } },
-              event: { p1: { name: "句型 A：我看見他不放棄的堅持……", template: "看見他{part1}，讓我頓時{part2}，內心湧起{part3}" } }
+              time: { p1: { name: "句型 A：記得……那天", template: "記得{part1}那天" } },
+              event: { p1: { name: "句型 A：我看見他……讓我……", template: "他{part1}，讓我{part2}，心中湧起{part3}" } }
             },
             3: {
-              time: { p1: { name: "句型 A：回望一路向他學習的點滴……", template: "回想起{part1}裡他以身作則的點滴" } },
-              event: { p1: { name: "句型 A：我要向榜樣看齊……", template: "未來我也要{part1}，努力成為{part2}！" } }
+              time: { p1: { name: "句型 A：回想……點滴", template: "回想{part1}的點滴" } },
+              event: { p1: { name: "句型 A：我要向榜樣看齊……", template: "我要{part1}，成為{part2}！" } }
             }
           },
           grateful: {
             0: {
-              time: { p1: { name: "句型 A：在……的日子裡（感恩起點）", template: "在{part1}裡，一直有份溫暖守護著我" }, p2: { name: "句型 B：從他……的那天起", template: "從他{part1}的那天起" } },
-              place: { p1: { name: "句型 A：在……的溫暖角落裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
-              person: { p1: { name: "句型 A：我最感謝的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最令我感謝的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
-              object: { p1: { name: "句型 A：每當看到……，就想起……", template: "每當看到{part1}，我就想起{part2}" } },
-              event: { p1: { name: "句型 A：他總是無私地……，讓我體會……", template: "他總是無私地{part1}，讓我深深體會{part2}" } }
+              time: { p1: { name: "句型 A：在……的日子（感恩起點）", template: "在{part1}" }, p2: { name: "句型 B：從他……那天起", template: "從他{part1}那天起" } },
+              place: { p1: { name: "句型 A：在……", template: "在{part1}" }, p2: { name: "句型 B：無論在……還是……", template: "無論在{part1}或{part2}" } },
+              person: { p1: { name: "句型 A：我最感謝的……", template: "我最{oo}的{part1}{part2}" }, p2: { name: "句型 B：眾多……中最感謝……", template: "{part1}中最{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：看到……就想起……", template: "看到{part1}，就想起{part2}" } },
+              event: { p1: { name: "句型 A：他無私地……讓我……", template: "他無私地{part1}，讓我體會{part2}" } }
             },
             1: {
-              time: { p1: { name: "句型 A：每次看見他忙碌守護時……", template: "每次看見他{part1}，或在{part2}的時候" } },
-              event: { p1: { name: "句型 A：最令我感謝的是他……", template: "最令我{oo}的是他總是{part1}，而且{part2}" } }
+              time: { p1: { name: "句型 A：每次看見他……", template: "每次看見他{part1}或{part2}時" } },
+              event: { p1: { name: "句型 A：最令我感謝的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
             },
             2: {
-              time: { p1: { name: "句型 A：我最無助而他伸出援手的那天……", template: "記得{part1}的那個時刻" } },
-              event: { p1: { name: "句型 A：他暖心守護我，讓我……", template: "因為他{part1}，讓我瞬間{part2}，心頭湧起{part3}" } }
+              time: { p1: { name: "句型 A：記得……那天", template: "記得{part1}" } },
+              event: { p1: { name: "句型 A：他暖心守護我，讓我……", template: "他{part1}，讓我{part2}，心頭湧起{part3}" } }
             },
             3: {
-              time: { p1: { name: "句型 A：回望被細心照顧的歲月……", template: "回望{part1}裡被細心守護的點點滴滴" } },
-              event: { p1: { name: "句型 A：我要把感謝化成行動……", template: "未來我也要{part1}，成為{part2}來回報這份溫暖！" } }
+              time: { p1: { name: "句型 A：回望……時光", template: "回望{part1}的守護" } },
+              event: { p1: { name: "句型 A：我要把感謝化成行動……", template: "我要{part1}，成為{part2}！" } }
             }
           },
           like: {
             0: {
-              time: { p1: { name: "句型 A：在……的日常裡（快樂相處）", template: "在{part1}裡，有個人總能把平凡日子變得好有趣" }, p2: { name: "句型 B：從我們……的那天起", template: "從我們{part1}的那天起" } },
-              place: { p1: { name: "句型 A：在……的歡樂空間裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
-              person: { p1: { name: "句型 A：我最喜歡的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，我最喜歡親近的是……", template: "在眾多{part1}中，我最{oo}親近的是{part2}" } },
-              object: { p1: { name: "句型 A：每當看到……，就想到……", template: "每當看到{part1}，我就想起{part2}" } },
-              event: { p1: { name: "句型 A：和他相處不只……，更讓我……", template: "和他相處不只{part1}，更讓我覺得{part2}" } }
+              time: { p1: { name: "句型 A：在……的日常（快樂相處）", template: "在{part1}" }, p2: { name: "句型 B：從我們……那天起", template: "從我們{part1}那天起" } },
+              place: { p1: { name: "句型 A：在……", template: "在{part1}" }, p2: { name: "句型 B：無論在……還是……", template: "無論在{part1}或{part2}" } },
+              person: { p1: { name: "句型 A：我最喜歡的……", template: "我最{oo}的{part1}{part2}" }, p2: { name: "句型 B：眾多……中最喜歡……", template: "{part1}中最{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：看到……就想起……", template: "看到{part1}，就想起{part2}" } },
+              event: { p1: { name: "句型 A：和他相處……讓我……", template: "他總{part1}，讓我覺得{part2}" } }
             },
             1: {
-              time: { p1: { name: "句型 A：每次和他開心相處時……", template: "每次和他{part1}，或者在{part2}的時候" } },
-              event: { p1: { name: "句型 A：最討人喜歡的是他……", template: "最令我{oo}的是他總是{part1}，又總是{part2}" } }
+              time: { p1: { name: "句型 A：每次和他相處時……", template: "每次和他{part1}或{part2}時" } },
+              event: { p1: { name: "句型 A：最討人喜歡的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
             },
             2: {
-              time: { p1: { name: "句型 A：我們最開心或最貼心的那次相處……", template: "記得{part1}那一次特別的相處" } },
-              event: { p1: { name: "句型 A：那次貼心互動讓我好開心……", template: "他{part1}的可愛舉動，讓我立刻{part2}，心裡滿是{part3}" } }
+              time: { p1: { name: "句型 A：記得……那天", template: "記得{part1}" } },
+              event: { p1: { name: "句型 A：那次貼心互動讓我……", template: "他{part1}，讓我{part2}，心裡滿是{part3}" } }
             },
             3: {
-              time: { p1: { name: "句型 A：回想一起歡笑的時光……", template: "回想起{part1}中滿滿的歡笑與溫暖陪伴" } },
-              event: { p1: { name: "句型 A：我會珍惜這份情誼……", template: "以後我也要{part1}，把這份像{part2}般的快樂一直傳下去！" } }
+              time: { p1: { name: "句型 A：回想……時光", template: "回想{part1}的歡笑" } },
+              event: { p1: { name: "句型 A：我會珍惜這份情誼……", template: "以後我要{part1}，傳遞{part2}！" } }
             }
           },
           unforgettable: {
             0: {
-              time: { p1: { name: "句型 A：即使時間過去，在……裡仍清晰如昨", template: "即使時間慢慢過去，在{part1}中仍有個畫面清晰如昨" }, p2: { name: "句型 B：從發生……的那天起", template: "從{part1}的那天起，我便永遠記住了他" } },
-              place: { p1: { name: "句型 A：在記憶深處那座……裡", template: "在記憶裡那處{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
-              person: { p1: { name: "句型 A：我最難忘的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最令我難忘的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
-              object: { p1: { name: "句型 A：每當看到……，往事就浮現……", template: "每當看到{part1}，往事立刻浮現{part2}" } },
-              event: { p1: { name: "句型 A：他留給我的不只是記憶，更是……", template: "他曾經{part1}，至今仍{part2}" } }
+              time: { p1: { name: "句型 A：在……的回憶裡", template: "在{part1}" }, p2: { name: "句型 B：從……那天起", template: "從{part1}那天起" } },
+              place: { p1: { name: "句型 A：在……", template: "在{part1}" }, p2: { name: "句型 B：無論在……還是……", template: "無論在{part1}或{part2}" } },
+              person: { p1: { name: "句型 A：我最難忘的……", template: "我最{oo}的{part1}{part2}" }, p2: { name: "句型 B：眾多……中最難忘……", template: "{part1}中最{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：看到……就浮現……", template: "看到{part1}，浮現{part2}" } },
+              event: { p1: { name: "句型 A：他曾經……至今仍……", template: "他曾{part1}，至今仍{part2}" } }
             },
             1: {
-              time: { p1: { name: "句型 A：每當閉眼回想他的神情……", template: "每當回想起他{part1}，或是{part2}的樣子" } },
-              event: { p1: { name: "句型 A：最令我念念不忘的是他……", template: "最令我{oo}的是他總是{part1}，而且{part2}" } }
+              time: { p1: { name: "句型 A：每當回想……", template: "回想他{part1}或{part2}時" } },
+              event: { p1: { name: "句型 A：最令我難忘的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
             },
             2: {
-              time: { p1: { name: "句型 A：讓我至今記憶猶新的那天……", template: "至今仍讓我記憶猶新的，是{part1}那天" } },
-              event: { p1: { name: "句型 A：那個瞬間永遠刻在我心底……", template: "他{part1}的那個瞬間，讓我頓時{part2}，心頭留下一道{part3}" } }
+              time: { p1: { name: "句型 A：記憶猶新的那天……", template: "記得{part1}那天" } },
+              event: { p1: { name: "句型 A：那個瞬間……", template: "他{part1}，讓我{part2}，留下{part3}" } }
             },
             3: {
-              time: { p1: { name: "句型 A：雖然時間不斷往前走……", template: "雖然{part1}已經悄悄流逝，那段記憶卻絲毫沒有褪色" } },
-              event: { p1: { name: "句型 A：我要把這份珍貴記憶化作力量……", template: "未來我也要{part1}，帶著這份感動成為{part2}！" } }
+              time: { p1: { name: "句型 A：雖然……流逝", template: "雖然{part1}已過" } },
+              event: { p1: { name: "句型 A：我要帶著這份感動……", template: "未來我要{part1}，成為{part2}！" } }
             }
           },
           admire: {
             0: {
-              time: { p1: { name: "句型 A：在……的舞台或生活角落裡", template: "在{part1}中，有道特別耀眼的光芒吸引我的目光" }, p2: { name: "句型 B：從第一次見識他……那天起", template: "從第一次看見他{part1}的那天起" } },
-              place: { p1: { name: "句型 A：在充滿專注氛圍的……裡", template: "在{part1}裡" }, p2: { name: "句型 B：無論是在……還是……", template: "無論是在{part1}，還是在{part2}" } },
-              person: { p1: { name: "句型 A：我最欣賞的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最讓我眼睛一亮的是……", template: "在眾多{part1}中，最令我{oo}的是{part2}" } },
-              object: { p1: { name: "句型 A：每當看到……，就想到他的專注風采", template: "每當看到{part1}，我就想起{part2}" } },
-              event: { p1: { name: "句型 A：我最欣賞他……，那股魅力總是……", template: "他不僅{part1}，那份大方自信更{part2}" } }
+              time: { p1: { name: "句型 A：在……的時候", template: "在{part1}" }, p2: { name: "句型 B：從第一次看見他……", template: "從看見他{part1}那天起" } },
+              place: { p1: { name: "句型 A：在……", template: "在{part1}" }, p2: { name: "句型 B：無論在……還是……", template: "無論在{part1}或{part2}" } },
+              person: { p1: { name: "句型 A：我最欣賞的……", template: "我最{oo}的{part1}{part2}" }, p2: { name: "句型 B：眾多……中最欣賞……", template: "{part1}中最{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：看到……就想起……", template: "看到{part1}，就想起{part2}" } },
+              event: { p1: { name: "句型 A：他不僅……更……", template: "他不僅{part1}，更{part2}" } }
             },
             1: {
-              time: { p1: { name: "句型 A：每當他展現拿手本領時……", template: "每當他{part1}，或在{part2}展現實力時" } },
-              event: { p1: { name: "句型 A：最讓我佩服欣賞的是他……", template: "最令我{oo}的是他做事{part1}，待人更是{part2}" } }
+              time: { p1: { name: "句型 A：每當他展現本領時……", template: "每當他{part1}或{part2}時" } },
+              event: { p1: { name: "句型 A：最讓我欣賞的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
             },
             2: {
-              time: { p1: { name: "句型 A：親眼見證他大放異彩的那一次……", template: "令我眼睛一亮的，是{part1}那一次" } },
-              event: { p1: { name: "句型 A：他的巧思與風度讓我好驚豔……", template: "他{part1}的精彩表現，讓我立刻{part2}，心裡激起{part3}" } }
+              time: { p1: { name: "句型 A：見證他發光的那一次……", template: "記得{part1}那一次" } },
+              event: { p1: { name: "句型 A：他的表現讓我好驚豔……", template: "他{part1}，讓我{part2}，激起{part3}" } }
             },
             3: {
-              time: { p1: { name: "句型 A：回想見賢思齊的這段收穫……", template: "回想起{part1}裡向他看齊的種種啟發" } },
-              event: { p1: { name: "句型 A：我也要發掘專長、大方發光……", template: "未來我也要{part1}，讓自己成長為{part2}！" } }
+              time: { p1: { name: "句型 A：回想見賢思齊的收穫……", template: "回想{part1}的啟發" } },
+              event: { p1: { name: "句型 A：我也要發光……", template: "未來我要{part1}，成長為{part2}！" } }
             }
           },
           miss: {
             0: {
-              time: { p1: { name: "句型 A：每當……的時刻，思念便湧上心頭", template: "每當在{part1}的靜謐時刻，思念便悄悄湧上心頭" }, p2: { name: "句型 B：自從……分開以後", template: "自從{part1}以後，我總是格外牽掛著他" } },
-              place: { p1: { name: "句型 A：想起記憶中那處……", template: "想起遠方記憶裡那處{part1}" }, p2: { name: "句型 B：無論是以前的……還是……", template: "無論是從前一起待過的{part1}，還是{part2}" } },
-              person: { p1: { name: "句型 A：我最想念的人，就是……", template: "我最{oo}的人，就是{part1}的{part2}" }, p2: { name: "句型 B：在眾多……中，最讓我日夜牽掛的是……", template: "在眾多{part1}中，最令我{oo}牽掛的是{part2}" } },
-              object: { p1: { name: "句型 A：每當翻出……，腦海就浮現……", template: "每當翻出{part1}，腦海就浮現{part2}" } },
-              event: { p1: { name: "句型 A：雖然隔著距離，但他以前……，始終……", template: "雖然現在隔著距離，但他以前{part1}，始終{part2}" } }
+              time: { p1: { name: "句型 A：每當……的時刻", template: "每當{part1}" }, p2: { name: "句型 B：自從……分開以後", template: "自從{part1}以後" } },
+              place: { p1: { name: "句型 A：想起那處……", template: "想起那處{part1}" }, p2: { name: "句型 B：無論以前的……還是……", template: "無論{part1}或{part2}" } },
+              person: { p1: { name: "句型 A：我最想念的……", template: "我最{oo}的{part1}{part2}" }, p2: { name: "句型 B：眾多……中最想念……", template: "{part1}中最{oo}的是{part2}" } },
+              object: { p1: { name: "句型 A：翻出……就浮現……", template: "翻出{part1}，浮現{part2}" } },
+              event: { p1: { name: "句型 A：雖然隔著距離，但他……", template: "他以前{part1}，始終{part2}" } }
             },
             1: {
-              time: { p1: { name: "句型 A：閉上眼回想記憶裡他的樣子……", template: "每當閉上眼回想他{part1}，或{part2}的畫面" } },
-              event: { p1: { name: "句型 A：最讓我想念牽掛的是他……", template: "最令我{oo}的是他對人總是{part1}，並且{part2}" } }
+              time: { p1: { name: "句型 A：閉眼回想他的樣子……", template: "回想他{part1}或{part2}" } },
+              event: { p1: { name: "句型 A：最讓我想念的是……", template: "最令我{oo}的是他{part1}又{part2}" } }
             },
             2: {
-              time: { p1: { name: "句型 A：相聚或道別前最捨不得的那天……", template: "最讓我依依不捨的，是{part1}那天" } },
-              event: { p1: { name: "句型 A：那次道別／相聚讓我眼眶發熱……", template: "想起他{part1}的溫暖身影，讓我忍不住{part2}，心中充滿{part3}" } }
+              time: { p1: { name: "句型 A：最捨不得的那天……", template: "記得{part1}那天" } },
+              event: { p1: { name: "句型 A：想起他讓我眼眶發熱……", template: "他{part1}，讓我{part2}，心中充滿{part3}" } }
             },
             3: {
-              time: { p1: { name: "句型 A：雖然我們暫時相隔遠方……", template: "雖然{part1}隔著一段距離，但心意始終緊緊相連" } },
-              event: { p1: { name: "句型 A：我會好好長大並期待重逢……", template: "下次見面時我一定要{part1}，成為{part2}讓他為我驕傲！" } }
+              time: { p1: { name: "句型 A：雖然相隔遠方……", template: "雖然{part1}相隔遠方" } },
+              event: { p1: { name: "句型 A：我會好好長大並期待重逢……", template: "下次見面我要{part1}，成為{part2}！" } }
             }
           }
         };
@@ -15471,12 +15467,6 @@
           const roleHtml = (dual.roleWords || []).map(w => `<span class="dual-word-badge role-word" title="${this.escapeHtmlText(dual.role.label)}專屬詞（僅供思考參考，請親手打字）" onclick="window.islandApp.onReferenceChipClick('${w}')">${this.escapeHtmlText(dual.role.badge.split(" ")[0])} ${this.escapeHtmlText(w)}</span>`).join("");
           wbBox.innerHTML = topicHtml + roleHtml;
         }
-        // ② 同步刷新該主題專屬同儕佳作
-        const peerEl = document.getElementById("peerExemplar");
-        if (peerEl) {
-          const effData = this.getEffectiveIslandData(CURRICULUM_DATA[index]);
-          if (effData && effData.peer) peerEl.textContent = effData.peer;
-        }
 
         const box = document.getElementById("pirlsGuideBox");
         if (!box) return;
@@ -16082,7 +16072,16 @@
             prevMasterTexts.push(val);
           }
           state.saveState();
-          return true;
+        }
+
+        // Step 1 源頭控字：確保五要素組合後總字數不超過 60 中文字
+        const budget = this.updateStep1WordBudget();
+        if (budget && budget.totalZh > 60) {
+          this.highlightMissingField(
+            document.getElementById("step1WordBudgetBar"),
+            `✂️ Step 1 五要素目前合計 ${budget.totalZh} 字，超過單段 60 字上限（超出 ${budget.totalZh - 60} 字）！請先精簡詞句再進入第 2 步。`
+          );
+          return false;
         }
 
         return true;
@@ -16098,10 +16097,10 @@
         if (!data || islandIdx >= 4) return true;
         if (!state.step2ExplicitChosen || !state.step2ExplicitChosen[islandIdx]) {
           state.step2ExplicitChosen = [
-            [false, false, false, false],
-            [false, false, false, false],
-            [false, false, false, false],
-            [false, false, false, false]
+            [false, false, false],
+            [false, false, false],
+            [false, false, false],
+            [false, false, false]
           ];
         }
         if (!state.step2StudentTails) state.step2StudentTails = [ {}, {}, {}, {} ];
@@ -16111,15 +16110,15 @@
         const tailsMap = state.step2StudentTails[islandIdx];
         const e = this.getSelectedElements(data);
         const specs = this.getIslandSentenceSpecs(islandIdx, e);
-        const peerRef = data.peer ? [data.peer] : [];
 
+        let draftTotalZh = 0;
         for (let sIdx = 0; sIdx < specs.length; sIdx++) {
           if (!chosenFlags[sIdx]) {
             if ((this.currentStep || 1) < 2) this.goToStep(2, { skipValidation: true });
             const cardEl = document.getElementById(`step2Card_${sIdx}`);
             this.highlightMissingField(
               cardEl,
-              `⚠️ 第 ${sIdx + 1} 句還沒挑選修辭方向喔！請先點選最適合你主角的修辭方向卡，再親手創作後半句！`
+              `⚠️ 第 ${sIdx + 1} 句還沒挑選修辭方向喔！請先點選最適合的修辭方向，再直接修改潤飾句子！`
             );
             return false;
           }
@@ -16130,12 +16129,10 @@
             .filter(t => this.countEffectiveZh(t) >= 6);
           const forbiddenRefs = [
             ...(specs[sIdx].options || []),
-            specs[sIdx].previewPrefix || "",
-            ...peerRef,
             ...otherTails
           ];
           const checkRes = this.checkAntiLazyQuality(tailVal, {
-            minZh: 5,
+            minZh: 8,
             elemKey: "step2",
             posText: "短句",
             forbiddenChips: forbiddenRefs,
@@ -16147,10 +16144,19 @@
             if ((this.currentStep || 1) < 2) this.goToStep(2, { skipValidation: true });
             this.highlightMissingField(
               tailInput || document.getElementById(`step2Card_${sIdx}`),
-              `🔍 第 ${sIdx + 1} 句親寫後半句：${checkRes.reason}`
+              `🔍 第 ${sIdx + 1} 句修辭改寫：${checkRes.reason}`
             );
             return false;
           }
+          draftTotalZh += this.countEffectiveZh(tailVal);
+        }
+        if (draftTotalZh > 60) {
+          if ((this.currentStep || 1) < 2) this.goToStep(2, { skipValidation: true });
+          this.highlightMissingField(
+            document.getElementById("step2DraftBudget") || document.getElementById("step2CombinedPreview"),
+            `✂️ 第 2 步 3 句合計 ${draftTotalZh} 中文字，超過單段 60 字上限（超出 ${draftTotalZh - 60} 字）！請精簡潤飾後再進入第 3 步。`
+          );
+          return false;
         }
         return true;
       }
@@ -16245,46 +16251,26 @@
           }
         }
 
-        // 4. 防照抄同儕佳作（僅檢查學生親寫與新增子句，排除系統既定前綴如「我們會遇見形形色色的人」）
-        let copiedPeer = false;
-        if (peerText) {
-          const peerClauses = splitClauses(peerText).map(c => this.extractZhOnly(c)).filter(z => z.length >= 6);
-          for (const frag of addedFragments) {
-            const clZh = this.extractZhOnly(frag);
-            if (clZh.length < 7) continue;
-            for (const pZh of peerClauses) {
-              const sim = this.calcTextSimilarity(clZh, pZh);
-              if (sim.ratio >= 0.6 || sim.maxRun >= 10) {
-                copiedPeer = true;
-                break;
-              }
-            }
-            if (copiedPeer) break;
-          }
-        }
+        // 4. 已依規範移除同儕佳作比對，避免誤判與抄襲誘導
+        const copiedPeer = false;
 
         const addedRawText = addedFragments.join("，");
         const addedByDiffZh = this.countEffectiveZh(addedRawText);
         const rawDeltaZh = Math.max(0, totalZh - draftZh);
-        // 若有重複子句，只認扣除重複後真正新增的字數；否則取「差異子句字數」與「淨增字數」之合理值
         const step3AddedZh = hasDuplicateClause
           ? Math.min(rawDeltaZh, addedByDiffZh)
           : Math.max(addedByDiffZh, rawDeltaZh);
 
-        // 單段限 60 中文字內、四段總長 ≤ 300 中文字：動態計算 Step 3 須補充字數，避免草稿已達 50+ 字時硬加字導致爆 60 字
-        const requiredAddedZh = draftZh >= 50 ? Math.max(0, Math.min(6, 60 - draftZh)) : 6;
+        // 取消 Step 3 強制再加字擴寫，避免與單段 60 字上限衝突；改檢查整段具象實詞與細節品質
+        const requiredAddedZh = 0;
         const addedConcreteZh = this.countConcreteZh(addedRawText);
         const totalConcreteZh = this.countConcreteZh(paragraphText);
-        const addedHasDodge = /(不知道|忘記了|隨便寫|不想寫|湊字數|懶得寫|隨便啦)/.test(this.extractZhOnly(addedRawText));
-        const minAddedConcrete = requiredAddedZh > 0 ? Math.max(2, Math.ceil(requiredAddedZh * 0.45)) : 0;
-        const addedConcreteOk = requiredAddedZh === 0
-          ? (totalConcreteZh >= 14 && !addedHasDodge)
-          : (addedRawText.length > 0 && addedConcreteZh >= minAddedConcrete && !addedHasDodge);
-        const addedDetailOk = requiredAddedZh === 0
-          ? this.hasConcreteDetailSignal(paragraphText)
-          : (addedRawText.length > 0 && this.hasConcreteDetailSignal(addedRawText));
+        const addedHasDodge = /(不知道|忘記了|隨便寫|不想寫|湊字數|懶得寫|隨便啦)/.test(this.extractZhOnly(paragraphText));
+        const addedConcreteOk = totalConcreteZh >= 12 && !addedHasDodge;
+        const addedDetailOk = this.hasConcreteDetailSignal(paragraphText);
 
-        const studentTotalZh = Math.min(totalZh, step1Zh + step2Zh + step3AddedZh);
+        // 學生親寫字數：涵蓋 Step 1 親填 + Step 2 修辭改寫句（若 Step 2 已完成改寫，則計入整句親寫潤飾成果）
+        const studentTotalZh = Math.min(totalZh, Math.max(step1Zh, step2Zh) + step3AddedZh);
         const originalRatio = totalZh > 0 ? Math.min(100, Math.round((studentTotalZh / totalZh) * 100)) : 0;
 
         let allTotalZh = totalZh;
@@ -16302,7 +16288,7 @@
           allTotalZh,
           requiredAddedZh,
           step3AddedZh,
-          addedConcreteZh,
+          addedConcreteZh: totalConcreteZh,
           studentTotalZh,
           originalRatio,
           hasRepeatedPadding,
@@ -16314,7 +16300,7 @@
           addedDetailOk,
           maxParaOk,
           maxTotalOk,
-          addedOk: step3AddedZh >= requiredAddedZh && !hasDuplicateClause && !copiedPeer && addedConcreteOk && addedDetailOk,
+          addedOk: !hasDuplicateClause && addedConcreteOk && addedDetailOk,
           ratioOk: originalRatio >= 45
         };
       }
@@ -16710,12 +16696,8 @@
               <span style="color: ${limitColor}; font-weight: 800;">本段 ${m.totalZh}/60 字｜總計 ${m.allTotalZh}/300 字 ${(m.maxParaOk && m.maxTotalOk) ? "✓" : "⚠️ 超限"}</span>
             </div>
             <div class="originality-row" style="margin-bottom: 2px;">
-              <span>✍️ Step 3 真實不重複潤飾擴寫</span>
-              <span style="color: ${addedColor};">${m.step3AddedZh} / ${m.requiredAddedZh} 字 ${m.step3AddedZh >= m.requiredAddedZh && !m.hasDuplicateClause ? "✓" : ""}</span>
-            </div>
-            <div class="originality-row" style="margin-bottom: 2px;">
-              <span>✨ 細節品質（防重複／具象實詞／感官動作對話）</span>
-              <span style="color: ${detailColor};">${(m.addedConcreteOk && m.addedDetailOk && !m.hasDuplicateClause && !m.copiedPeer) ? "✓ 具體生動" : "⏳ 待補強"}</span>
+              <span>✨ 細節品質（防重複／具象實詞 ${m.addedConcreteZh} 字／感官動作對話）</span>
+              <span style="color: ${detailColor};">${(m.addedConcreteOk && m.addedDetailOk && !m.hasDuplicateClause) ? "✓ 具體生動" : "⏳ 待補強"}</span>
             </div>
             <div style="font-size: 12.5px; font-weight: 800; color: ${allMetricOk ? "#166534" : "#9a3412"}; margin-top: 4px;">
               ${tipMsg}
@@ -16809,35 +16791,25 @@
         ];
         const sampleTails = [
           [
-            "像陽光般亮起",
-            "佩服他教學熱情",
-            "彎腰調整顯微鏡",
-            "鼓勵我勇敢發問"
+            "在陽光柔和的早晨，明亮實驗桌旁總有個身影",
+            "我最感謝的自然王老師，拿著微舊的教鞭示範",
+            "他耐心地教導實驗，像春風般微笑鼓勵我"
           ],
           [
-            "散發安心的氣場",
-            "微笑像彎彎月牙",
-            "皺眉讓全班安靜",
-            "拿粉筆畫圖講解"
+            "每當討論卡關時，在明亮講台前總見他專注身影",
+            "方正親切的臉上，微笑像彎彎月牙般溫柔",
+            "他細心地指導大家，熱心地關懷每位同學"
           ],
           [
-            "報告淋濕發抖",
-            "立刻脫外套擋雨",
-            "鼓勵像暖流穿胸",
-            "把溫暖銘記在心"
+            "大雨的週三在走廊轉角，報告淋濕發抖",
+            "撐傘老師遞毛巾笑說：「別慌，我們一起想辦法！」",
+            "他溫柔陪伴，讓我破涕為笑把溫暖銘記在心"
           ],
           [
-            "化成成長的甘霖",
-            "微笑迎接每次挑戰",
-            "像種子長出新芽",
-            "感謝您當我北極星"
+            "回望歡笑的校園時光，夾楓葉獎狀想起良師",
+            "過去緊張退縮的我，如今帶著珍貴勇氣微笑迎戰",
+            "我要傳遞這份溫暖，成為像您一樣照亮別人的榜樣！"
           ]
-        ];
-        const sampleExtraStep3 = [
-          "他微笑說別怕。",
-          "那雙手充滿敬意。",
-          "我抱報告。",
-          "我微笑傳遞勇氣！"
         ];
         const curSample1 = sampleStep1[idx] || sampleStep1[0];
         if (!state.guidedSelections[idx]) state.guidedSelections[idx] = {};
@@ -16846,16 +16818,16 @@
           const blanksObj = curSample1[k] || {};
           state.guidedSelections[idx][k] = { patternIdx: 0, blanks: { ...blanksObj } };
           const joined = Object.values(blanksObj).join("，");
-          state.elementSelections[idx][`${k}_custom`] = joined.length >= 12 ? joined : (joined + "，總是帶著微笑溫柔鼓勵我");
+          state.elementSelections[idx][`${k}_custom`] = joined.length >= 6 ? joined : (joined + "，總是微笑鼓勵我");
         });
-        if (!state.step2ExplicitChosen) state.step2ExplicitChosen = [[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]];
-        state.step2ExplicitChosen[idx] = [true, true, true, true];
+        if (!state.step2ExplicitChosen) state.step2ExplicitChosen = [[false,false,false],[false,false,false],[false,false,false],[false,false,false]];
+        state.step2ExplicitChosen[idx] = [true, true, true];
         if (!state.step2StudentTails) state.step2StudentTails = [{}, {}, {}, {}];
-        state.step2StudentTails[idx] = { 0: sampleTails[idx][0], 1: sampleTails[idx][1], 2: sampleTails[idx][2], 3: sampleTails[idx][3] };
+        state.step2StudentTails[idx] = { 0: sampleTails[idx][0], 1: sampleTails[idx][1], 2: sampleTails[idx][2] };
         if (!state.pirlsCheckedState) state.pirlsCheckedState = [[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]];
         state.pirlsCheckedState[idx] = [true, true, true, true];
         const draft = this.getCombinedStep2Text(d);
-        state.paragraphs[idx] = draft + sampleExtraStep3[idx];
+        state.paragraphs[idx] = draft;
         state.saveState(true);
         this.renderStep1Pickers(d);
         this.renderStep2Sentences(d);
@@ -17044,7 +17016,6 @@
         const effData = this.getEffectiveIslandData(data);
         document.getElementById("drawerTitle").textContent = `🏝️ ${data.name}`;
         this.renderTopicGuidanceBanner(index);
-        document.getElementById("peerExemplar").textContent = (effData && effData.peer) || data.peer;
 
         // 好詞百寶箱與 PIRLS 檢核初始化（6 主題 × 5 對象身分交叉詞庫）
         this.renderWordChips(index);
@@ -17440,13 +17411,14 @@
 
               <!-- 大師輸入框（強制至少 12 個有效中文字） -->
               <div style="margin-top: 8px;">
-                <input class="element-custom-input" required id="masterInput_${key}" style="padding: 12px 16px; font-weight: 700; font-size: 18px; width: 100%; border: 1.5px solid #e2e8f0; border-radius: 10px;" placeholder="${this.escapeHtmlText(this.getTopicBlankGuidance(islandIdx, key, 'p1', { key: 'part1', label: promptInfo.title, pos: '短句' }, { id: 'p1', template: '{part1}', blanks: [{ key: 'part1' }] }).placeholder)}（必填，至少 12 個中文字）" value="${String(curVal).replace(/"/g, '&quot;')}" onfocus="window.islandApp.lastFocusedElement='${key}'" oninput="window.islandApp.setElementCustomText('${key}', this.value)" onchange="window.islandApp.setElementCustomText('${key}', this.value)">
+                <input class="element-custom-input" required id="masterInput_${key}" style="padding: 12px 16px; font-weight: 700; font-size: 18px; width: 100%; border: 1.5px solid #e2e8f0; border-radius: 10px;" placeholder="${this.escapeHtmlText(this.getTopicBlankGuidance(islandIdx, key, 'p1', { key: 'part1', label: promptInfo.title, pos: '短句' }, { id: 'p1', template: '{part1}', blanks: [{ key: 'part1' }] }).placeholder)}（必填，至少 5 個中文字）" value="${String(curVal).replace(/"/g, '&quot;')}" onfocus="window.islandApp.lastFocusedElement='${key}'" oninput="window.islandApp.setElementCustomText('${key}', this.value)" onchange="window.islandApp.setElementCustomText('${key}', this.value)">
                 <div class="followup-card" id="masterFollowup_${key}"></div>
               </div>
             `;
             list.appendChild(card);
           });
         }
+        this.updateStep1WordBudget();
         this.updateStep1OffTopicUI();
       }
 
@@ -17695,6 +17667,7 @@
             statusEl.textContent = `✓ 具體度達標（${checkRes ? checkRes.zhCount : this.countEffectiveZh(trimmed)} 字）`;
           }
         }
+        this.updateStep1WordBudget();
         this.updateStep1OffTopicUI();
       }
 
@@ -17764,17 +17737,42 @@
         state.saveState();
         const curData = this.getEffectiveIslandData(CURRICULUM_DATA[islandIdx]);
         const checkRes = trimmed ? this.checkAntiLazyQuality(trimmed, {
-          minZh: 12,
+          minZh: 5,
           elemKey: key,
           posText: "短句",
-          forbiddenChips: curData && curData.peer ? [curData.peer] : [],
+          forbiddenChips: [],
           requireModifier: true,
           requireConcreteDetail: true
         }) : null;
         this.updateFollowupCard(`masterFollowup_${key}`, checkRes);
         const inputEl = document.getElementById(`masterInput_${key}`);
         if (inputEl && checkRes && checkRes.ok) inputEl.classList.remove("input-required-error");
+        this.updateStep1WordBudget();
         this.updateStep1OffTopicUI();
+      }
+
+      updateStep1WordBudget() {
+        const bar = document.getElementById("step1WordBudgetBar");
+        const islandIdx = this.currentIsland;
+        if (islandIdx === undefined || islandIdx >= 4) {
+          if (bar) bar.innerHTML = "";
+          return { totalZh: 0 };
+        }
+        const data = this.getEffectiveIslandData(CURRICULUM_DATA[islandIdx]);
+        const e = this.getSelectedElements(data);
+        const specs = this.getIslandSentenceSpecs(islandIdx, e);
+        const combined = specs.map(sp => sp.baseSentence || "").join("");
+        const totalZh = this.countEffectiveZh(combined);
+        const isOver = totalZh > 60;
+        if (bar) {
+          bar.innerHTML = `
+            <div style="padding: 10px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800; border: 1.5px solid ${isOver ? '#fca5a5' : '#86efac'}; background: ${isOver ? '#fef2f2' : '#f0fdf4'}; color: ${isOver ? '#b91c1c' : '#166534'}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+              <span>${isOver ? `✂️ 五要素組裝後已達 ${totalZh} 中文字，超過單段 60 字上限（超出 ${totalZh - 60} 字）！請在上方精簡詞句。` : `📏 五要素組裝總字數符合精煉標準（進入第 2 步將直接進行修辭改寫）`}</span>
+              <span style="font-size: 15px; font-weight: 900;">${totalZh} / 60 字</span>
+            </div>
+          `;
+        }
+        return { totalZh, isOver };
       }
 
       // ====================================================
@@ -17859,81 +17857,17 @@
 
       getIslandSentenceSpecs(islandIdx, e) {
         const oo = state.ooWord || "＿＿";
-        // 萃取精煉版五要素（優先取學生親填關鍵詞，避免 Step 1 模板外殼吃掉 60 字額度）
-        const gSel = (state.guidedSelections && state.guidedSelections[islandIdx]) || {};
-        const pickCompact = (key, fallbackVal, maxZh = 6) => {
-          if (state.tier === "intermediate" && gSel[key] && gSel[key].blanks) {
-            const vals = Object.values(gSel[key].blanks).map(v => String(v || "").trim()).filter(Boolean);
-            if (vals.length > 0) {
-              if (key === "person" && vals.length === 2 && islandIdx === 0) {
-                return vals[1].slice(0, 6);
-              }
-              if (key === "place" && vals.length >= 2) {
-                return vals[vals.length - 1].slice(0, maxZh);
-              }
-              const v0 = vals[0].replace(/^的/, "");
-              if (this.countEffectiveZh(v0) <= maxZh) return v0;
-              return v0.slice(0, maxZh);
-            }
-          }
-          const raw = String(fallbackVal || "").trim();
-          if (this.countEffectiveZh(raw) <= maxZh) return raw;
-          const clauses = raw.split(/[，。！？、]/).map(s => s.trim()).filter(Boolean);
-          const last = clauses[clauses.length - 1] || raw;
-          return last.slice(0, maxZh);
-        };
+        const joinParts = (...parts) => parts
+          .map(p => String(p || "").trim().replace(/[，。！？、；：]+$/g, "").replace(/^[，。！？、；：]+/g, ""))
+          .filter(Boolean)
+          .join("，");
 
-        const cTime = pickCompact("time", e.time, 5);
-        const cPlace = pickCompact("place", e.place, 6).replace(/^(在|想起遠方記憶裡那處|想起|在記憶裡那處)/, "");
-        const cPerson = pickCompact("person", e.person, 6).replace(/^我最.*?的人，就是/, "").replace(/^在眾多.*?是/, "");
-        const cObj = pickCompact("object", e.object, 6).replace(/^(每當看到|每當翻出)/, "");
-        const cEvent = pickCompact("event", e.event, 6);
-
-        const cleanPlace = cPlace;
-        const placePhrase = cPlace.startsWith("在") ? cPlace : `在${cPlace}`;
-        const cleanPerson = cPerson;
-        const cleanObj = cObj;
         const profile = this.getTopicProfile(state.ooWord);
-        const pk = ALLOWED_OO_TOPICS.includes(state.ooWord) ? profile.key : "grateful";
         const topicStep2 = (profile.stations && profile.stations[islandIdx] && profile.stations[islandIdx].step2) || [];
-
-        // 🎯 精煉版 Step 2 前半句連接骨架（控制 4 句骨架總長 ~16-22 字，讓段落自然落在 42-56 中文字內）
-        const compactPrefixes = {
-          0: [
-            `${cTime}，`,
-            `我最${oo}${cleanPerson}，`,
-            `看見${cleanObj}，`,
-            `${cEvent}，`
-          ],
-          1: [
-            `${cleanPlace}，`,
-            `${cPerson}，`,
-            `${cObj}，`,
-            `${cEvent}，`
-          ],
-          2: [
-            `${cTime}${placePhrase}，`,
-            `${cPerson}，`,
-            `${cObj}，`,
-            `${cEvent}，`
-          ],
-          3: [
-            `${cTime}，`,
-            `${cPerson}，`,
-            `${cObj}，`,
-            `${cEvent}，`
-          ]
-        };
-
-        const customPrefixes = compactPrefixes[islandIdx] || [];
         const applyTopicStep2 = (baseSpecs) => baseSpecs.map((sp, idx) => {
           const ov = topicStep2[idx];
-          const customPre = customPrefixes[idx];
-          const endPunct = (islandIdx === 3 && idx === 3) ? "！" : "。";
           return {
             ...sp,
-            previewPrefix: customPre || sp.previewPrefix,
-            template: customPre ? ((tail) => `${customPre}${tail}${endPunct}`) : sp.template,
             choosePrompt: (ov && ov.choosePrompt) || sp.choosePrompt,
             optionTags: (ov && ov.optionTags) || sp.optionTags,
             optionPrompts: (ov && ov.optionPrompts) || sp.optionPrompts
@@ -17941,322 +17875,170 @@
         });
 
         if (islandIdx === 0) {
-          // 起之站：譬喻開頭＋主角定調
           return applyTopicStep2([
             {
-              title: "① 開頭句（人生相遇與譬喻定調）",
+              title: "① 情境開頭句（時・地定調）",
               elementTag: "時・地",
-              choosePrompt: "🤔 先選修辭方向：你心中的這位主角，比較像「溫暖的陽光」、「指引方向的燈塔」，還是「默默守護的陪伴者」？點選後請親手創作後半句：",
-              fluencyTip: "💡 默念檢查：把前面的時間、地點和你親寫的譬喻句尾連起來念一次，語氣順口又有畫面嗎？",
-              previewPrefix: `${e.time}，我們會遇見形形色色的人，而在${e.place.replace(/^在/, "")}，`,
-              template: (tail) => `${e.time}，我們會遇見形形色色的人，而在${e.place.replace(/^在/, "")}，${tail}。`,
+              baseSentence: joinParts(e.time, e.place),
+              choosePrompt: "🤔 選一個修辭方向來潤飾第 1 句（譬喻、燈塔或陪伴畫面），直接改寫句中的字詞讓開頭更有畫面感：",
+              fluencyTip: "💡 改寫小技巧：把平淡的時間地點換成有光影、聲音或比喻的句子，並注意字數精簡！",
               optionTags: ["☀️ 溫暖陽光譬喻｜適合溫柔照顧型", "🗼 指引燈塔譬喻｜適合教導啟發型", "💛 真摯陪伴寫實｜適合天天相處型"],
               optionPrompts: [
-                "💭 方向提問：把他比喻成「溫暖的陽光／和煦春風」，寫出這道光芒如何照亮你的日常、帶給你什麼安心感？",
-                "💭 方向提問：把他比喻成「指引方向的燈塔／明燈」，寫出當你迷惘卡關時，他怎麼引領你前進？",
-                "💭 方向提問：寫出他每天陪伴在你身邊時，哪一個溫馨畫面或身影深深烙印在你心裡？"
-              ],
-              options: [
-                "總有一道像溫暖陽光般的身影深深印在我心裡",
-                "有一位像燈塔一樣照亮我成長道路的特別人物",
-                "最令我印象深刻的人每天都陪伴在我們身旁"
+                "💭 修辭建議：試著把「他」或「當時氣氛」比喻成溫暖陽光／和煦春風，替換進句子裡！",
+                "💭 修辭建議：試著加入「指引方向的燈塔／明燈」等比喻，凸顯他照亮你的時刻！",
+                "💭 修辭建議：用一兩個感官形容詞（陽光、書香、微風）讓日常相處畫面更鮮明！"
               ]
             },
             {
-              title: "② 亮相句（介紹我最○○的人是誰）",
-              elementTag: "人",
-              choosePrompt: "🤔 先選修辭方向：在你心中，他扮演的是「值得效法的榜樣」、「並肩成長的良師益友」，還是「帶來安全感的守護者」？",
-              fluencyTip: `💡 默念檢查：主角登場後，後半句有沒有具體寫出你為什麼最${oo}他？`,
-              previewPrefix: `這位令我最${oo}的人，就是${e.person.replace(/^我最.*就是/, "")}，`,
-              template: (tail) => `這位令我最${oo}的人，就是${e.person.replace(/^我最.*就是/, "")}，${tail}。`,
-              optionTags: ["🏆 榜樣典範定調｜適合敬佩學習型", "🤝 良師益友定調｜適合亦師亦友型", "🛡️ 溫暖守護定調｜適合溫馨照顧型"],
-              optionPrompts: [
-                "💭 方向提問：寫出他身上哪一項值得你學習的品格或態度，讓他成為你生命中的好榜樣？",
-                "💭 方向提問：寫出他平時怎麼像朋友一樣傾聽、又像老師一樣指導你，成為無人能取代的夥伴？",
-                "💭 方向提問：寫出只要有他在身旁，你的心裡就會浮現什麼樣的溫暖與安全感？"
-              ],
-              options: [
-                "也是我生命中最值得學習的好榜樣",
-                "更是我心目中無人能取代的良師益友",
-                "總能帶給身邊每個人滿滿的溫暖與安全感"
-              ]
-            },
-            {
-              title: "③ 畫面句（招牌物品聯想）",
-              elementTag: "物",
-              choosePrompt: "🤔 先選修辭方向：看著你寫的招牌物品，腦中浮現的比較是他的「辛勞背影」、「專注眼神」，還是「親切笑容」？",
-              fluencyTip: "💡 默念檢查：物品和後面浮現的動作神態畫面有合理連結嗎？",
-              previewPrefix: `每當看到${e.object.replace(/^每當看到/, "")}，我腦海中就會立刻浮現他`,
-              template: (tail) => `每當看到${e.object.replace(/^每當看到/, "")}，我腦海中就會立刻浮現他${tail}。`,
+              title: "② 主角與招牌畫面句（人・物聯想）",
+              elementTag: "人・物",
+              baseSentence: joinParts(e.person, e.object),
+              choosePrompt: "🤔 選一個修辭方向來改寫第 2 句，讓主角外貌或招牌物品更立體生動：",
+              fluencyTip: "💡 改寫小技巧：可以刪掉冗餘連接詞，直接用「動作＋神情」描寫他與招牌物品的互動！",
               optionTags: ["💪 辛勞背影特寫｜適合默默付出型", "✨ 專注眼神特寫｜適合認真專業型", "🌸 春風笑容譬喻｜適合親切開朗型"],
               optionPrompts: [
-                "💭 方向提問：描寫他握著或使用這件物品時，忙碌奔波卻從不喊累的具體背影與動作！",
-                "💭 方向提問：描寫他投入做事時，微微前傾、眼神發亮又專注認真的神情特寫！",
-                "💭 方向提問：用譬喻描寫他轉過頭來時，那張像春風或陽光般讓人心情放鬆的招牌笑容！"
-              ],
-              options: [
-                "忙碌卻從不喊苦的溫柔背影",
-                "專注認真、眼神閃閃發光的模樣",
-                "親切和藹、像春風一樣溫暖的笑容"
+                "💭 修辭建議：把人物與物品合寫成一個「忙碌卻溫柔的背影」特寫！",
+                "💭 修辭建議：加入眼神發亮、微微前傾等專注神態動作詞來替換平淡字詞！",
+                "💭 修辭建議：用「像春風一樣」或「像月牙般」等比喻修飾他的招牌笑容！"
               ]
             },
             {
-              title: "④ 結尾句（對我良好影響定調）",
+              title: "③ 核心影響收束句（事・初印象）",
               elementTag: "事",
-              choosePrompt: "🤔 先選修辭方向：第一段收尾你想用「明燈譬喻」、「深刻身教印記」，還是「耳濡目染的成長」來定調？",
-              fluencyTip: "💡 默念檢查：結尾句有沒有把他的付出和你內心的感動／成長收束起來？",
-              previewPrefix: `${e.event}，`,
-              template: (tail) => `${e.event}，${tail}。`,
+              baseSentence: joinParts(e.event),
+              choosePrompt: `🤔 選一個修辭方向來打磨第 3 句，收束他對你的良好影響並呼應《我最${oo}的人》：`,
+              fluencyTip: "💡 改寫小技巧：精煉表達這件事帶給你的感動，避免和前兩句重複字詞！",
               optionTags: ["🏮 黑夜明燈譬喻｜適合指引方向型", "💎 深刻印記收束｜適合無私身教型", "🌱 耳濡目染成長｜適合陪伴進步型"],
               optionPrompts: [
-                "💭 方向提問：用「黑夜明燈／指南針」等比喻，寫出他的付出怎麼指引你勇敢往前走？",
-                "💭 方向提問：寫出他無私的身教與陪伴，在你心中刻下了什麼難以忘懷的感動與敬意？",
-                "💭 方向提問：寫出在他的耳濡目染下，你悄悄學到了什麼好習慣，一步步成為更好的自己？"
-              ],
-              options: [
-                "他就像黑夜裡的一盞明燈，溫柔地照亮我前行的方向",
-                "這份無私的陪伴與身教，在我心中留下了不可抹滅的印記",
-                "讓我在耳濡目染之中，一點一滴成為更好的自己"
+                "💭 修辭建議：用「一盞明燈／指南針」簡短比喻他對你的正面影響！",
+                "💭 修辭建議：把「對我很好」換成具體的身教動作與心頭感動！",
+                "💭 修辭建議：精煉寫出在他的耳濡目染下，你悄悄進步了什麼！"
               ]
             }
           ]);
         } else if (islandIdx === 1) {
-          // 承之站：視覺摹寫＋外貌比喻
           return applyTopicStep2([
             {
-              title: "① 觀察引導句（觀察時機與場景）",
+              title: "① 觀察情境句（觀察時機與位置）",
               elementTag: "時・地",
-              choosePrompt: "🤔 先選修辭方向：當你像小畫家一樣仔細觀察他時，最先抓住你目光的是「獨特神韻」、「可愛細節」，還是「滿滿活力」？",
-              fluencyTip: "💡 默念檢查：時間、觀察位置和你看見的畫面銜接自然嗎？",
-              previewPrefix: `${e.time}，${placePhrase}，我總愛像小畫家一樣仔細觀察他，`,
-              template: (tail) => `${e.time}，${placePhrase}，我總愛像小畫家一樣仔細觀察他，${tail}。`,
+              baseSentence: joinParts(e.time, e.place),
+              choosePrompt: "🤔 選一個修辭方向來潤飾觀察起點，讓讀者像小畫家一樣跟著你看見他：",
+              fluencyTip: "💡 改寫小技巧：保留關鍵觀察時機與地點，換上生動的視角形容詞！",
               optionTags: ["🎨 神韻觀察視角｜適合氣質鮮明型", "🔍 細節記憶視角｜適合溫馨細膩型", "⚡ 活力感受視角｜適合開朗元氣型"],
               optionPrompts: [
-                "💭 方向提問：描寫你從他的姿態、舉止或氣質裡，發現了哪些與眾不同的神韻？",
-                "💭 方向提問：描寫你偷偷觀察並記在心裡的可愛外貌小細節或招牌動作！",
-                "💭 方向提問：描寫他走進空間或說話時，散發出的朝氣、精神與感染大家的活力！"
-              ],
-              options: [
-                "發現他與眾不同的外貌神韻",
-                "把他的每一個可愛特徵都悄悄記在心裡",
-                "總能從他的神情中感受到滿滿的活力"
+                "💭 修辭建議：加入「仔細觀察」、「與眾不同」等觀察動詞，帶出他的神韻！",
+                "💭 修辭建議：點出你偷偷記在心裡的外貌小細節或招牌小動作！",
+                "💭 修辭建議：描寫他走進來或工作時散發的朝氣與活力感！"
               ]
             },
             {
-              title: "② 外貌摹寫句（臉型、五官、髮型、體型＋比喻）",
-              elementTag: "人",
-              choosePrompt: "🤔 先選修辭方向：哪一種外貌比喻最貼近你的主角——「月牙笑眼譬喻」、「神采發光譬喻」，還是「俐落精神特寫」？",
-              fluencyTip: "💡 默念檢查：這句有沒有補上生動的五官比喻（像星星、像月牙、像陽光），讓讀者一秒畫出他的長相？",
-              previewPrefix: `${e.person}，`,
-              template: (tail) => `${e.person}，${tail}。`,
-              optionTags: ["🌙 月牙笑眼譬喻｜適合愛笑親切型", "🌟 神采發光譬喻｜適合自信亮眼型", "✨ 俐落親切印象｜適合幹練有精神型"],
+              title: "② 外貌與招牌神態句（人・物摹寫）",
+              elementTag: "人・物",
+              baseSentence: joinParts(e.person, e.object),
+              choosePrompt: "🤔 選一個修辭方向來改寫外貌與神態，加上視覺摹寫與比喻（像星星、像月牙、像春風）：",
+              fluencyTip: "💡 改寫小技巧：集中保留 1～2 個最傳神的五官比喻與表情反差，句子更精煉！",
+              optionTags: ["🌙 月牙笑眼譬喻｜適合愛笑親切型", "🌟 神采發光譬喻｜適合自信亮眼型", "🌤️ 溫柔反差神態｜適合亦師亦友型"],
               optionPrompts: [
-                "💭 方向提問：用譬喻描寫他笑起來時，眼睛彎成什麼形狀、眼角或臉頰有哪些迷人變化？",
-                "💭 方向提問：描寫他挺直腰桿、神采奕奕的模樣，彷彿身上散發著什麼樣的光芒？",
-                "💭 方向提問：描寫他的髮型、穿著或體態整理得如何俐落，讓人第一眼就感到親切有精神？"
-              ],
-              options: [
-                "一雙眼睛清澈明亮，笑起來就像天上彎彎的月牙",
-                "整個人看起來神采奕奕，彷彿渾身散發著溫暖的光芒",
-                "俐落的模樣讓人一眼就覺得格外親切又有精神"
+                "💭 修辭建議：用「像彎彎月牙／像亮晶晶星星」比喻他笑起來的眼睛！",
+                "💭 修辭建議：描寫他神采奕奕、彷彿散發光芒的體態或眼神！",
+                "💭 修辭建議：寫出他微笑時溫暖、認真皺眉時嚴肅的可愛反差！"
               ]
             },
             {
-              title: "③ 表情神態句（招牌笑容與反差）",
-              elementTag: "物",
-              choosePrompt: "🤔 先選修辭方向：他的表情特色偏向「溫柔與威嚴的反差」、「微笑安撫氣氛」，還是「專注認真的感染力」？",
-              fluencyTip: "💡 默念檢查：有沒有寫出他「表情變化」的動態畫面與大家當下的反應？",
-              previewPrefix: `${e.object}，`,
-              template: (tail) => `${e.object}，${tail}。`,
-              optionTags: ["🌤️ 溫柔威嚴反差｜適合老師／家長", "😊 微笑安撫氛圍｜適合溫柔治癒型", "🎯 專注感染力｜適合認真投入型"],
-              optionPrompts: [
-                "💭 方向提問：對比他「平時溫柔像什麼」和「嚴肅皺眉時大家有什麼反應」，寫出可愛又敬畏的反差！",
-                "💭 方向提問：描寫當大家緊張或低落時，他露出招牌微笑如何瞬間融化緊繃的氣氛？",
-                "💭 方向提問：描寫他專心做事或講解時的神情，怎麼不知不覺帶動身旁的人一起認真起來？"
-              ],
-              options: [
-                "平常溫柔得像和煦的春風，但該嚴肅時也讓人不敢造次",
-                "只要看見他微笑，大家原本緊繃的心情就會瞬間放鬆下來",
-                "那股專注的神情，總讓身旁的我們不知不覺跟著認真起來"
-              ]
-            },
-            {
-              title: "④ 優點讚賞句（外貌與內在優點並重）",
+              title: "③ 內在優點讚賞句（事・品格特寫）",
               elementTag: "事",
-              choosePrompt: "🤔 先選修辭方向：你想特別讚美他的哪一項內在優點——「一絲不苟不放棄」、「熱心主動助人」，還是「耐心傾聽鼓勵」？",
-              fluencyTip: "💡 默念檢查：加上副詞＋具體行為（例：耐心地傾聽、認真地完成），不要只寫空泛的「他很棒」！",
-              previewPrefix: `除了鮮明的外貌特徵，他最令我${oo}的是${e.event}，`,
-              template: (tail) => `除了鮮明的外貌特徵，他最令我${oo}的是${e.event}，${tail}。`,
+              baseSentence: joinParts(e.event),
+              choosePrompt: `🤔 選一個修辭方向來潤飾他的優點，用「副詞＋具體行為」取代空泛讚美：`,
+              fluencyTip: "💡 改寫小技巧：把「很好、很棒」改寫成「一絲不苟、耐心傾聽、主動伸出援手」等具體描寫！",
               optionTags: ["📏 認真負責型｜一絲不苟不放棄", "❤️ 熱心助人型｜大家的好榜樣", "🌱 耐心鼓勵型｜傾聽陪伴嘗試"],
               optionPrompts: [
-                "💭 方向提問：舉出他面對困難或繁瑣工作時，如何一絲不苟、絕不馬虎敷衍的具體表現！",
-                "💭 方向提問：寫出每當身旁有人需要幫忙時，他怎麼總是第一個主動伸出援手？",
-                "💭 方向提問：寫出當我們做錯或害怕嘗試時，他如何用溫柔的語氣耐心傾聽並給我們打氣？"
-              ],
-              options: [
-                "無論做什麼事都一絲不苟、從不輕言放棄",
-                "總是熱心地幫助身邊每一個人，是大家眼中的好榜樣",
-                "總能用最大的耐心傾聽並鼓勵我們勇敢嘗試"
+                "💭 修辭建議：用「一絲不苟、絕不馬虎」具體寫出他做事認真的態度！",
+                "💭 修辭建議：寫出他如何總是第一個主動伸出雙手幫助大家！",
+                "💭 修辭建議：描寫他用溫柔語氣耐心傾聽與鼓勵你的模樣！"
               ]
             }
           ]);
         } else if (islandIdx === 2) {
-          // 轉之站：動作神態描寫＋對話引號
           return applyTopicStep2([
             {
-              title: "① 回憶起點句（事件發生時空）",
+              title: "① 難忘事件時空句（時・地開場）",
               elementTag: "時・地",
-              choosePrompt: "🤔 先選修辭方向：這段難忘回憶的開場氣氛，比較像「刻骨銘心的溫馨插曲」、「突發大難題」，還是「緊張冒冷汗的危機」？",
-              fluencyTip: "💡 默念檢查：把鏡頭拉回那一天，寫出當時讓你心跳加速或最難忘的開場狀況！",
-              previewPrefix: `${e.time}，${placePhrase}，`,
-              template: (tail) => `${e.time}，${placePhrase}，${tail}。`,
+              baseSentence: joinParts(e.time, e.place),
+              choosePrompt: "🤔 選一個修辭方向來潤飾事件背景，烘托當時的緊張、焦急或難忘氣氛：",
+              fluencyTip: "💡 改寫小技巧：用聲音或天氣（雨滴聲、安靜走廊）營造現場氣氛，簡潔又有臨場感！",
               optionTags: ["📖 刻骨銘心回憶｜適合溫馨故事", "❗ 突發難題開場｜適合困難挫折", "💦 緊張氣氛烘托｜適合比賽／考試"],
               optionPrompts: [
-                "💭 方向提問：寫出那天到底發生了什麼特別的小插曲，讓你直到現在想起來依然歷歷在目？",
-                "💭 方向提問：寫出當時突然發生了什麼措手不及的困難（例如忘帶東西、解不開題目、跌倒），讓你手足無措？",
-                "💭 方向提問：描寫現場周遭的聲音、空氣或你的身體反應（冒冷汗、雙手發抖），烘托緊張氣氛！"
-              ],
-              options: [
-                "發生了一件令我至今依然刻骨銘心的難忘插曲",
-                "我遇見了一個突如其來、讓我手足無措的大難題",
-                "空氣中瀰漫著一股讓我緊張得直冒冷汗的氣氛"
+                "💭 修辭建議：點出那天發生了什麼至今歷歷在目的難忘插曲！",
+                "💭 修辭建議：寫出突然遇到的困難，凸顯當時手足無措的緊張感！",
+                "💭 修辭建議：加上現場聲音或氣氛描寫，讓讀者一秒感受到緊繃！"
               ]
             },
             {
-              title: "② 動作神態句（焦急的我 vs 伸出援手的他）",
-              elementTag: "人",
-              choosePrompt: "🤔 先選修辭方向：他出現救援的那一秒，你最想特寫「急忙趕來幫忙」、「拍肩安撫眼神」，還是「看見希望的心境轉折」？",
-              fluencyTip: "💡 默念檢查：寫出你當時的焦急模樣，再對比他快步走來、彎腰或拍肩的具體動作！",
-              previewPrefix: `${e.person}，`,
-              template: (tail) => `${e.person}，${tail}。`,
-              optionTags: ["🏃 急忙救援譬喻｜熱鍋上的螞蟻", "🤗 拍肩安撫神態｜溫柔堅定眼神", "✨ 看見希望心境｜心情瞬間轉折"],
+              title: "② 動作神態與對話句（人・物救援）",
+              elementTag: "人・物",
+              baseSentence: joinParts(e.person, e.object),
+              choosePrompt: "🤔 選一個修辭方向來改寫這場救援，加入具體動作（彎腰、遞出、拍肩）或對話「……」：",
+              fluencyTip: "💡 改寫小技巧：留住最關鍵的動作和一句經典短對話，整句會立刻活起來！",
+              optionTags: ["🏃 急忙救援譬喻｜熱鍋上的螞蟻", "🤗 拍肩安撫神態｜溫柔堅定眼神", "☀️ 冬日暖陽對話｜驅散心中不安"],
               optionPrompts: [
-                "💭 方向提問：形容你焦急得像什麼一樣（例如熱鍋上的螞蟻），以及他一發現就立刻做了什麼救援動作？",
-                "💭 方向提問：特寫他靠近你的細膩動作（蹲下身、拍拍肩膀、遞出物品）以及眼神裡傳達的安定力量！",
-                "💭 方向提問：描寫原本快要急哭或放棄的你，一看到他的身影走近時，心裡湧起什麼樣的希望？"
-              ],
-              options: [
-                "看見我急得像熱鍋上的螞蟻，他二話不說立刻快步走過來幫忙",
-                "他溫柔地拍了拍我的肩膀，用堅定又親切的眼神安撫我",
-                "原本快要急哭的我，一看到他的身影立刻看見了希望"
+                "💭 修辭建議：用「急得像熱鍋上的螞蟻」對比他立刻快步救援的動作！",
+                "💭 修辭建議：特寫他彎腰、拍肩或遞出物品的細膩動作與安定眼神！",
+                "💭 修辭建議：保留一句溫暖的對話「……」，形容聲音像冬日暖陽般安心！"
               ]
             },
             {
-              title: "③ 經典對話句（關鍵物品＋對話引號「……」！）",
-              elementTag: "物",
-              choosePrompt: "🤔 先選修辭方向：他說完那句難忘的話之後，你想接寫「聲音像暖陽譬喻」、「話語帶來的勇氣」，還是「細心示範的動作」？",
-              fluencyTip: "💡 默念檢查：前面有對話引號「……」，後半句可以描寫他的語氣溫度或接著做的貼心舉動！",
-              previewPrefix: `${e.object}，`,
-              template: (tail) => `${e.object}，${tail}。`,
-              optionTags: ["☀️ 冬日暖陽譬喻｜驅散心中不安", "💪 話語力量強調｜帶來強大勇氣", "✍️ 細心陪伴動作｜一步步耐心示範"],
-              optionPrompts: [
-                "💭 方向提問：用譬喻形容他說話的聲音有多溫柔（像冬日暖陽、像輕柔微風），怎麼融化你的害怕與不安？",
-                "💭 方向提問：寫出這句簡單卻真誠的話，像魔法般灌注給你什麼樣的勇氣與力量？",
-                "💭 方向提問：寫出說完這句話後，他還耐心地一步步陪你做了什麼示範或動作，完全沒有不耐煩？"
-              ],
-              options: [
-                "聲音溫柔得像冬日裡的暖陽，瞬間驅散了我心中的不安",
-                "簡簡單單的一句話，卻帶給我無比強大的勇氣",
-                "他還細心地一步步示範給我看，完全沒有一絲不耐煩"
-              ]
-            },
-            {
-              title: "④ 情感轉折句（從焦急到感動的暖流）",
+              title: "③ 心情轉折感動句（事・暖流收束）",
               elementTag: "事",
-              choosePrompt: "🤔 先選修辭方向：故事收尾你想留下哪一種感動畫面——「破涕為笑湧暖流」、「深海珍珠譬喻」，還是「雪中送炭的情誼」？",
-              fluencyTip: "💡 默念檢查：把心情從原本的慌張／委屈轉到如釋重負與溫暖感動，畫面要具體喔！",
-              previewPrefix: `${e.event}，`,
-              template: (tail) => `${e.event}，${tail}。`,
+              baseSentence: joinParts(e.event),
+              choosePrompt: "🤔 選一個修辭方向來改寫心情轉折，把「開心／感動」寫出具體畫面或譬喻：",
+              fluencyTip: "💡 改寫小技巧：運用「破涕為笑」、「如釋重負」、「暖流」、「雪中送炭」讓情緒轉折更動人！",
               optionTags: ["💧 破涕為笑＋暖流｜適合委屈轉開心", "🦪 深海珍珠譬喻｜適合永藏心底畫面", "❄️ 雪中送炭成語｜適合危急伸出援手"],
               optionPrompts: [
-                "💭 方向提問：描寫你擦乾眼淚、放下心中大石頭而露出笑容，心口彷彿湧進什麼暖呼呼的感覺？",
-                "💭 方向提問：把這個溫暖畫面比喻成「閃亮珍珠／珍貴相片」，寫出你將永遠珍藏在心底！",
-                "💭 方向提問：結合「雪中送炭／及時雨」等成語，寫出這份在困難中伸出的援手讓你體會到什麼情誼？"
-              ],
-              options: [
-                "我頓時如釋重負、破涕為笑，心頭湧起一股甜甜的暖流",
-                "那一刻的溫暖畫面，就像深海裡閃亮的珍珠般永遠珍藏在我心底",
-                "讓我深深體會到什麼叫做雪中送炭的真摯情誼"
+                "💭 修辭建議：描寫擦乾眼淚露出笑容，心頭彷彿湧起暖暖熱流的畫面！",
+                "💭 修辭建議：把這份畫面比喻成「閃亮珍珠」，寫出永遠珍藏在心底！",
+                "💭 修辭建議：用「雪中送炭」精煉總結他在危急時刻給你的溫暖力量！"
               ]
             }
           ]);
         } else {
-          // 合之站：呼應題目《我最○○的人》＋感恩譬喻與期許
           return applyTopicStep2([
             {
-              title: "① 回望句（相處後的真誠感受）",
-              elementTag: "時",
-              choosePrompt: "🤔 先選修辭方向：回頭看與他相處的點點滴滴，你最想表達的是「滿滿感謝」、「明白他的用心」，還是「成長養分譬喻」？",
-              fluencyTip: "💡 默念檢查：從上一站的事件自然銜接到現在回望時的真誠感受！",
-              previewPrefix: `${e.time}，回想起與他相處的點點滴滴，`,
-              template: (tail) => `${e.time}，回想起與他相處的點點滴滴，${tail}。`,
-              optionTags: ["💖 真摯感動感謝｜適合直抒胸臆", "💡 體會用心良苦｜適合長輩／老師", "🌱 成長養分譬喻｜適合一路陪伴"],
+              title: "① 回望時光與見證句（時・地回顧）",
+              elementTag: "時・地",
+              baseSentence: joinParts(e.time, e.place),
+              choosePrompt: "🤔 選一個修辭方向來潤飾結尾回望，讓相處歲月與象徵物品自然串連：",
+              fluencyTip: "💡 改寫小技巧：把這段時光比喻成「珍貴養分」或「溫暖相簿」，讓開頭結尾呼應！",
+              optionTags: ["🌈 溫暖陽光回顧｜適合感謝照顧", "🌊 歲月長河回顧｜適合長期相伴", "📸 珍貴畫面定格｜適合難忘時刻"],
               optionPrompts: [
-                "💭 方向提問：寫出每當回想起那些一起度過的畫面，你的心裡為什麼會湧起說不完的感動與謝意？",
-                "💭 方向提問：寫出長大一點後的你，現在終於明白他當初的提醒或付出藏著什麼樣的用心良苦？",
-                "💭 方向提問：把他的每一次陪伴比喻成「陽光雨露／成長養分」，寫出這些回憶如何滋養了你？"
-              ],
-              options: [
-                "我心中總是充滿了說不盡的感動與感謝",
-                "我才真正明白他的用心良苦對我有多重要",
-                "每一次的陪伴都成為我成長路上最珍貴的養分"
+                "💭 修辭建議：把這段相處時光比喻成照耀成長的溫暖陽光！",
+                "💭 修辭建議：用「珍貴養分」或「難忘歲月」簡潔回望一路上的陪伴！",
+                "💭 修辭建議：用紀念物或合照畫面定格這份珍貴情誼！"
               ]
             },
             {
-              title: "② 成長蛻變句（他帶給我的正面影響）",
-              elementTag: "人",
-              choosePrompt: "🤔 先選修辭方向：受到他的影響後，你最大的蛻變偏向「勇敢面對挑戰」、「養成認真好習慣」，還是「變得自信主動助人」？",
-              fluencyTip: "💡 默念檢查：寫出「以前的自己」和「現在進步後的自己」的具體改變對比！",
-              previewPrefix: `${e.person}，`,
-              template: (tail) => `${e.person}，${tail}。`,
-              optionTags: ["🔥 勇敢面對挑戰｜從退縮到迎戰", "📚 養成認真習慣｜耳濡目染自律", "🌟 自信關心別人｜學會把愛傳出"],
+              title: "② 成長蛻變與寶藏句（人・物收穫）",
+              elementTag: "人・物",
+              baseSentence: joinParts(e.person, e.object),
+              choosePrompt: "🤔 選一個修辭方向來改寫你的蛻變與收穫，把學到的勇氣或品格比喻成珍珠或種子：",
+              fluencyTip: "💡 改寫小技巧：對比「以前的自己」和「現在進步的自己」，再用一個簡短譬喻收束！",
+              optionTags: ["🦪 深海珍珠譬喻｜比喻珍貴無比", "🌱 溫暖種子譬喻｜比喻持續成長", "🔥 勇敢蛻變對比｜從退縮到迎戰"],
               optionPrompts: [
-                "💭 方向提問：對比過去容易害怕退縮的自己，寫出你現在遇到困難時怎麼勇敢迎戰、微笑堅持？",
-                "💭 方向提問：寫出受到他的耳濡目染後，你在讀書或做事上養成了哪一項具體的好習慣？",
-                "💭 方向提問：寫出現在變得更有自信的你，也開始懂得主動伸出雙手去關心哪一些人？"
-              ],
-              options: [
-                "不再像以前那樣輕易退縮，反而學會用微笑迎接每一次挑戰",
-                "在他的耳濡目染下，我也養成了認真負責的好習慣",
-                "漸漸變得更加勇敢自信，也懂得主動關心身邊的同學"
+                "💭 修辭建議：把學到的勇氣與態度比喻成「比珍珠更珍貴的寶藏」！",
+                "💭 修辭建議：把教導比喻成「希望種子」，寫出它在心裡發芽成長！",
+                "💭 修辭建議：精煉對比過去害怕退縮與現在微笑迎戰的成長！"
               ]
             },
             {
-              title: "③ 寶藏收穫句（無形收穫譬喻）",
-              elementTag: "物",
-              choosePrompt: "🤔 先選修辭方向：你想把這份無形收穫比喻成「深海珍珠」、「發芽的種子」，還是「受用一生的精神財富」？",
-              fluencyTip: "💡 默念檢查：把學到的好品格、勇氣或友誼比喻成珍貴寶物，句子會更有文采！",
-              previewPrefix: `${e.object}，`,
-              template: (tail) => `${e.object}，${tail}。`,
-              optionTags: ["🦪 深海珍珠譬喻｜比喻珍貴無比", "🌱 溫暖種子譬喻｜比喻持續成長", "💎 精神財富定調｜莊重感人收束"],
-              optionPrompts: [
-                "💭 方向提問：把他送給你的勇氣或品格比喻成「深海珍珠／發光寶石」，寫出為什麼它比任何金錢都珍貴？",
-                "💭 方向提問：把這份教導比喻成「一顆溫暖的種子」，描寫它如何在你心田發芽、慢慢長成大樹？",
-                "💭 方向提問：寫出這份無形的精神財富將會如何陪伴你走過未來的每一次挑戰？"
-              ],
-              options: [
-                "這份受用一生的禮物，比深海裡最閃耀的珍珠還要珍貴",
-                "就像一顆溫暖的種子，在我心裡悄悄發芽、茁壯成長",
-                "是我這輩子最寶貴、也最值得珍惜的精神財富"
-              ]
-            },
-            {
-              title: "④ 呼應題目與感恩期許句",
-              elementTag: "地・事",
-              choosePrompt: `🤔 先選修辭方向：結尾要呼應題目《我最${oo}的人》，你想用「傳遞溫暖期許」、「永誌不忘點題」，還是「成為閃亮的人」畫下句點？`,
-              fluencyTip: `💡 檢查最後有沒有呼應題目《我最${oo}的人》，並寫出具體的感謝與自我期許！`,
-              previewPrefix: `${e.place}，${e.event}，`,
-              template: (tail) => `${e.place}，${e.event}，${tail}！`,
+              title: "③ 呼應題目與感恩期許句（事・真誠點題）",
+              elementTag: "事",
+              baseSentence: joinParts(e.event),
+              choosePrompt: `🤔 選一個修辭方向來完成最終結尾，務必清楚呼應題目《我最${oo}的人》並寫出行動期許：`,
+              fluencyTip: `💡 改寫小技巧：結尾加上真誠感謝與自我期許（向他看齊、傳遞溫暖），語氣堅定有力！`,
               optionTags: ["💌 傳遞溫暖期許｜向他看齊傳愛", "🌟 永誌不忘點題｜最幸運的相遇", "✨ 成為閃亮的人｜銘記教導前行"],
               optionPrompts: [
-                `💭 方向提問：向這位你最${oo}的人說出真誠感謝，並具體寫下你未來想怎麼把這份溫暖傳遞給別人！`,
-                `💭 方向提問：寫出遇見這位最令你${oo}的好榜樣有多幸運，以及你會如何永遠銘記這份情誼！`,
-                `💭 方向提問：寫出你會把他的教導記在心裡，未來要努力成為什麼樣閃閃發亮、能照亮他人的人！`
-              ],
-              options: [
-                `謝謝您，我最${oo}的人，未來我也要向您看齊，把這份溫暖傳遞下去`,
-                `能遇見您真是我最大的幸運，我永遠也不會忘記您這位最令我${oo}的好榜樣`,
-                `我會把您的教導銘記在心，努力成為一個像您一樣閃閃發亮的人`
+                `💭 修辭建議：真誠道謝，並寫下你未來要把這份溫暖傳遞給別人！`,
+                `💭 修辭建議：點出「這是我最${oo}的人」，寫出遇見他的幸運與銘記！`,
+                `💭 修辭建議：期許自己帶著教導努力成為像他一樣照亮別人的榜樣！`
               ]
             }
           ]);
@@ -18267,16 +18049,14 @@
         const islandIdx = this.currentIsland;
         const effData = this.getEffectiveIslandData(data);
         const e = this.getSelectedElements(effData);
-        const peerRef = effData && effData.peer ? [effData.peer] : [];
 
-        // ① 渲染頂部【五要素靈感盤點導覽條】
         const invContainer = document.getElementById("step2ElementInventory");
         if (invContainer) {
           invContainer.innerHTML = `
             <div class="element-inventory-banner">
               <div class="element-inventory-header">
                 <span class="element-inventory-title">
-                  <span>📌 你的五要素寫作盤點（100% 承接自 Step 1）</span>
+                  <span>📌 你的五要素寫作盤點（100% 完整承接自 Step 1）</span>
                 </span>
                 <button type="button" class="element-inventory-btn" onclick="window.islandApp.goToStep(1)">
                   ↩️ 回 Step 1 修改要素
@@ -18293,9 +18073,8 @@
           `;
         }
 
-        // ② 初始化 Step 2 選擇與親寫狀態
         if (!state.puzzleSelections[islandIdx]) {
-          state.puzzleSelections[islandIdx] = [0, 0, 0, 0];
+          state.puzzleSelections[islandIdx] = [0, 0, 0];
         }
         if (!state.step2StudentTails) {
           state.step2StudentTails = [ {}, {}, {}, {} ];
@@ -18303,89 +18082,71 @@
         if (!state.step2StudentTails[islandIdx]) {
           state.step2StudentTails[islandIdx] = {};
         }
-        if (!state.step2EditedSentences) {
-          state.step2EditedSentences = [ {}, {}, {}, {} ];
-        }
-        if (!state.step2EditedSentences[islandIdx]) {
-          state.step2EditedSentences[islandIdx] = {};
-        }
         if (!state.step2ExplicitChosen) {
           state.step2ExplicitChosen = [
-            [false, false, false, false],
-            [false, false, false, false],
-            [false, false, false, false],
-            [false, false, false, false]
+            [false, false, false],
+            [false, false, false],
+            [false, false, false],
+            [false, false, false]
           ];
         }
         if (!state.step2ExplicitChosen[islandIdx]) {
-          state.step2ExplicitChosen[islandIdx] = [false, false, false, false];
+          state.step2ExplicitChosen[islandIdx] = [false, false, false];
         }
 
         const curSelections = state.puzzleSelections[islandIdx];
         const tailsMap = state.step2StudentTails[islandIdx];
         const chosenFlags = state.step2ExplicitChosen[islandIdx];
 
-        // ③ 渲染進度橫幅與四大段落句卡片（無整句可抄！系統給開頭連接詞 ＋ 學生依提問親手寫 ≥ 12 字具體描寫）
         const listContainer = document.getElementById("step2SentenceList");
         if (!listContainer) return;
         listContainer.innerHTML = "";
 
         const specs = this.getIslandSentenceSpecs(islandIdx, e);
-        const evalTail = (spec, idx) => {
-          const tailVal = (tailsMap[idx] || "").trim();
+        const evalSentence = (spec, idx) => {
+          const val = (tailsMap[idx] || "").trim();
           const otherTails = specs
             .map((_, j) => (j !== idx ? (tailsMap[j] || "").trim() : ""))
             .filter(t => this.countEffectiveZh(t) >= 6);
-          return this.checkAntiLazyQuality(tailVal, {
-            minZh: 5,
+          return this.checkAntiLazyQuality(val, {
+            minZh: 8,
             elemKey: "step2",
             posText: "短句",
-            forbiddenChips: [...(spec.options || []), spec.previewPrefix || "", ...peerRef, ...otherTails],
+            forbiddenChips: [...otherTails],
             requireModifier: true,
             requireConcreteDetail: true
           });
         };
 
-        const completedCount = specs.filter((spec, idx) => chosenFlags[idx] && evalTail(spec, idx).ok).length;
+        const completedCount = specs.filter((spec, idx) => chosenFlags[idx] && evalSentence(spec, idx).ok).length;
         const remainingCount = specs.length - completedCount;
 
         const progressBanner = document.createElement("div");
         progressBanner.id = "step2ProgressBanner";
         progressBanner.className = `step2-progress-banner ${remainingCount === 0 ? 'all-done' : ''}`;
         progressBanner.innerHTML = remainingCount === 0
-          ? `<span>🎉 太棒了！你已親手寫完 ${specs.length} / ${specs.length} 句的具體修辭後半句，前往 Step 3 精簡潤飾吧！</span>`
-          : `<span>✍️ 半句親寫進度：已完成 ${completedCount} / ${specs.length} 句（每句須先選修辭方向，再親寫 ≥ 5 字具體畫面／動作／譬喻）</span>`;
+          ? `<span>🎉 太棒了！已完成 ${specs.length} / ${specs.length} 句的修辭改寫潤飾，檢查字數 ≤ 60 字即可前往 Step 3！</span>`
+          : `<span>✍️ 修辭改寫進度：已完成 ${completedCount} / ${specs.length} 句（先選修辭方向，再直接修改句子、保留 60 字內）</span>`;
         listContainer.appendChild(progressBanner);
-
-        const nextBtn = document.getElementById("btnStep2Next");
-        if (nextBtn) {
-          if (remainingCount === 0) {
-            nextBtn.classList.remove("step2-locked");
-            nextBtn.innerHTML = `<span>✅ 4 句都親手寫好了！前往第 3 步擴寫潤飾 ➔</span>`;
-          } else {
-            nextBtn.classList.add("step2-locked");
-            nextBtn.innerHTML = `<span>🔒 還有 ${remainingCount} 句尚未親手寫達標（點我跳至待寫句）</span>`;
-          }
-        }
 
         specs.forEach((spec, sIdx) => {
           const isPicked = !!chosenFlags[sIdx];
           const chosenOptIdx = curSelections[sIdx] || 0;
           const chosenTag = (spec.optionTags && spec.optionTags[chosenOptIdx]) || `修辭方向 ${chosenOptIdx + 1}`;
-          const chosenPrompt = (spec.optionPrompts && spec.optionPrompts[chosenOptIdx]) || "💭 方向提問：請依你選的修辭方向，加入具體畫面、動作、對話或譬喻來完成這半句！";
-          const tailVal = (tailsMap[sIdx] || "").trim();
-          const tailCheck = isPicked && tailVal ? evalTail(spec, sIdx) : null;
-          const isDone = isPicked && !!(tailCheck && tailCheck.ok);
+          const chosenPrompt = (spec.optionPrompts && spec.optionPrompts[chosenOptIdx]) || "💭 修辭建議：請依選定的修辭方向直接改寫與潤飾這句話！";
+          const val = (tailsMap[sIdx] || "").trim();
+          const sentZh = this.countEffectiveZh(isPicked ? val : (spec.baseSentence || ""));
+          const sentCheck = isPicked && val ? evalSentence(spec, sIdx) : null;
+          const isDone = isPicked && !!(sentCheck && sentCheck.ok);
 
           const card = document.createElement("div");
           card.id = `step2Card_${sIdx}`;
           card.tabIndex = -1;
           card.className = `sentence-block-card ${isDone ? 'choice-done' : 'needs-choice'}`;
 
-          // 徹底移除整句參考，只提供「修辭方向標籤 ＋ 專屬思考引導提問」
           const optBtnsHtml = (spec.optionTags || []).map((tagText, oIdx) => {
             const isActive = isPicked && chosenOptIdx === oIdx;
-            const guideQ = (spec.optionPrompts && spec.optionPrompts[oIdx]) || "💭 思考並親手寫出屬於你主角的具體畫面！";
+            const guideQ = (spec.optionPrompts && spec.optionPrompts[oIdx]) || "💭 套用此修辭方向直接潤飾句子！";
             return `
               <button type="button" class="rhetoric-choice-btn ${isActive ? 'active' : ''}" onclick="window.islandApp.selectStep2SentenceOption(${sIdx}, ${oIdx})">
                 <span class="rhetoric-choice-tag">${isActive ? '✓ 已選方向｜' : ''}${this.escapeHtmlText(tagText)}</span>
@@ -18397,36 +18158,35 @@
           const editorAreaHtml = isPicked
             ? `
               <div class="step2-half-builder">
-                <div class="step2-prefix-chip">
-                  <span style="font-size: 12px; font-weight: 900; color: #0284c7; display: block; margin-bottom: 2px;">🔗 系統開頭連接詞（承接 Step 1 要素）：</span>
-                  ${this.escapeHtmlText(spec.previewPrefix || "")}
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:#e0f2fe; border-radius:8px; padding:7px 10px;">
+                  <span style="font-size: 13px; font-weight: 800; color: #0369a1;">${this.escapeHtmlText(chosenPrompt)}</span>
+                  <button type="button" style="font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid #7dd3fc; background: #ffffff; color: #0369a1; font-weight: 800; cursor: pointer;" onclick="window.islandApp.resetStep2Sentence(${sIdx})">↺ 還原 Step 1 原句</button>
                 </div>
-                <div style="font-size: 13px; font-weight: 800; color: #0369a1; background: #e0f2fe; border-radius: 8px; padding: 7px 10px;">
-                  ${this.escapeHtmlText(chosenPrompt)}
-                </div>
-                <textarea class="step2-tail-input" id="step2Tail_${sIdx}" rows="2" placeholder="請依【${this.escapeHtmlText(chosenTag.split("｜")[0])}】方向親手創作後半句（必填，至少 5 個具體中文字，須含譬喻／動作／表情／感官或心情變化，不可寫空話）..." oninput="window.islandApp.onStep2TailInput(${sIdx}, this.value)"></textarea>
+                <textarea class="step2-tail-input" id="step2Tail_${sIdx}" rows="2" placeholder="請依【${this.escapeHtmlText(chosenTag.split("｜")[0])}】方向直接潤飾這句話（勿超出整段 60 字上限）..." oninput="window.islandApp.onStep2TailInput(${sIdx}, this.value)"></textarea>
                 <div class="followup-card" id="step2Followup_${sIdx}"></div>
               </div>
               <div class="step2-fluency-tip">
-                <span>${this.escapeHtmlText(spec.fluencyTip || "💡 請把前後兩半句連起來默念一遍，確認語氣流暢自然！")}</span>
+                <span>${this.escapeHtmlText(spec.fluencyTip || "💡 請默念一遍，確認語氣流暢自然且精煉生動！")}</span>
               </div>
             `
             : `
               <div class="step2-placeholder-box">
-                ${this.escapeHtmlText(spec.previewPrefix || "")}<span style="color:#dc2626; background:#fee2e2; padding:2px 8px; border-radius:6px;">【👇 請先點選下方修辭方向卡，再依提問親手創作至少 12 字後半句】</span>。
+                <div style="font-size: 12.5px; color: #64748b; font-weight: 800; margin-bottom: 4px;">📄 Step 1 完整帶入原句（點選下方修辭方向即可直接改寫）：</div>
+                <span style="color:#0f172a;">${this.escapeHtmlText(spec.baseSentence || "")}</span>
               </div>
             `;
 
           card.innerHTML = `
             <div class="sentence-block-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
               <span>${this.escapeHtmlText(spec.title)}</span>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <span class="linkage-badge">🔗 承接 Step 1【${this.escapeHtmlText(spec.elementTag)}】</span>
-                <span class="rhetoric-status-pill ${isDone ? 'done' : 'pending'}" id="step2Pill_${sIdx}">${isDone ? '✅ 已親寫達標' : (isPicked ? '✍️ 親寫後半句（需 ≥5 字）' : '⏳ 必選・待選方向')}</span>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span class="linkage-badge">🔗 ${this.escapeHtmlText(spec.elementTag)}</span>
+                <span class="linkage-badge" id="step2SentLen_${sIdx}" style="background:#f1f5f9; color:#334155; border-color:#cbd5e1;">本句約 ${sentZh} 字</span>
+                <span class="rhetoric-status-pill ${isDone ? 'done' : 'pending'}" id="step2Pill_${sIdx}">${isDone ? '✅ 修辭潤飾達標' : (isPicked ? '✍️ 請改寫潤飾此句' : '⏳ 必選・待選修辭')}</span>
               </div>
             </div>
             ${editorAreaHtml}
-            <div class="rhetoric-choose-prompt">${this.escapeHtmlText(spec.choosePrompt || "🤔 先選擇最適合你主角的修辭方向（不給整句偷抄，由你親手創作）：")}</div>
+            <div class="rhetoric-choose-prompt">${this.escapeHtmlText(spec.choosePrompt || "🤔 先選擇修辭方向，再直接潤飾句子：")}</div>
             <div class="rhetoric-choice-grid">
               ${optBtnsHtml}
             </div>
@@ -18435,16 +18195,58 @@
           if (isPicked) {
             const ta = card.querySelector(`#step2Tail_${sIdx}`);
             if (ta) ta.value = tailsMap[sIdx] || "";
-            if (tailCheck) {
-              this.updateFollowupCard(`step2Followup_${sIdx}`, tailCheck);
+            if (sentCheck) {
+              this.updateFollowupCard(`step2Followup_${sIdx}`, sentCheck);
             }
           }
         });
 
-        // ④ 更新即時段落組合預覽（高光標示學生親寫後半句）
+        this.updateStep2PreviewAndBudget(effData, specs, chosenFlags, tailsMap);
+      }
+
+      updateStep2PreviewAndBudget(data, specs, chosenFlags, tailsMap) {
         const previewEl = document.getElementById("step2CombinedPreview");
         if (previewEl) {
-          previewEl.innerHTML = this.getCombinedStep2PreviewHtml(effData);
+          previewEl.innerHTML = this.getCombinedStep2PreviewHtml(data);
+        }
+        const combinedText = this.getCombinedStep2Text(data);
+        const draftZh = this.countEffectiveZh(combinedText);
+        const isOver = draftZh > 60;
+        const budgetEl = document.getElementById("step2DraftBudget");
+        if (budgetEl) {
+          budgetEl.textContent = isOver
+            ? `✂️ 目前草稿 ${draftZh} / 60 字（超出 ${draftZh - 60} 字，請精簡）`
+            : `目前草稿 ${draftZh} / 60 字`;
+          budgetEl.style.color = isOver ? "#dc2626" : "#059669";
+        }
+        const evalSentence = (spec, idx) => {
+          const val = (tailsMap[idx] || "").trim();
+          const otherTails = specs
+            .map((_, j) => (j !== idx ? (tailsMap[j] || "").trim() : ""))
+            .filter(t => this.countEffectiveZh(t) >= 6);
+          return this.checkAntiLazyQuality(val, {
+            minZh: 8,
+            elemKey: "step2",
+            posText: "短句",
+            forbiddenChips: [...otherTails],
+            requireModifier: true,
+            requireConcreteDetail: true
+          });
+        };
+        const completedCount = specs.filter((spec, idx) => chosenFlags[idx] && evalSentence(spec, idx).ok).length;
+        const remainingCount = specs.length - completedCount;
+        const nextBtn = document.getElementById("btnStep2Next");
+        if (nextBtn) {
+          if (isOver) {
+            nextBtn.classList.add("step2-locked");
+            nextBtn.innerHTML = `<span>✂️ 目前草稿 ${draftZh} 字，請精簡至 60 字內</span>`;
+          } else if (remainingCount === 0) {
+            nextBtn.classList.remove("step2-locked");
+            nextBtn.innerHTML = `<span>✅ 3 句修辭潤飾完成（${draftZh}/60 字）！前往第 3 步檢查 ➔</span>`;
+          } else {
+            nextBtn.classList.add("step2-locked");
+            nextBtn.innerHTML = `<span>🔒 還有 ${remainingCount} 句待選修辭或潤飾（點我跳至該句）</span>`;
+          }
         }
       }
 
@@ -18452,7 +18254,7 @@
         const islandIdx = this.currentIsland;
         if (!state.step2StudentTails) state.step2StudentTails = [ {}, {}, {}, {} ];
         if (!state.step2StudentTails[islandIdx]) state.step2StudentTails[islandIdx] = {};
-        if (!state.step2ExplicitChosen) state.step2ExplicitChosen = [[false,false,false,false],[false,false,false,false],[false,false,false,false],[false,false,false,false]];
+        if (!state.step2ExplicitChosen) state.step2ExplicitChosen = [[false,false,false],[false,false,false],[false,false,false],[false,false,false]];
         state.step2StudentTails[islandIdx][sIdx] = val;
         state.step2ExplicitChosen[islandIdx][sIdx] = true;
         if (!this._step2ChangedSinceSync) this._step2ChangedSinceSync = {};
@@ -18462,21 +18264,19 @@
         const data = this.getEffectiveIslandData(CURRICULUM_DATA[islandIdx]);
         const e = this.getSelectedElements(data);
         const specs = this.getIslandSentenceSpecs(islandIdx, e);
-        const peerRef = data && data.peer ? [data.peer] : [];
         const tailsMap = state.step2StudentTails[islandIdx];
         const chosenFlags = state.step2ExplicitChosen[islandIdx];
 
         const evalIdx = (idx) => {
-          const sp = specs[idx] || {};
           const tv = (tailsMap[idx] || "").trim();
           const otherTails = specs
             .map((_, j) => (j !== idx ? (tailsMap[j] || "").trim() : ""))
             .filter(t => this.countEffectiveZh(t) >= 6);
           return this.checkAntiLazyQuality(tv, {
-            minZh: 5,
+            minZh: 8,
             elemKey: "step2",
             posText: "短句",
-            forbiddenChips: [...(sp.options || []), sp.previewPrefix || "", ...peerRef, ...otherTails],
+            forbiddenChips: [...otherTails],
             requireModifier: true,
             requireConcreteDetail: true
           });
@@ -18485,12 +18285,16 @@
         const checkRes = val.trim() ? evalIdx(sIdx) : null;
         this.updateFollowupCard(`step2Followup_${sIdx}`, checkRes);
 
+        const lenBadge = document.getElementById(`step2SentLen_${sIdx}`);
+        if (lenBadge) {
+          lenBadge.textContent = `本句約 ${this.countEffectiveZh(val)} 字`;
+        }
         const pill = document.getElementById(`step2Pill_${sIdx}`);
         const card = document.getElementById(`step2Card_${sIdx}`);
         const isDone = !!(checkRes && checkRes.ok);
         if (pill) {
           pill.className = `rhetoric-status-pill ${isDone ? 'done' : 'pending'}`;
-          pill.textContent = isDone ? '✅ 已親寫達標' : '✍️ 親寫後半句（需 ≥5 字）';
+          pill.textContent = isDone ? '✅ 修辭潤飾達標' : '✍️ 請改寫潤飾此句';
         }
         if (card) {
           card.classList.toggle("choice-done", isDone);
@@ -18503,24 +18307,11 @@
         if (progressBanner) {
           progressBanner.className = `step2-progress-banner ${remainingCount === 0 ? 'all-done' : ''}`;
           progressBanner.innerHTML = remainingCount === 0
-            ? `<span>🎉 太棒了！你已親手寫完 ${specs.length} / ${specs.length} 句的具體修辭後半句，前往 Step 3 再豐富細節吧！</span>`
-            : `<span>✍️ 半句親寫進度：已完成 ${completedCount} / ${specs.length} 句（每句須先選修辭方向，再親寫 ≥ 12 字具體畫面／動作／譬喻）</span>`;
-        }
-        const nextBtn = document.getElementById("btnStep2Next");
-        if (nextBtn) {
-          if (remainingCount === 0) {
-            nextBtn.classList.remove("step2-locked");
-            nextBtn.innerHTML = `<span>✅ 4 句都親手寫好了！前往第 3 步擴寫潤飾 ➔</span>`;
-          } else {
-            nextBtn.classList.add("step2-locked");
-            nextBtn.innerHTML = `<span>🔒 還有 ${remainingCount} 句尚未親手寫達標（點我跳至待寫句）</span>`;
-          }
+            ? `<span>🎉 太棒了！已完成 ${specs.length} / ${specs.length} 句的修辭改寫潤飾，檢查字數 ≤ 60 字即可前往 Step 3！</span>`
+            : `<span>✍️ 修辭改寫進度：已完成 ${completedCount} / ${specs.length} 句（先選修辭方向，再直接修改句子、保留 60 字內）</span>`;
         }
 
-        const previewEl = document.getElementById("step2CombinedPreview");
-        if (previewEl) {
-          previewEl.innerHTML = this.getCombinedStep2PreviewHtml(data);
-        }
+        this.updateStep2PreviewAndBudget(data, specs, chosenFlags, tailsMap);
       }
 
       onStep2SentenceEdit(sIdx, val) {
@@ -18529,26 +18320,43 @@
 
       resetStep2Sentence(sIdx) {
         const islandIdx = this.currentIsland;
-        if (state.step2StudentTails && state.step2StudentTails[islandIdx]) {
-          delete state.step2StudentTails[islandIdx][sIdx];
-          state.saveState();
-        }
+        const data = this.getEffectiveIslandData(CURRICULUM_DATA[islandIdx]);
+        const e = this.getSelectedElements(data);
+        const specs = this.getIslandSentenceSpecs(islandIdx, e);
+        const base = (specs[sIdx] && specs[sIdx].baseSentence) || "";
+        if (!state.step2StudentTails) state.step2StudentTails = [{}, {}, {}, {}];
+        if (!state.step2StudentTails[islandIdx]) state.step2StudentTails[islandIdx] = {};
+        state.step2StudentTails[islandIdx][sIdx] = base;
+        if (!this._step2ChangedSinceSync) this._step2ChangedSinceSync = {};
+        this._step2ChangedSinceSync[islandIdx] = true;
+        state.saveState();
         this.renderStep2Sentences(CURRICULUM_DATA[islandIdx]);
       }
 
       selectStep2SentenceOption(sIdx, oIdx) {
         const islandIdx = this.currentIsland;
-        if (!state.puzzleSelections[islandIdx]) state.puzzleSelections[islandIdx] = [0, 0, 0, 0];
+        if (!state.puzzleSelections[islandIdx]) state.puzzleSelections[islandIdx] = [0, 0, 0];
         if (!state.step2ExplicitChosen) {
           state.step2ExplicitChosen = [
-            [false, false, false, false],
-            [false, false, false, false],
-            [false, false, false, false],
-            [false, false, false, false]
+            [false, false, false],
+            [false, false, false],
+            [false, false, false],
+            [false, false, false]
           ];
         }
         state.puzzleSelections[islandIdx][sIdx] = oIdx;
         state.step2ExplicitChosen[islandIdx][sIdx] = true;
+
+        // 首次點選修辭方向時，完整預填 Step 1 對應的核心句讓學生直接改寫潤飾（非硬疊後半句）
+        if (!state.step2StudentTails) state.step2StudentTails = [{}, {}, {}, {}];
+        if (!state.step2StudentTails[islandIdx]) state.step2StudentTails[islandIdx] = {};
+        if (!state.step2StudentTails[islandIdx][sIdx]) {
+          const effData = this.getEffectiveIslandData(CURRICULUM_DATA[islandIdx]);
+          const e = this.getSelectedElements(effData);
+          const specs = this.getIslandSentenceSpecs(islandIdx, e);
+          state.step2StudentTails[islandIdx][sIdx] = (specs[sIdx] && specs[sIdx].baseSentence) || "";
+        }
+
         if (!this._step2ChangedSinceSync) this._step2ChangedSinceSync = {};
         this._step2ChangedSinceSync[islandIdx] = true;
         state.saveState();
@@ -18557,26 +18365,22 @@
         this.renderStep2Sentences(data);
       }
 
-      // 取得 Step 2 即時預覽 HTML（將學生親寫後半句以綠色底線凸顯）
+      // 取得 Step 2 即時預覽 HTML（將學生改寫之核心句以綠色底線凸顯）
       getCombinedStep2PreviewHtml(data) {
         const islandIdx = this.currentIsland;
         const e = this.getSelectedElements(data);
         const specs = this.getIslandSentenceSpecs(islandIdx, e);
         const tailsMap = (state.step2StudentTails && state.step2StudentTails[islandIdx]) || {};
-        const chosenFlags = (state.step2ExplicitChosen && state.step2ExplicitChosen[islandIdx]) || [false, false, false, false];
+        const chosenFlags = (state.step2ExplicitChosen && state.step2ExplicitChosen[islandIdx]) || [false, false, false];
 
         const htmlParts = specs.map((spec, sIdx) => {
-          const prefix = spec.previewPrefix || "";
-          const tail = (tailsMap[sIdx] || "").trim();
+          const raw = (tailsMap[sIdx] || "").trim();
+          const clean = (raw || spec.baseSentence || "").replace(/[。！？]+$/, "");
+          const punct = sIdx === specs.length - 1 && islandIdx === 3 ? "！" : "。";
           if (!chosenFlags[sIdx]) {
-            return `${this.escapeHtmlText(prefix)}<span class="preview-rhetoric-missing">【❓ 第 ${sIdx + 1} 句待選方向並親寫】</span>。`;
+            return `<span class="preview-rhetoric-missing" title="尚未選擇修辭方向">${this.escapeHtmlText(clean)}</span>${punct}`;
           }
-          if (!tail) {
-            return `${this.escapeHtmlText(prefix)}<span class="preview-rhetoric-missing">【✍️ 請親手補寫後半句】</span>。`;
-          }
-          const cleanTail = tail.replace(/[。！？]+$/, "");
-          const punct = sIdx === 3 && islandIdx === 3 ? "！" : "。";
-          return `${this.escapeHtmlText(prefix)}<span class="preview-rhetoric-hl" title="學生親手創作後半句">${this.escapeHtmlText(cleanTail)}</span>${punct}`;
+          return `<span class="preview-rhetoric-hl" title="第 ${sIdx + 1} 句修辭潤飾">${this.escapeHtmlText(clean)}</span>${punct}`;
         });
 
         return "　　" + htmlParts.join("");
@@ -18588,17 +18392,12 @@
         const e = this.getSelectedElements(data);
         const specs = this.getIslandSentenceSpecs(islandIdx, e);
         const tailsMap = (state.step2StudentTails && state.step2StudentTails[islandIdx]) || {};
-        const chosenFlags = (state.step2ExplicitChosen && state.step2ExplicitChosen[islandIdx]) || [false, false, false, false];
 
         const sentences = specs.map((spec, sIdx) => {
-          const prefix = spec.previewPrefix || "";
-          const tail = (tailsMap[sIdx] || "").trim();
-          if (!chosenFlags[sIdx] || !tail) {
-            return `${prefix}【______】。`;
-          }
-          const cleanTail = tail.replace(/[。！？]+$/, "");
-          const punct = sIdx === 3 && islandIdx === 3 ? "！" : "。";
-          return `${prefix}${cleanTail}${punct}`;
+          const raw = (tailsMap[sIdx] || spec.baseSentence || "").trim();
+          const clean = raw.replace(/[。！？]+$/, "");
+          const punct = sIdx === specs.length - 1 && islandIdx === 3 ? "！" : "。";
+          return `${clean}${punct}`;
         });
 
         return "　　" + sentences.join("");
@@ -19093,9 +18892,6 @@
         if (this.currentIsland !== undefined && this.currentIsland < 4) {
           this.renderTopicGuidanceBanner(this.currentIsland);
           const curData = CURRICULUM_DATA[this.currentIsland];
-          const effData = this.getEffectiveIslandData(curData);
-          const peerEl = document.getElementById("peerExemplar");
-          if (peerEl && effData && effData.peer) peerEl.textContent = effData.peer;
           if (this.currentStep === 1) this.renderStep1Pickers(curData);
           else if (this.currentStep === 2) this.renderStep2Sentences(curData);
           else if (this.currentStep === 3) this.renderStep3Editor(curData);
