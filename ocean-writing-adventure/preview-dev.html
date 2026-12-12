@@ -194,6 +194,7 @@
     .energy-bar-bg { width: 100%; height: 10px; background: #e0e8ef; border-radius: 999px; overflow: hidden; }
     .energy-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #48cae4, #0077b6); transition: width .2s ease; }
     .energy-bar-fill.good { background: linear-gradient(90deg, #2a9d8f, #21867a); }
+    .energy-bar-fill.over { background: linear-gradient(90deg, #ef4444, #dc2626); }
 
     /* 教師批改印章狀態卡 */
     .teacher-review-card {
@@ -2864,7 +2865,7 @@
             <span>💡 第 2 步：組裝段落句子（開頭 ➔ 發展 ➔ 轉折 ➔ 結尾）</span>
           </div>
           <div class="step-header-desc" style="color: #1e3a8a;">
-            系統已承接你在 Step 1 的五要素作為開頭！請先比較 3 種修辭方向並點選最貼近你主角的一張，再依提示親手創作出<strong>至少 12 個中文字</strong>的具體後半句（含畫面、動作、對話或譬喻，不可寫空話或照抄）：
+            系統已承接你在 Step 1 的五要素作為開頭！請先比較 3 種修辭方向並點選最貼近你主角的一張，再依提示親手創作出<strong>至少 5 個中文字</strong>的具體後半句（含畫面、動作、對話或譬喻，不可寫空話或照抄；單段總長限 60 字內）：
           </div>
         </div>
 
@@ -2902,7 +2903,7 @@
             <span>📝 第 3 步：段落檢查與字數靈力充能</span>
           </div>
           <div class="step-header-desc" style="color: #78350f;">
-            以下是你組裝好的段落草稿！請親手再補充<strong>至少 25 個不重複的具體中文字</strong>（加入感官畫面、動作神態、對話或心情轉折，不可複製貼上或填萬用空話；原創比例須達 <strong>45%</strong> 以上），並勾滿 PIRLS 四層檢核即可過關！
+            以下是你組裝好的段落草稿！本段請精準控制在 <strong>60 個中文字內</strong>（不含標點，四段合計勿超過 <strong>300 字</strong>）。請親手潤飾或補充具體細節（不可複製貼上或填萬用空話；原創比例須達 <strong>45%</strong> 以上），並勾滿 PIRLS 四層檢核即可過關！
           </div>
         </div>
 
@@ -2922,7 +2923,7 @@
           </div>
 
           <div class="textarea-wrapper">
-            <textarea class="writing-textarea" id="paragraphInput" required placeholder="請在此加入更多人物動作、神態或你的內心感受（至少再親手多寫 25 字）……" oninput="window.islandApp.onTextChange()"></textarea>
+            <textarea class="writing-textarea" id="paragraphInput" required placeholder="請在此潤飾或補充人物動作、神態（只計中文字，單段限 60 字內）……" oninput="window.islandApp.onTextChange()"></textarea>
           </div>
 
           <!-- 📊 原創自主比例儀表板 -->
@@ -2931,11 +2932,11 @@
           <!-- 🎯 Step 3 主題扣緊與一鍵自我確認提醒卡 -->
           <div id="step3OffTopicBox"></div>
 
-          <!-- 字數靈力能量條 (80~140字) -->
+          <!-- 字數靈力能量條 (建議 35~60 中文字，上限 60 字) -->
           <div class="energy-bar-wrap">
             <div class="energy-bar-label">
-              <span>段落靈力值（建議 80 ~ 140 字）</span>
-              <span id="charCountLabel">0 / 140 字</span>
+              <span>段落靈力值（限 60 中文字內｜四段總長 ≤ 300 字）</span>
+              <span id="charCountLabel">0 / 60 字｜總計 0 / 300 字</span>
             </div>
             <div class="energy-bar-bg">
               <div class="energy-bar-fill" id="energyFill"></div>
@@ -15662,15 +15663,15 @@
         const blankCount = (curPattern && curPattern.blanks && curPattern.blanks.length) || 1;
         const isActionOrPhrase = /動詞|片語|短句|對話|形容詞＋|人物描寫|題目呼應|名詞比喻/.test(posText) || key === "event";
         const isPureTitleNoun = blankCount >= 2 && /人物名詞|稱謂/.test(posText);
-        let minZh = 6;
+        let minZh = 3;
         if (blankCount === 1) {
-          minZh = 10; // 單格撐起整句要素：至少 10 個中文字
+          minZh = 4; // 單格撐起整句要素：至少 4 個中文字
         } else if (isActionOrPhrase) {
-          minZh = 8;  // 動詞／片語／短句／事件格：至少 8 個中文字
+          minZh = 4; // 動詞／片語／短句／事件格：至少 4 個中文字
         } else if (isPureTitleNoun) {
-          minZh = 4;  // 夾在「……的{稱謂}」中的稱謂格：至少 4 字（如：自然科老師、親愛的導師、同班好朋友，禁寫 2 字「老師」）
+          minZh = 2; // 夾在「……的{稱謂}」中的稱謂格：至少 2 字（如：外婆、自然老師）
         } else {
-          minZh = 6;  // 形容詞／地點／物品／臉型等描述格：全面拉高至至少 6 個中文字
+          minZh = 3; // 形容詞／地點／物品／臉型等描述格：至少 3 個中文字
         }
         return {
           minZh,
@@ -16065,7 +16066,7 @@
             const storedVal = curSel[`${key}_custom`] || "";
             const val = (inputEl ? inputEl.value : storedVal).trim();
             const checkRes = this.checkAntiLazyQuality(val, {
-              minZh: 12,
+              minZh: 5,
               elemKey: key,
               posText: "短句",
               forbiddenChips: [...peerRef, ...prevMasterTexts],
@@ -16134,7 +16135,7 @@
             ...otherTails
           ];
           const checkRes = this.checkAntiLazyQuality(tailVal, {
-            minZh: 12,
+            minZh: 5,
             elemKey: "step2",
             posText: "短句",
             forbiddenChips: forbiddenRefs,
@@ -16270,19 +16271,36 @@
           ? Math.min(rawDeltaZh, addedByDiffZh)
           : Math.max(addedByDiffZh, rawDeltaZh);
 
+        // 單段限 60 中文字內、四段總長 ≤ 300 中文字：動態計算 Step 3 須補充字數，避免草稿已達 50+ 字時硬加字導致爆 60 字
+        const requiredAddedZh = draftZh >= 50 ? Math.max(0, Math.min(6, 60 - draftZh)) : 6;
         const addedConcreteZh = this.countConcreteZh(addedRawText);
+        const totalConcreteZh = this.countConcreteZh(paragraphText);
         const addedHasDodge = /(不知道|忘記了|隨便寫|不想寫|湊字數|懶得寫|隨便啦)/.test(this.extractZhOnly(addedRawText));
-        const addedConcreteOk = addedRawText.length > 0 && addedConcreteZh >= 11 && !addedHasDodge;
-        const addedDetailOk = addedRawText.length > 0 && this.hasConcreteDetailSignal(addedRawText);
+        const minAddedConcrete = requiredAddedZh > 0 ? Math.max(2, Math.ceil(requiredAddedZh * 0.45)) : 0;
+        const addedConcreteOk = requiredAddedZh === 0
+          ? (totalConcreteZh >= 14 && !addedHasDodge)
+          : (addedRawText.length > 0 && addedConcreteZh >= minAddedConcrete && !addedHasDodge);
+        const addedDetailOk = requiredAddedZh === 0
+          ? this.hasConcreteDetailSignal(paragraphText)
+          : (addedRawText.length > 0 && this.hasConcreteDetailSignal(addedRawText));
 
         const studentTotalZh = Math.min(totalZh, step1Zh + step2Zh + step3AddedZh);
         const originalRatio = totalZh > 0 ? Math.min(100, Math.round((studentTotalZh / totalZh) * 100)) : 0;
+
+        let allTotalZh = totalZh;
+        for (let i = 0; i < 4; i++) {
+          if (i !== islandIdx) allTotalZh += this.countEffectiveZh((state.paragraphs && state.paragraphs[i]) || "");
+        }
+        const maxParaOk = totalZh <= 60;
+        const maxTotalOk = allTotalZh <= 300;
 
         return {
           step1Zh,
           step2Zh,
           draftZh,
           totalZh,
+          allTotalZh,
+          requiredAddedZh,
           step3AddedZh,
           addedConcreteZh,
           studentTotalZh,
@@ -16294,7 +16312,9 @@
           addedHasDodge,
           addedConcreteOk,
           addedDetailOk,
-          addedOk: step3AddedZh >= 25 && !hasDuplicateClause && !copiedPeer && addedConcreteOk && addedDetailOk,
+          maxParaOk,
+          maxTotalOk,
+          addedOk: step3AddedZh >= requiredAddedZh && !hasDuplicateClause && !copiedPeer && addedConcreteOk && addedDetailOk,
           ratioOk: originalRatio >= 45
         };
       }
@@ -16646,7 +16666,7 @@
         const textarea = document.getElementById("paragraphInput");
         const text = (this.currentStep === 3 && textarea ? textarea.value : (state.paragraphs[islandIdx] || "")).trim();
         const m = this.getStep3OriginalityMetrics(islandIdx, text);
-        const allMetricOk = m.addedOk && m.ratioOk && !m.hasRepeatedPadding && !m.hasDuplicateClause && !m.copiedPeer;
+        const allMetricOk = m.maxParaOk && m.maxTotalOk && m.addedOk && m.ratioOk && !m.hasRepeatedPadding && !m.hasDuplicateClause && !m.copiedPeer;
         const offTopicState = this.updateStep3OffTopicUI(text);
 
         const dash = document.getElementById("step3OriginalityDashboard");
@@ -16655,37 +16675,46 @@
           const addedColor = m.addedOk ? "#15803d" : "#c2410c";
           const ratioColor = m.ratioOk ? "#15803d" : "#c2410c";
           const detailColor = (m.addedConcreteOk && m.addedDetailOk && !m.hasDuplicateClause && !m.copiedPeer) ? "#15803d" : "#c2410c";
-          let tipMsg = "🎉 太棒了！你的原創比例、真實擴寫字數與具體細節描寫皆已達標！";
-          if (m.hasRepeatedPadding) {
+          const limitColor = (m.maxParaOk && m.maxTotalOk) ? "#15803d" : "#dc2626";
+          let tipMsg = "🎉 太棒了！字數精煉在 60 字內，原創比例與具體細節描寫皆已達標！";
+          if (!m.maxParaOk) {
+            tipMsg = `✂️ 本段純中文字數目前 ${m.totalZh} 字，超過單段 60 字上限了（超出 ${m.totalZh - 60} 字）！請刪減重複贅詞，留下最精采的畫面！`;
+          } else if (!m.maxTotalOk) {
+            tipMsg = `✂️ 四段總中文字數目前 ${m.allTotalZh} 字，超過 300 字上限了（超出 ${m.allTotalZh - 300} 字）！請精簡本段或前面段落內容！`;
+          } else if (m.hasRepeatedPadding) {
             tipMsg = "⚠️ 偵測到重複字詞灌水，請刪除無意義重複字元並寫出真實細節！";
           } else if (m.hasDuplicateClause) {
             tipMsg = `⚠️ 偵測到重複複製貼上的句子（「${this.escapeHtmlText(m.duplicateSample)}…」），複製貼上不算擴寫喔！請改寫成全新細節！`;
           } else if (m.copiedPeer) {
             tipMsg = "⚠️ 偵測到部分句子與「同儕佳作」過於雷同！佳作僅供欣賞寫法，請用自己的話重寫喔！";
-          } else if (m.step3AddedZh < 25) {
-            tipMsg = `✍️ 請在上方段落中再親手補充至少 ${25 - m.step3AddedZh} 個不重複中文字（加入感官畫面、動作神態、對話或心情轉折）！`;
+          } else if (m.step3AddedZh < m.requiredAddedZh) {
+            tipMsg = `✍️ 請在上方段落中再親手補充至少 ${m.requiredAddedZh - m.step3AddedZh} 個不重複中文字（同時控制單段在 60 字內）！`;
           } else if (!m.addedConcreteOk) {
-            tipMsg = `🔍 你補充的句子裡太多萬用空話（具象實詞僅 ${m.addedConcreteZh} / 11 字）！請把「很好、喜歡、幫我」換成看得見的動作或畫面！`;
+            tipMsg = `🔍 內容裡太多萬用空話！請把「很好、喜歡、幫我」換成看得見的動作或畫面！`;
           } else if (!m.addedDetailOk) {
-            tipMsg = "✨ 請在新增的句子裡加入至少一項具體描寫：感官細節、具體動作表情、人物對話（「……」）、譬喻或心情轉折！";
+            tipMsg = "✨ 請在句子裡加入至少一項具體描寫：感官細節、具體動作表情、人物對話（「……」）、譬喻或心情轉折！";
           } else if (!m.ratioOk) {
-            tipMsg = `💡 目前原創自主比例為 ${m.originalRatio}%，請再補充或改寫句子讓原創比例達 45% 以上！`;
+            tipMsg = `💡 目前原創自主比例為 ${m.originalRatio}%，請再調整或改寫句子讓原創比例達 45% 以上！`;
           }
 
           dash.innerHTML = `
             <div class="originality-row">
-              <span>📊 原創自主比例儀表板（親寫字數 ${m.studentTotalZh} / 總字數 ${m.totalZh}）</span>
+              <span>📊 原創自主比例儀表板（親寫字數 ${m.studentTotalZh} / 本段字數 ${m.totalZh}）</span>
               <span style="color: ${ratioColor};">${m.originalRatio}% / 目標 45%</span>
             </div>
             <div class="originality-bar-bg">
               <div class="originality-bar-fill" style="width: ${Math.min(100, m.originalRatio)}%;"></div>
             </div>
             <div class="originality-row" style="margin-bottom: 2px;">
-              <span>✍️ Step 3 真實不重複擴寫</span>
-              <span style="color: ${addedColor};">${m.step3AddedZh} / 25 字 ${m.step3AddedZh >= 25 && !m.hasDuplicateClause ? "✓" : ""}</span>
+              <span>📏 篇幅精煉規範（單段 ≤ 60 字｜四段總計 ≤ 300 字）</span>
+              <span style="color: ${limitColor}; font-weight: 800;">本段 ${m.totalZh}/60 字｜總計 ${m.allTotalZh}/300 字 ${(m.maxParaOk && m.maxTotalOk) ? "✓" : "⚠️ 超限"}</span>
             </div>
             <div class="originality-row" style="margin-bottom: 2px;">
-              <span>✨ 新增細節品質（防重複／具象實詞 ${m.addedConcreteZh} 字／感官動作對話）</span>
+              <span>✍️ Step 3 真實不重複潤飾擴寫</span>
+              <span style="color: ${addedColor};">${m.step3AddedZh} / ${m.requiredAddedZh} 字 ${m.step3AddedZh >= m.requiredAddedZh && !m.hasDuplicateClause ? "✓" : ""}</span>
+            </div>
+            <div class="originality-row" style="margin-bottom: 2px;">
+              <span>✨ 細節品質（防重複／具象實詞／感官動作對話）</span>
               <span style="color: ${detailColor};">${(m.addedConcreteOk && m.addedDetailOk && !m.hasDuplicateClause && !m.copiedPeer) ? "✓ 具體生動" : "⏳ 待補強"}</span>
             </div>
             <div style="font-size: 12.5px; font-weight: 800; color: ${allMetricOk ? "#166534" : "#9a3412"}; margin-top: 4px;">
@@ -16698,15 +16727,21 @@
         if (nextBtn) {
           const checkedArr = (state.pirlsCheckedState && state.pirlsCheckedState[islandIdx]) || [false, false, false, false];
           const pirlsRemaining = 4 - checkedArr.filter(Boolean).length;
-          if (m.hasDuplicateClause) {
+          if (!m.maxParaOk) {
+            nextBtn.classList.add("step2-locked");
+            nextBtn.innerHTML = `<span>✂️ 本段已達 ${m.totalZh} 字，請精簡至 60 字內（超出 ${m.totalZh - 60} 字）</span>`;
+          } else if (!m.maxTotalOk) {
+            nextBtn.classList.add("step2-locked");
+            nextBtn.innerHTML = `<span>✂️ 四段總長 ${m.allTotalZh} 字，請精簡至 300 字內（超出 ${m.allTotalZh - 300} 字）</span>`;
+          } else if (m.hasDuplicateClause) {
             nextBtn.classList.add("step2-locked");
             nextBtn.innerHTML = `<span>🔒 偵測到重複複製貼上句子，請改寫新細節</span>`;
           } else if (m.copiedPeer) {
             nextBtn.classList.add("step2-locked");
             nextBtn.innerHTML = `<span>🔒 不可照抄同儕佳作，請改用自己的話寫</span>`;
-          } else if (m.step3AddedZh < 25) {
+          } else if (m.step3AddedZh < m.requiredAddedZh) {
             nextBtn.classList.add("step2-locked");
-            nextBtn.innerHTML = `<span>🔒 請再親手擴寫 ${25 - m.step3AddedZh} 字具體細節（目標 +25 字）</span>`;
+            nextBtn.innerHTML = `<span>🔒 請再親手擴寫 ${m.requiredAddedZh - m.step3AddedZh} 字具體細節（目標 +${m.requiredAddedZh} 字）</span>`;
           } else if (!m.addedConcreteOk || !m.addedDetailOk) {
             nextBtn.classList.add("step2-locked");
             nextBtn.innerHTML = `<span>🔒 新增內容偏空泛，請補上動作／對話／感官細節</span>`;
@@ -16744,65 +16779,65 @@
         this.renderTopicGuidanceBanner(idx);
         const sampleStep1 = [
           {
-            time: { part1: "充滿歡笑與陽光灑落的小學四年級早晨", part2: "小學四年級成長旅程" },
-            place: { part1: "飄著淡淡書香且陽光灑落的明亮自然教室", part2: "自然教室實驗長桌旁" },
-            person: { part1: "戴著細框眼鏡又溫柔耐心", part2: "自然科王老師" },
-            object: { part1: "被粉筆灰沾染邊角的木頭教鞭", part2: "他低頭耐心示範實驗步驟的專注神情" },
-            event: { part1: "每天耐心地一步步帶領我們操作實驗", part2: "在我遇到瓶頸時用溫暖笑容為我打氣加油" }
+            time: { part1: "柔和的早晨", part2: "四年級時光" },
+            place: { part1: "明亮教室", part2: "明亮的實驗桌" },
+            person: { part1: "戴著眼鏡的", part2: "自然王老師" },
+            object: { part1: "微舊的教鞭", part2: "專注地示範" },
+            event: { part1: "耐心地教導", part2: "微笑地鼓勵" }
           },
           {
-            time: { part1: "提早十分鐘到班微笑整理教具", part2: "全班討論實驗陷入安靜卡關" },
-            place: { part1: "陽光灑落、擺滿燒杯與試管的講台前方" },
-            person: { part1: "方正輪廓帶著和藹笑意", part2: "清澈明亮像繁星般閃耀", part3: "整齊烏黑又俐落清爽的短髮", part4: "高大挺拔彷彿大樹般可靠" },
-            object: { part1: "嘴角微揚、親切得像春風般的微笑", part2: "彷彿被暖陽包圍一樣格外安心" },
-            event: { part1: "細心仔細又絕不馬虎", part2: "熱心主動關懷每位同學" }
+            time: { part1: "微笑整教具", part2: "討論卡關時" },
+            place: { part1: "明亮講台前" },
+            person: { part1: "方正親切的臉", part2: "明亮如繁星", part3: "俐落的短髮", part4: "高大如大樹" },
+            object: { part1: "親切的微笑", part2: "像暖陽安心" },
+            event: { part1: "細心地指導", part2: "熱心地關懷" }
           },
           {
-            time: { part1: "窗外下著傾盆大雨、空氣微涼的週三放學" },
-            place: { part1: "漸漸安靜下來、只剩雨滴拍打聲", part2: "三年級走廊盡頭轉角處" },
-            person: { part1: "雙手發抖、額頭直冒冷汗且急得快哭出來", part2: "撐著大傘快步奔來的親切自然老師" },
-            object: { part1: "輕輕蹲下身遞給我一條乾爽溫熱的毛巾", part2: "別慌張，雨很快就會停，我們一起慢慢想辦法！" },
-            event: { part1: "毫不猶豫伸出援手的溫柔陪伴", part2: "瞬間擦乾眼淚並放下心中大石頭", part3: "彷彿冬日暖陽般的甜甜暖流" }
+            time: { part1: "大雨的週三" },
+            place: { part1: "安靜只剩雨聲", part2: "走廊轉角" },
+            person: { part1: "急得快哭出來", part2: "撐傘的老師" },
+            object: { part1: "遞來乾爽毛巾", part2: "別慌，我們一起想辦法！" },
+            event: { part1: "溫柔陪伴幫忙", part2: "擦乾眼淚安心", part3: "像冬日暖陽" }
           },
           {
-            time: { part1: "這兩年充滿歡笑、實驗與溫暖陪伴的校園時光" },
-            place: { part1: "書桌前那張夾著乾燥楓葉的科學獎狀合照", part2: "總是細心啟發我的良師好榜樣" },
-            person: { part1: "容易緊張退縮又不敢舉手", part2: "主動舉起雙手微笑分享自己的觀察心得" },
-            object: { part1: "面對失敗時冷靜尋找原因的科學精神", part2: "比閃亮寶石更珍貴的自信與勇氣" },
-            event: { part1: "把這份溫暖與耐心繼續傳遞給需要幫助的學弟妹", part2: "像您一樣散發柔和光芒、照亮別人的好榜樣" }
+            time: { part1: "歡笑的時光" },
+            place: { part1: "夾楓葉的獎狀", part2: "啟發我的良師" },
+            person: { part1: "緊張不敢舉手", part2: "微笑舉手分享" },
+            object: { part1: "冷靜地找原因", part2: "珍貴的勇氣" },
+            event: { part1: "傳溫暖給大家", part2: "照亮別人的榜樣" }
           }
         ];
         const sampleTails = [
           [
-            "每當微風拂過窗簾，總會有一道彷彿晨曦般溫柔的身影在我心頭亮起",
-            "他用真誠與專業帶領全班探索未知世界，讓我由衷佩服他的教學熱情",
-            "彎著腰仔細調整顯微鏡角度、雙眼閃爍著對知識渴望的動人側臉",
-            "讓我明白學習不只是背誦課本，而是帶著好奇心勇敢發問與探索"
+            "像陽光般亮起",
+            "佩服他教學熱情",
+            "彎腰調整顯微鏡",
+            "鼓勵我勇敢發問"
           ],
           [
-            "總能從他俐落的手勢與明亮眼神裡，感受到一股令人安心的沉穩氣場",
-            "每當他講到精彩處眉飛色舞，笑起來眼角還會彎成兩道可愛的弧線",
-            "不過當同學胡鬧嬉戲時，他微微皺起眉頭的嚴肅模樣也立刻讓全班安靜下來",
-            "無論遇到多複雜的疑問，他都會拿著彩色粉筆一步步畫圖講解到大家懂為止"
+            "散發安心的氣場",
+            "微笑像彎彎月牙",
+            "皺眉讓全班安靜",
+            "拿粉筆畫圖講解"
           ],
           [
-            "我的自然實驗報告突然被大雨淋濕糊成一團，整個人呆站在原地不知所措",
-            "他二話不說脫下乾爽外套幫我擋雨，還用堅定又溫柔的目光拍肩安撫我",
-            "那句低沉又充滿力量的鼓勵像一道暖流穿過胸口，讓我發抖的手漸漸平靜下來",
-            "望著他陪我重新謄寫筆記的背影，我的眼眶一陣溫熱，把這份恩情深記心底"
+            "報告淋濕發抖",
+            "立刻脫外套擋雨",
+            "鼓勵像暖流穿胸",
+            "把溫暖銘記在心"
           ],
           [
-            "那些在教室裡一起驚呼與歡笑的片刻，早已化成滋養我茁壯成長的珍貴甘霖",
-            "以前遇到難題總想轉身逃跑的我，現在學會深呼吸並微笑迎接每一次挑戰",
-            "就像一顆埋在心田深處的希望種子，隨著日積月累的努力悄悄長出嫩綠新芽",
-            "謝謝您成為我成長途中最明亮的北極星，我一定會帶著您的教導勇敢向前奔跑"
+            "化成成長的甘霖",
+            "微笑迎接每次挑戰",
+            "像種子長出新芽",
+            "感謝您當我北極星"
           ]
         ];
         const sampleExtraStep3 = [
-          "記得每次分組實驗前，他都會蹲在各組桌旁輕聲叮嚀：「別害怕弄錯，動手觀察就是最棒的開始！」那親切溫柔的嗓音總讓我原本緊張的心情立刻放鬆下來。",
-          "每當我對著顯微鏡皺起眉頭時，他總會輕輕調整焦距並笑著指給我看，那雙佈滿粉筆痕跡的雙手讓我心頭湧起一股暖暖的敬意。",
-          "離開教室時雨已經轉小，夕陽從雲縫灑在濕漉漉的走廊上，我緊緊抱著重寫好的報告，心裡悄悄發誓要把這份溫暖記一輩子。",
-          "現在每當看見學弟妹在走廊上慌張掉眼淚，我也會像老師當年那樣輕輕拍拍他們的肩膀，把這份溫柔的力量一直延續下去！"
+          "他微笑說別怕。",
+          "那雙手充滿敬意。",
+          "我抱報告。",
+          "我微笑傳遞勇氣！"
         ];
         const curSample1 = sampleStep1[idx] || sampleStep1[0];
         if (!state.guidedSelections[idx]) state.guidedSelections[idx] = {};
@@ -16846,6 +16881,20 @@
           return false;
         }
         const metrics = this.getStep3OriginalityMetrics(islandIdx, val);
+        if (!metrics.maxParaOk) {
+          this.highlightMissingField(
+            this.currentStep === 3 ? textarea : null,
+            `✂️ 本段純中文字數為 ${metrics.totalZh} 字，超過單段 60 字上限（超出 ${metrics.totalZh - 60} 字）！請精簡句子至 60 字以內。`
+          );
+          return false;
+        }
+        if (!metrics.maxTotalOk) {
+          this.highlightMissingField(
+            this.currentStep === 3 ? textarea : null,
+            `✂️ 四段總中文字數為 ${metrics.allTotalZh} 字，超過 300 字上限（超出 ${metrics.allTotalZh - 300} 字）！請適度精簡字數。`
+          );
+          return false;
+        }
         if (metrics.hasRepeatedPadding) {
           this.highlightMissingField(
             this.currentStep === 3 ? textarea : null,
@@ -16867,17 +16916,17 @@
           );
           return false;
         }
-        if (metrics.step3AddedZh < 25) {
+        if (metrics.step3AddedZh < metrics.requiredAddedZh) {
           this.highlightMissingField(
             this.currentStep === 3 ? textarea : null,
-            `✍️ 請在 Step 3 再親手補充至少 ${25 - metrics.step3AddedZh} 個不重複中文字（例如動作神態、對話或內心感受）！`
+            `✍️ 請在 Step 3 再親手補充至少 ${metrics.requiredAddedZh - metrics.step3AddedZh} 個不重複中文字（同時維持單段 60 字內）！`
           );
           return false;
         }
         if (!metrics.addedConcreteOk) {
           this.highlightMissingField(
             this.currentStep === 3 ? textarea : null,
-            `🔍 你新增的內容裡空泛萬用詞太多（具象實詞僅 ${metrics.addedConcreteZh} / 11 字），請換成看得見的動作、外貌或真實故事細節！`
+            `🔍 段落內容裡空泛萬用詞太多，請換成看得見的動作、外貌或真實故事細節！`
           );
           return false;
         }
@@ -17810,175 +17859,73 @@
 
       getIslandSentenceSpecs(islandIdx, e) {
         const oo = state.ooWord || "＿＿";
-        const cleanPlace = String(e.place || "").replace(/^(在|想起遠方記憶裡那處|想起|在記憶裡那處)/, "");
-        const placePhrase = e.place && (e.place.startsWith("在") || e.place.startsWith("無論") || e.place.startsWith("想起")) ? e.place : `在${e.place}`;
-        const cleanPerson = String(e.person || "").replace(/^我最.*?的人，就是/, "").replace(/^在眾多.*?是/, "");
-        const cleanObj = String(e.object || "").replace(/^(每當看到|每當翻出)/, "");
+        // 萃取精煉版五要素（優先取學生親填關鍵詞，避免 Step 1 模板外殼吃掉 60 字額度）
+        const gSel = (state.guidedSelections && state.guidedSelections[islandIdx]) || {};
+        const pickCompact = (key, fallbackVal, maxZh = 6) => {
+          if (state.tier === "intermediate" && gSel[key] && gSel[key].blanks) {
+            const vals = Object.values(gSel[key].blanks).map(v => String(v || "").trim()).filter(Boolean);
+            if (vals.length > 0) {
+              if (key === "person" && vals.length === 2 && islandIdx === 0) {
+                return vals[1].slice(0, 6);
+              }
+              if (key === "place" && vals.length >= 2) {
+                return vals[vals.length - 1].slice(0, maxZh);
+              }
+              const v0 = vals[0].replace(/^的/, "");
+              if (this.countEffectiveZh(v0) <= maxZh) return v0;
+              return v0.slice(0, maxZh);
+            }
+          }
+          const raw = String(fallbackVal || "").trim();
+          if (this.countEffectiveZh(raw) <= maxZh) return raw;
+          const clauses = raw.split(/[，。！？、]/).map(s => s.trim()).filter(Boolean);
+          const last = clauses[clauses.length - 1] || raw;
+          return last.slice(0, maxZh);
+        };
+
+        const cTime = pickCompact("time", e.time, 5);
+        const cPlace = pickCompact("place", e.place, 6).replace(/^(在|想起遠方記憶裡那處|想起|在記憶裡那處)/, "");
+        const cPerson = pickCompact("person", e.person, 6).replace(/^我最.*?的人，就是/, "").replace(/^在眾多.*?是/, "");
+        const cObj = pickCompact("object", e.object, 6).replace(/^(每當看到|每當翻出)/, "");
+        const cEvent = pickCompact("event", e.event, 6);
+
+        const cleanPlace = cPlace;
+        const placePhrase = cPlace.startsWith("在") ? cPlace : `在${cPlace}`;
+        const cleanPerson = cPerson;
+        const cleanObj = cObj;
         const profile = this.getTopicProfile(state.ooWord);
         const pk = ALLOWED_OO_TOPICS.includes(state.ooWord) ? profile.key : "grateful";
         const topicStep2 = (profile.stations && profile.stations[islandIdx] && profile.stations[islandIdx].step2) || [];
 
-        // 🎯 6 大主題 × 4 站專屬 Step 2 前半句連接骨架（徹底消除各主題開頭與轉折違和感）
-        const TOPIC_STEP2_PREFIX = {
-          respect: {
-            0: [
-              `${e.time}，身邊有許多不同特質的人，而在${cleanPlace}，`,
-              `這位最令我由衷敬佩的榜樣，就是${cleanPerson}，`,
-              `每當看到${cleanObj}，我腦海中總會浮現他`,
-              `${e.event}，`
-            ],
-            1: [
-              `${e.time}，在${cleanPlace}仔細觀察他的一舉一動，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `除了沉穩鮮明的外貌風範，最令我敬佩的是${e.event}，`
-            ],
-            2: [
-              `最令我肅然起敬的一次，是${e.time}，${placePhrase}，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.event}，`
-            ],
-            3: [
-              `${e.time}，回想起一路向他學習看齊的點點滴滴，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.place}，${e.event}，`
-            ]
-          },
-          grateful: {
-            0: [
-              `${e.time}，生活裡總有一份溫柔默默守護著我，而在${cleanPlace}，`,
-              `這位我最想真心感謝的人，就是${cleanPerson}，`,
-              `每當看到${cleanObj}，我腦海中就會浮現他`,
-              `${e.event}，`
-            ],
-            1: [
-              `${e.time}，在${cleanPlace}看著他細心忙碌的模樣，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `除了親切溫暖的外貌神情，最令我感謝的是${e.event}，`
-            ],
-            2: [
-              `讓我至今感念在心的，是${e.time}，${placePhrase}，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.event}，`
-            ],
-            3: [
-              `${e.time}，回想起被他細心守護的點點滴滴，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.place}，${e.event}，`
-            ]
-          },
-          like: {
-            0: [
-              `${e.time}，平凡的日子總因為有他而充滿笑聲，而在${cleanPlace}，`,
-              `這位我最喜歡親近的人，就是${cleanPerson}，`,
-              `每當看到${cleanObj}，我腦海中就會立刻浮現他`,
-              `${e.event}，`
-            ],
-            1: [
-              `${e.time}，每次在${cleanPlace}和他開心相處時，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `除了討人喜歡的生動神情，最令我喜歡的是${e.event}，`
-            ],
-            2: [
-              `和他在一起最開心貼心的一次，是${e.time}，${placePhrase}，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.event}，`
-            ],
-            3: [
-              `${e.time}，回想起我們一起歡笑陪伴的點點滴滴，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.place}，${e.event}，`
-            ]
-          },
-          unforgettable: {
-            0: [
-              `${e.time}，記憶裡有個溫暖畫面始終沒有褪色，而在${cleanPlace}，`,
-              `這位最令我難以忘懷的人，就是${cleanPerson}，`,
-              `每當看到${cleanObj}，往事立刻浮現他`,
-              `${e.event}，`
-            ],
-            1: [
-              `${e.time}，只要想起在${cleanPlace}見過他的模樣，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `除了鮮明深刻的外貌印象，最令我難忘的是${e.event}，`
-            ],
-            2: [
-              `至今依然歷歷在目的，是${e.time}，${placePhrase}，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.event}，`
-            ],
-            3: [
-              `${e.time}，雖然時間一直往前走，回想起這段珍貴回憶，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.place}，${e.event}，`
-            ]
-          },
-          admire: {
-            0: [
-              `${e.time}，每當在${cleanPlace}看見他投入發光的模樣，`,
-              `這位最令我由衷欣賞的人，就是${cleanPerson}，`,
-              `每當看到${cleanObj}，我腦海中就浮現他`,
-              `${e.event}，`
-            ],
-            1: [
-              `${e.time}，看著他在${cleanPlace}展現從容風采時，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `除了亮眼大方的外貌氣質，最令我欣賞的是${e.event}，`
-            ],
-            2: [
-              `最令我眼睛一亮、佩服不已的那一次，是${e.time}，${placePhrase}，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.event}，`
-            ],
-            3: [
-              `${e.time}，回想起見賢思齊、向他學習的收穫，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.place}，${e.event}，`
-            ]
-          },
-          miss: {
-            0: [
-              `${e.time}，即使現在暫時隔著距離，每當想起${cleanPlace}，`,
-              `這位讓我日夜最想念的人，就是${cleanPerson}，`,
-              `每當翻出${cleanObj}，我腦海中就會立刻浮現他`,
-              `${e.event}，`
-            ],
-            1: [
-              `${e.time}，閉上雙眼回想記憶裡在${cleanPlace}的他，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `除了記憶裡清晰親切的模樣，最讓我想念的是${e.event}，`
-            ],
-            2: [
-              `在所有珍貴回憶裡最捨不得的一次，是${e.time}，${placePhrase}，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.event}，`
-            ],
-            3: [
-              `${e.time}，雖然我們相隔兩地無法天天見面，但回想起相聚的點滴，`,
-              `${e.person}，`,
-              `${e.object}，`,
-              `${e.place}，${e.event}，`
-            ]
-          }
+        // 🎯 精煉版 Step 2 前半句連接骨架（控制 4 句骨架總長 ~16-22 字，讓段落自然落在 42-56 中文字內）
+        const compactPrefixes = {
+          0: [
+            `${cTime}，`,
+            `我最${oo}${cleanPerson}，`,
+            `看見${cleanObj}，`,
+            `${cEvent}，`
+          ],
+          1: [
+            `${cleanPlace}，`,
+            `${cPerson}，`,
+            `${cObj}，`,
+            `${cEvent}，`
+          ],
+          2: [
+            `${cTime}${placePhrase}，`,
+            `${cPerson}，`,
+            `${cObj}，`,
+            `${cEvent}，`
+          ],
+          3: [
+            `${cTime}，`,
+            `${cPerson}，`,
+            `${cObj}，`,
+            `${cEvent}，`
+          ]
         };
 
-        const customPrefixes = (TOPIC_STEP2_PREFIX[pk] && TOPIC_STEP2_PREFIX[pk][islandIdx]) || [];
+        const customPrefixes = compactPrefixes[islandIdx] || [];
         const applyTopicStep2 = (baseSpecs) => baseSpecs.map((sp, idx) => {
           const ov = topicStep2[idx];
           const customPre = customPrefixes[idx];
@@ -18390,7 +18337,7 @@
             .map((_, j) => (j !== idx ? (tailsMap[j] || "").trim() : ""))
             .filter(t => this.countEffectiveZh(t) >= 6);
           return this.checkAntiLazyQuality(tailVal, {
-            minZh: 12,
+            minZh: 5,
             elemKey: "step2",
             posText: "短句",
             forbiddenChips: [...(spec.options || []), spec.previewPrefix || "", ...peerRef, ...otherTails],
@@ -18406,8 +18353,8 @@
         progressBanner.id = "step2ProgressBanner";
         progressBanner.className = `step2-progress-banner ${remainingCount === 0 ? 'all-done' : ''}`;
         progressBanner.innerHTML = remainingCount === 0
-          ? `<span>🎉 太棒了！你已親手寫完 ${specs.length} / ${specs.length} 句的具體修辭後半句，前往 Step 3 再豐富細節吧！</span>`
-          : `<span>✍️ 半句親寫進度：已完成 ${completedCount} / ${specs.length} 句（每句須先選修辭方向，再親寫 ≥ 12 字具體畫面／動作／譬喻）</span>`;
+          ? `<span>🎉 太棒了！你已親手寫完 ${specs.length} / ${specs.length} 句的具體修辭後半句，前往 Step 3 精簡潤飾吧！</span>`
+          : `<span>✍️ 半句親寫進度：已完成 ${completedCount} / ${specs.length} 句（每句須先選修辭方向，再親寫 ≥ 5 字具體畫面／動作／譬喻）</span>`;
         listContainer.appendChild(progressBanner);
 
         const nextBtn = document.getElementById("btnStep2Next");
@@ -18457,7 +18404,7 @@
                 <div style="font-size: 13px; font-weight: 800; color: #0369a1; background: #e0f2fe; border-radius: 8px; padding: 7px 10px;">
                   ${this.escapeHtmlText(chosenPrompt)}
                 </div>
-                <textarea class="step2-tail-input" id="step2Tail_${sIdx}" rows="2" placeholder="請依【${this.escapeHtmlText(chosenTag.split("｜")[0])}】方向親手創作後半句（必填，至少 12 個具體中文字，須含譬喻／動作／表情／感官或心情變化，不可寫空話）..." oninput="window.islandApp.onStep2TailInput(${sIdx}, this.value)"></textarea>
+                <textarea class="step2-tail-input" id="step2Tail_${sIdx}" rows="2" placeholder="請依【${this.escapeHtmlText(chosenTag.split("｜")[0])}】方向親手創作後半句（必填，至少 5 個具體中文字，須含譬喻／動作／表情／感官或心情變化，不可寫空話）..." oninput="window.islandApp.onStep2TailInput(${sIdx}, this.value)"></textarea>
                 <div class="followup-card" id="step2Followup_${sIdx}"></div>
               </div>
               <div class="step2-fluency-tip">
@@ -18475,7 +18422,7 @@
               <span>${this.escapeHtmlText(spec.title)}</span>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span class="linkage-badge">🔗 承接 Step 1【${this.escapeHtmlText(spec.elementTag)}】</span>
-                <span class="rhetoric-status-pill ${isDone ? 'done' : 'pending'}" id="step2Pill_${sIdx}">${isDone ? '✅ 已親寫達標' : (isPicked ? '✍️ 親寫後半句（需 ≥12 字）' : '⏳ 必選・待選方向')}</span>
+                <span class="rhetoric-status-pill ${isDone ? 'done' : 'pending'}" id="step2Pill_${sIdx}">${isDone ? '✅ 已親寫達標' : (isPicked ? '✍️ 親寫後半句（需 ≥5 字）' : '⏳ 必選・待選方向')}</span>
               </div>
             </div>
             ${editorAreaHtml}
@@ -18526,7 +18473,7 @@
             .map((_, j) => (j !== idx ? (tailsMap[j] || "").trim() : ""))
             .filter(t => this.countEffectiveZh(t) >= 6);
           return this.checkAntiLazyQuality(tv, {
-            minZh: 12,
+            minZh: 5,
             elemKey: "step2",
             posText: "短句",
             forbiddenChips: [...(sp.options || []), sp.previewPrefix || "", ...peerRef, ...otherTails],
@@ -18543,7 +18490,7 @@
         const isDone = !!(checkRes && checkRes.ok);
         if (pill) {
           pill.className = `rhetoric-status-pill ${isDone ? 'done' : 'pending'}`;
-          pill.textContent = isDone ? '✅ 已親寫達標' : '✍️ 親寫後半句（需 ≥12 字）';
+          pill.textContent = isDone ? '✅ 已親寫達標' : '✍️ 親寫後半句（需 ≥5 字）';
         }
         if (card) {
           card.classList.toggle("choice-done", isDone);
@@ -18791,12 +18738,24 @@
         state.paragraphs[this.currentIsland] = val;
         state.saveState();
 
-        const len = val.replace(/\s/g, '').length;
-        document.getElementById("charCountLabel").textContent = `${len} / 140 字`;
-        const pct = Math.min((len / 140) * 100, 100);
+        const len = this.countEffectiveZh(val);
+        let allTotalZh = len;
+        for (let i = 0; i < 4; i++) {
+          if (i !== this.currentIsland) allTotalZh += this.countEffectiveZh((state.paragraphs && state.paragraphs[i]) || "");
+        }
+        const countLabel = document.getElementById("charCountLabel");
+        if (countLabel) {
+          countLabel.textContent = `${len} / 60 字｜總計 ${allTotalZh} / 300 字`;
+          countLabel.style.color = (len > 60 || allTotalZh > 300) ? "#dc2626" : "";
+        }
+        const pct = Math.min((len / 60) * 100, 100);
         const bar = document.getElementById("energyFill");
-        bar.style.width = `${pct}%`;
-        bar.className = len >= 80 ? "energy-bar-fill good" : "energy-bar-fill";
+        if (bar) {
+          bar.style.width = `${pct}%`;
+          bar.className = (len > 60 || allTotalZh > 300)
+            ? "energy-bar-fill over"
+            : (len >= 35 ? "energy-bar-fill good" : "energy-bar-fill");
+        }
 
         // 即時動態連動五要素連貫閉環檢驗儀與原創自主比例儀表板
         const data = CURRICULUM_DATA[this.currentIsland];
@@ -19187,21 +19146,35 @@
         const dialogue = document.getElementById("guardianDialogue");
         const titleStr = `《我最${state.ooWord || "＿＿"}的人》`;
 
+        const pZhCounts = pList.map(p => this.countEffectiveZh(p));
+        const totalAllZh = pZhCounts.reduce((a, b) => a + b, 0);
+        const overParaIdx = pZhCounts.findIndex(c => c > 60);
+
         if (slangError) {
           statusTag.textContent = "發現違規口語！";
           statusTag.style.background = "#ffebee";
           statusTag.style.color = "#c62828";
           dialogue.textContent = `🦈 波塞頓提醒：在第 ${slangError.island + 1} 座潛水站發現了非書面口語「${slangError.slang}」！請回到該站修改成優美的國語書面語！`;
-        } else if (pList.some(p => p.length < 10)) {
+        } else if (overParaIdx >= 0) {
+          statusTag.textContent = "有段落超過 60 字上限！✂️";
+          statusTag.style.background = "#fee2e2";
+          statusTag.style.color = "#b91c1c";
+          dialogue.textContent = `🦈 第 ${overParaIdx + 1} 座潛水站目前有 ${pZhCounts[overParaIdx]} 個中文字，超過每段 60 字限制囉！建議回到該站稍微精簡一下！`;
+        } else if (totalAllZh > 300) {
+          statusTag.textContent = "總字數超過 300 字！✂️";
+          statusTag.style.background = "#fee2e2";
+          statusTag.style.color = "#b91c1c";
+          dialogue.textContent = `🦈 四段合計 ${totalAllZh} 個中文字，超過 300 字總長限制囉！請回到各站精簡文字！`;
+        } else if (pZhCounts.some(c => c < 10)) {
           statusTag.textContent = "部分段落尚未完成 🫧";
           statusTag.style.background = "#fef3c7";
           statusTag.style.color = "#92400e";
           dialogue.textContent = `🦈 還有潛水站的段落字數較少喔！先幫你打開${titleStr}寶藏箱預覽，寫完四段後抄寫更完整！`;
         } else {
-          statusTag.textContent = "寶藏開啟・審查通過！🎉";
+          statusTag.textContent = `寶藏開啟・審查通過（${totalAllZh} / 300 字）🎉`;
           statusTag.style.background = "#d1fae5";
           statusTag.style.color = "#065f46";
-          dialogue.textContent = `🦈 嗷嗚！太棒了！${titleStr}的四段起承轉合齊備、描寫生動！請檢查下方標點提示並抄寫到作文簿上！`;
+          dialogue.textContent = `🦈 嗷嗚！太棒了！${titleStr}的四段起承轉合齊備（合計 ${totalAllZh} 中文字）、描寫精煉生動！請檢查下方標點提示並抄寫到作文簿上！`;
         }
 
         this.renderTreasureSummary(pList);
@@ -19214,12 +19187,15 @@
         grid.innerHTML = "";
         const labels = ["① 起・對象與相遇", "② 承・外貌與優點", "③ 轉・難忘回憶", "④ 合・影響與感謝"];
         pList.forEach((p, idx) => {
+          const zhLen = this.countEffectiveZh(p);
           const hasEndPunct = /[。！？…」』]$/.test(p);
           const hasSlang = SLANG_FILTER.some(s => p.includes(s));
-          const isShort = p.length < 15;
+          const isShort = zhLen < 15;
+          const isOver = zhLen > 60;
           const warns = [];
           if (!p) warns.push("尚未寫作此段");
           else {
+            if (isOver) warns.push(`超過 60 字上限（目前 ${zhLen} 字）`);
             if (isShort) warns.push("內容偏短，可再補充細節");
             if (!hasEndPunct) warns.push("句尾記得加上「。」或「！」");
             if (hasSlang) warns.push("含口語詞彙，建議修正");
@@ -19229,7 +19205,7 @@
           card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:13.5px; color:#0f172a;">${labels[idx]}</strong>
-              <span style="font-size:12px; font-weight:800; color:${warns.length ? "#c2410c" : "#059669"};">${p.length} 字</span>
+              <span style="font-size:12px; font-weight:800; color:${warns.length ? "#c2410c" : "#059669"};">${zhLen} / 60 字</span>
             </div>
             <div style="font-size:12.5px; color:${warns.length ? "#b45309" : "#047857"}; font-weight:700; line-height:1.45;">
               ${warns.length ? "⚠️ " + warns.join("；") : "✅ 段落與句尾標點完整！"}
@@ -19427,11 +19403,11 @@
 
           if (summaryEl) {
             const p = state.paragraphs;
-            const w1 = (p[0] || "").length;
-            const w2 = (p[1] || "").length;
-            const w3 = (p[2] || "").length;
-            const w4 = (p[3] || "").length;
-            summaryEl.textContent = `段落字數：起(${w1}字) ➜ 承(${w2}字) ➜ 轉(${w3}字) ➜ 合(${w4}字) ｜ 總字數：${w1+w2+w3+w4} 字`;
+            const w1 = this.countEffectiveZh(p[0] || "");
+            const w2 = this.countEffectiveZh(p[1] || "");
+            const w3 = this.countEffectiveZh(p[2] || "");
+            const w4 = this.countEffectiveZh(p[3] || "");
+            summaryEl.textContent = `段落字數：起(${w1}字) ➜ 承(${w2}字) ➜ 轉(${w3}字) ➜ 合(${w4}字) ｜ 總字數：${w1+w2+w3+w4} / 300 字`;
           }
 
         } else {
