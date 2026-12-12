@@ -2843,7 +2843,7 @@
         <!-- 5 個要素點選卡容器 -->
         <div id="elementPickersList" style="display: flex; flex-direction: column; gap: 12px;"></div>
 
-        <!-- 📏 Step 1 五要素總字數即時控管條 (≤ 60 字) -->
+        <!-- 📏 Step 1 五要素總字數即時控管條 (≤ 85 字) -->
         <div id="step1WordBudgetBar" style="margin-top: 10px;"></div>
 
         <!-- 🧭 Step 1 即時跑題與場景一致性提醒卡（柔和提醒，不阻擋進 Step 2） -->
@@ -2862,10 +2862,10 @@
       <div class="wizard-panel" id="wizardPanel2">
         <div class="step-header-card" style="background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-left-color: #2563eb;">
           <div class="step-header-title" style="color: #1e40af;">
-            <span>💡 第 2 步：3 句核心句修辭改寫（每段 3 句・總長 ≤ 60 字）</span>
+            <span>💡 第 2 步：3 句核心句修辭改寫（每段 3 句・總長 ≤ 85 字）</span>
           </div>
           <div class="step-header-desc" style="color: #1e3a8a;">
-            系統已完整承接你在 Step 1 的五要素組合成 <strong>3 句核心句</strong>！請為每句挑選最適合的修辭方向，並<strong>直接在原句上修改或替換生動字詞</strong>（加入譬喻、動作或感官細節，不要再另外疊加長句），讓整段維持在 <strong>60 中文字內</strong>：
+            系統已完整承接你在 Step 1 的五要素組合成 <strong>3 句核心句</strong>！請為每句挑選最適合的修辭方向，並<strong>直接在原句上修改或替換生動字詞</strong>（加入譬喻、動作或感官細節，不要再另外疊加長句），讓整段維持在 <strong>85 中文字內</strong>：
           </div>
         </div>
 
@@ -2879,7 +2879,7 @@
         <div class="preview-box">
           <div class="preview-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
             <span>👁️ 目前段落組裝即時預覽：</span>
-            <span id="step2DraftBudget" style="font-size: 13.5px; color: #0284c7; font-weight: 900;">目前草稿 0 / 60 字</span>
+            <span id="step2DraftBudget" style="font-size: 13.5px; color: #0284c7; font-weight: 900;">目前草稿 0 / 85 字</span>
           </div>
           <div class="preview-text" id="step2CombinedPreview"></div>
         </div>
@@ -2903,7 +2903,7 @@
             <span>📝 第 3 步：段落檢查與字數靈力充能</span>
           </div>
           <div class="step-header-desc" style="color: #78350f;">
-            這是你在第 2 步完成修辭改寫的段落！請再通讀檢查一次順暢度與錯別字，確保單段在 <strong>60 個中文字內</strong>（四段合計 ≤ <strong>300 字</strong>、原創比例 ≥ <strong>45%</strong>），並勾滿 PIRLS 四層檢核即可送出蓋章！
+            這是你在第 2 步完成修辭改寫的段落！請再通讀檢查一次順暢度與錯別字，確保單段在 <strong>85 個中文字內</strong>（四段合計 ≤ <strong>300 字</strong>、原創比例 ≥ <strong>45%</strong>），並勾滿 PIRLS 四層檢核即可送出蓋章！
           </div>
         </div>
 
@@ -2923,7 +2923,7 @@
           </div>
 
           <div class="textarea-wrapper">
-            <textarea class="writing-textarea" id="paragraphInput" required placeholder="請在此潤飾或補充人物動作、神態（只計中文字，單段限 60 字內）……" oninput="window.islandApp.onTextChange()"></textarea>
+            <textarea class="writing-textarea" id="paragraphInput" required placeholder="請在此潤飾或補充人物動作、神態（只計中文字，單段限 85 字內）……" oninput="window.islandApp.onTextChange()"></textarea>
           </div>
 
           <!-- 📊 原創自主比例儀表板 -->
@@ -2932,11 +2932,11 @@
           <!-- 🎯 Step 3 主題扣緊與一鍵自我確認提醒卡 -->
           <div id="step3OffTopicBox"></div>
 
-          <!-- 字數靈力能量條 (建議 35~60 中文字，上限 60 字) -->
+          <!-- 字數靈力能量條 (建議 35~85 中文字，上限 85 字) -->
           <div class="energy-bar-wrap">
             <div class="energy-bar-label">
-              <span>段落靈力值（限 60 中文字內｜四段總長 ≤ 300 字）</span>
-              <span id="charCountLabel">0 / 60 字｜總計 0 / 300 字</span>
+              <span>段落靈力值（限 85 中文字內｜四段總長 ≤ 300 字）</span>
+              <span id="charCountLabel">0 / 85 字｜總計 0 / 300 字</span>
             </div>
             <div class="energy-bar-bg">
               <div class="energy-bar-fill" id="energyFill"></div>
@@ -3111,7 +3111,7 @@
         <button style="padding: 12px; border-radius: 10px; border: 2px solid var(--primary); background: #e3f2fd; text-align: left; display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="window.islandApp.setTier('intermediate')">
           <div>
             <strong style="color: var(--primary); font-size: 15px;">🌟🌟 挑戰者（中成就・引導填空・全班預設推薦）</strong>
-            <div style="font-size: 12px; color: #555; margin-top: 2px;">透過引導提問親自動手填空實作，組裝 60 字內精煉段落。</div>
+            <div style="font-size: 12px; color: #555; margin-top: 2px;">透過引導提問親自動手填空實作，組裝 85 字內精煉段落。</div>
           </div>
           <span style="font-size: 20px;">⚔️</span>
         </button>
@@ -16044,12 +16044,12 @@
           state.saveState();
         }
 
-        // Step 1 源頭控字：確保五要素組合後總字數不超過 60 中文字
+        // Step 1 源頭控字：確保五要素組合後總字數不超過 85 中文字
         const budget = this.updateStep1WordBudget();
-        if (budget && budget.totalZh > 60) {
+        if (budget && budget.totalZh > 85) {
           this.highlightMissingField(
             document.getElementById("step1WordBudgetBar"),
-            `✂️ Step 1 五要素目前合計 ${budget.totalZh} 字，超過單段 60 字上限（超出 ${budget.totalZh - 60} 字）！請先精簡詞句再進入第 2 步。`
+            `✂️ Step 1 五要素目前合計 ${budget.totalZh} 字，超過單段 85 字上限（超出 ${budget.totalZh - 85} 字）！請先精簡詞句再進入第 2 步。`
           );
           return false;
         }
@@ -16116,11 +16116,11 @@
           }
           draftTotalZh += this.countEffectiveZh(tailVal);
         }
-        if (draftTotalZh > 60) {
+        if (draftTotalZh > 85) {
           if ((this.currentStep || 1) < 2) this.goToStep(2, { skipValidation: true });
           this.highlightMissingField(
             document.getElementById("step2DraftBudget") || document.getElementById("step2CombinedPreview"),
-            `✂️ 第 2 步 3 句合計 ${draftTotalZh} 中文字，超過單段 60 字上限（超出 ${draftTotalZh - 60} 字）！請精簡潤飾後再進入第 3 步。`
+            `✂️ 第 2 步 3 句合計 ${draftTotalZh} 中文字，超過單段 85 字上限（超出 ${draftTotalZh - 85} 字）！請精簡潤飾後再進入第 3 步。`
           );
           return false;
         }
@@ -16227,7 +16227,7 @@
           ? Math.min(rawDeltaZh, addedByDiffZh)
           : Math.max(addedByDiffZh, rawDeltaZh);
 
-        // 取消 Step 3 強制再加字擴寫，避免與單段 60 字上限衝突；改檢查整段具象實詞與細節品質
+        // 取消 Step 3 強制再加字擴寫，避免與單段 85 字上限衝突；改檢查整段具象實詞與細節品質
         const requiredAddedZh = 0;
         const addedConcreteZh = this.countConcreteZh(addedRawText);
         const totalConcreteZh = this.countConcreteZh(paragraphText);
@@ -16243,7 +16243,7 @@
         for (let i = 0; i < 4; i++) {
           if (i !== islandIdx) allTotalZh += this.countEffectiveZh((state.paragraphs && state.paragraphs[i]) || "");
         }
-        const maxParaOk = totalZh <= 60;
+        const maxParaOk = totalZh <= 85;
         const maxTotalOk = allTotalZh <= 300;
 
         return {
@@ -16628,9 +16628,9 @@
           const ratioColor = m.ratioOk ? "#15803d" : "#c2410c";
           const detailColor = (m.addedConcreteOk && m.addedDetailOk && !m.hasDuplicateClause && !m.copiedPeer) ? "#15803d" : "#c2410c";
           const limitColor = (m.maxParaOk && m.maxTotalOk) ? "#15803d" : "#dc2626";
-          let tipMsg = "🎉 太棒了！字數精煉在 60 字內，原創比例與具體細節描寫皆已達標！";
+          let tipMsg = "🎉 太棒了！字數精煉在 85 字內，原創比例與具體細節描寫皆已達標！";
           if (!m.maxParaOk) {
-            tipMsg = `✂️ 本段純中文字數目前 ${m.totalZh} 字，超過單段 60 字上限了（超出 ${m.totalZh - 60} 字）！請刪減重複贅詞，留下最精采的畫面！`;
+            tipMsg = `✂️ 本段純中文字數目前 ${m.totalZh} 字，超過單段 85 字上限了（超出 ${m.totalZh - 85} 字）！請刪減重複贅詞，留下最精采的畫面！`;
           } else if (!m.maxTotalOk) {
             tipMsg = `✂️ 四段總中文字數目前 ${m.allTotalZh} 字，超過 300 字上限了（超出 ${m.allTotalZh - 300} 字）！請精簡本段或前面段落內容！`;
           } else if (m.hasRepeatedPadding) {
@@ -16640,7 +16640,7 @@
           } else if (m.copiedPeer) {
             tipMsg = "⚠️ 偵測到部分句子與「同儕佳作」過於雷同！佳作僅供欣賞寫法，請用自己的話重寫喔！";
           } else if (m.step3AddedZh < m.requiredAddedZh) {
-            tipMsg = `✍️ 請在上方段落中再親手補充至少 ${m.requiredAddedZh - m.step3AddedZh} 個不重複中文字（同時控制單段在 60 字內）！`;
+            tipMsg = `✍️ 請在上方段落中再親手補充至少 ${m.requiredAddedZh - m.step3AddedZh} 個不重複中文字（同時控制單段在 85 字內）！`;
           } else if (!m.addedConcreteOk) {
             tipMsg = `🔍 內容裡太多萬用空話！請把「很好、喜歡、幫我」換成看得見的動作或畫面！`;
           } else if (!m.addedDetailOk) {
@@ -16658,8 +16658,8 @@
               <div class="originality-bar-fill" style="width: ${Math.min(100, m.originalRatio)}%;"></div>
             </div>
             <div class="originality-row" style="margin-bottom: 2px;">
-              <span>📏 篇幅精煉規範（單段 ≤ 60 字｜四段總計 ≤ 300 字）</span>
-              <span style="color: ${limitColor}; font-weight: 800;">本段 ${m.totalZh}/60 字｜總計 ${m.allTotalZh}/300 字 ${(m.maxParaOk && m.maxTotalOk) ? "✓" : "⚠️ 超限"}</span>
+              <span>📏 篇幅精煉規範（單段 ≤ 85 字｜四段總計 ≤ 300 字）</span>
+              <span style="color: ${limitColor}; font-weight: 800;">本段 ${m.totalZh}/85 字｜總計 ${m.allTotalZh}/300 字 ${(m.maxParaOk && m.maxTotalOk) ? "✓" : "⚠️ 超限"}</span>
             </div>
             <div class="originality-row" style="margin-bottom: 2px;">
               <span>✨ 細節品質（防重複／具象實詞 ${m.addedConcreteZh} 字／感官動作對話）</span>
@@ -16677,7 +16677,7 @@
           const pirlsRemaining = 4 - checkedArr.filter(Boolean).length;
           if (!m.maxParaOk) {
             nextBtn.classList.add("step2-locked");
-            nextBtn.innerHTML = `<span>✂️ 本段已達 ${m.totalZh} 字，請精簡至 60 字內（超出 ${m.totalZh - 60} 字）</span>`;
+            nextBtn.innerHTML = `<span>✂️ 本段已達 ${m.totalZh} 字，請精簡至 85 字內（超出 ${m.totalZh - 85} 字）</span>`;
           } else if (!m.maxTotalOk) {
             nextBtn.classList.add("step2-locked");
             nextBtn.innerHTML = `<span>✂️ 四段總長 ${m.allTotalZh} 字，請精簡至 300 字內（超出 ${m.allTotalZh - 300} 字）</span>`;
@@ -16731,7 +16731,7 @@
         if (!metrics.maxParaOk) {
           this.highlightMissingField(
             this.currentStep === 3 ? textarea : null,
-            `✂️ 本段純中文字數為 ${metrics.totalZh} 字，超過單段 60 字上限（超出 ${metrics.totalZh - 60} 字）！請精簡句子至 60 字以內。`
+            `✂️ 本段純中文字數為 ${metrics.totalZh} 字，超過單段 85 字上限（超出 ${metrics.totalZh - 85} 字）！請精簡句子至 85 字以內。`
           );
           return false;
         }
@@ -16766,7 +16766,7 @@
         if (metrics.step3AddedZh < metrics.requiredAddedZh) {
           this.highlightMissingField(
             this.currentStep === 3 ? textarea : null,
-            `✍️ 請在 Step 3 再親手補充至少 ${metrics.requiredAddedZh - metrics.step3AddedZh} 個不重複中文字（同時維持單段 60 字內）！`
+            `✍️ 請在 Step 3 再親手補充至少 ${metrics.requiredAddedZh - metrics.step3AddedZh} 個不重複中文字（同時維持單段 85 字內）！`
           );
           return false;
         }
@@ -17638,12 +17638,12 @@
         const specs = this.getIslandSentenceSpecs(islandIdx, e);
         const combined = specs.map(sp => sp.baseSentence || "").join("");
         const totalZh = this.countEffectiveZh(combined);
-        const isOver = totalZh > 60;
+        const isOver = totalZh > 85;
         if (bar) {
           bar.innerHTML = `
             <div style="padding: 10px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800; border: 1.5px solid ${isOver ? '#fca5a5' : '#86efac'}; background: ${isOver ? '#fef2f2' : '#f0fdf4'}; color: ${isOver ? '#b91c1c' : '#166534'}; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-              <span>${isOver ? `✂️ 五要素組裝後已達 ${totalZh} 中文字，超過單段 60 字上限（超出 ${totalZh - 60} 字）！請在上方精簡詞句。` : `📏 五要素組裝總字數符合精煉標準（進入第 2 步將直接進行修辭改寫）`}</span>
-              <span style="font-size: 15px; font-weight: 900;">${totalZh} / 60 字</span>
+              <span>${isOver ? `✂️ 五要素組裝後已達 ${totalZh} 中文字，超過單段 85 字上限（超出 ${totalZh - 85} 字）！請在上方精簡詞句。` : `📏 五要素組裝總字數符合精煉標準（進入第 2 步將直接進行修辭改寫）`}</span>
+              <span style="font-size: 15px; font-weight: 900;">${totalZh} / 85 字</span>
             </div>
           `;
         }
@@ -18000,8 +18000,8 @@
         progressBanner.id = "step2ProgressBanner";
         progressBanner.className = `step2-progress-banner ${remainingCount === 0 ? 'all-done' : ''}`;
         progressBanner.innerHTML = remainingCount === 0
-          ? `<span>🎉 太棒了！已完成 ${specs.length} / ${specs.length} 句的修辭改寫潤飾，檢查字數 ≤ 60 字即可前往 Step 3！</span>`
-          : `<span>✍️ 修辭改寫進度：已完成 ${completedCount} / ${specs.length} 句（先選修辭方向，再直接修改句子、保留 60 字內）</span>`;
+          ? `<span>🎉 太棒了！已完成 ${specs.length} / ${specs.length} 句的修辭改寫潤飾，檢查字數 ≤ 85 字即可前往 Step 3！</span>`
+          : `<span>✍️ 修辭改寫進度：已完成 ${completedCount} / ${specs.length} 句（先選修辭方向，再直接修改句子、保留 85 字內）</span>`;
         listContainer.appendChild(progressBanner);
 
         specs.forEach((spec, sIdx) => {
@@ -18037,7 +18037,7 @@
                   <span style="font-size: 13px; font-weight: 800; color: #0369a1;">${this.escapeHtmlText(chosenPrompt)}</span>
                   <button type="button" style="font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid #7dd3fc; background: #ffffff; color: #0369a1; font-weight: 800; cursor: pointer;" onclick="window.islandApp.resetStep2Sentence(${sIdx})">↺ 還原 Step 1 原句</button>
                 </div>
-                <textarea class="step2-tail-input" id="step2Tail_${sIdx}" rows="2" placeholder="請依【${this.escapeHtmlText(chosenTag.split("｜")[0])}】方向直接潤飾這句話（勿超出整段 60 字上限）..." oninput="window.islandApp.onStep2TailInput(${sIdx}, this.value)"></textarea>
+                <textarea class="step2-tail-input" id="step2Tail_${sIdx}" rows="2" placeholder="請依【${this.escapeHtmlText(chosenTag.split("｜")[0])}】方向直接潤飾這句話（勿超出整段 85 字上限）..." oninput="window.islandApp.onStep2TailInput(${sIdx}, this.value)"></textarea>
                 <div class="followup-card" id="step2Followup_${sIdx}"></div>
               </div>
               <div class="step2-fluency-tip">
@@ -18086,12 +18086,12 @@
         }
         const combinedText = this.getCombinedStep2Text(data);
         const draftZh = this.countEffectiveZh(combinedText);
-        const isOver = draftZh > 60;
+        const isOver = draftZh > 85;
         const budgetEl = document.getElementById("step2DraftBudget");
         if (budgetEl) {
           budgetEl.textContent = isOver
-            ? `✂️ 目前草稿 ${draftZh} / 60 字（超出 ${draftZh - 60} 字，請精簡）`
-            : `目前草稿 ${draftZh} / 60 字`;
+            ? `✂️ 目前草稿 ${draftZh} / 85 字（超出 ${draftZh - 85} 字，請精簡）`
+            : `目前草稿 ${draftZh} / 85 字`;
           budgetEl.style.color = isOver ? "#dc2626" : "#059669";
         }
         const evalSentence = (spec, idx) => {
@@ -18114,10 +18114,10 @@
         if (nextBtn) {
           if (isOver) {
             nextBtn.classList.add("step2-locked");
-            nextBtn.innerHTML = `<span>✂️ 目前草稿 ${draftZh} 字，請精簡至 60 字內</span>`;
+            nextBtn.innerHTML = `<span>✂️ 目前草稿 ${draftZh} 字，請精簡至 85 字內</span>`;
           } else if (remainingCount === 0) {
             nextBtn.classList.remove("step2-locked");
-            nextBtn.innerHTML = `<span>✅ 3 句修辭潤飾完成（${draftZh}/60 字）！前往第 3 步檢查 ➔</span>`;
+            nextBtn.innerHTML = `<span>✅ 3 句修辭潤飾完成（${draftZh}/85 字）！前往第 3 步檢查 ➔</span>`;
           } else {
             nextBtn.classList.add("step2-locked");
             nextBtn.innerHTML = `<span>🔒 還有 ${remainingCount} 句待選修辭或潤飾（點我跳至該句）</span>`;
@@ -18182,8 +18182,8 @@
         if (progressBanner) {
           progressBanner.className = `step2-progress-banner ${remainingCount === 0 ? 'all-done' : ''}`;
           progressBanner.innerHTML = remainingCount === 0
-            ? `<span>🎉 太棒了！已完成 ${specs.length} / ${specs.length} 句的修辭改寫潤飾，檢查字數 ≤ 60 字即可前往 Step 3！</span>`
-            : `<span>✍️ 修辭改寫進度：已完成 ${completedCount} / ${specs.length} 句（先選修辭方向，再直接修改句子、保留 60 字內）</span>`;
+            ? `<span>🎉 太棒了！已完成 ${specs.length} / ${specs.length} 句的修辭改寫潤飾，檢查字數 ≤ 85 字即可前往 Step 3！</span>`
+            : `<span>✍️ 修辭改寫進度：已完成 ${completedCount} / ${specs.length} 句（先選修辭方向，再直接修改句子、保留 85 字內）</span>`;
         }
 
         this.updateStep2PreviewAndBudget(data, specs, chosenFlags, tailsMap);
@@ -18419,14 +18419,14 @@
         }
         const countLabel = document.getElementById("charCountLabel");
         if (countLabel) {
-          countLabel.textContent = `${len} / 60 字｜總計 ${allTotalZh} / 300 字`;
-          countLabel.style.color = (len > 60 || allTotalZh > 300) ? "#dc2626" : "";
+          countLabel.textContent = `${len} / 85 字｜總計 ${allTotalZh} / 300 字`;
+          countLabel.style.color = (len > 85 || allTotalZh > 300) ? "#dc2626" : "";
         }
-        const pct = Math.min((len / 60) * 100, 100);
+        const pct = Math.min((len / 85) * 100, 100);
         const bar = document.getElementById("energyFill");
         if (bar) {
           bar.style.width = `${pct}%`;
-          bar.className = (len > 60 || allTotalZh > 300)
+          bar.className = (len > 85 || allTotalZh > 300)
             ? "energy-bar-fill over"
             : (len >= 35 ? "energy-bar-fill good" : "energy-bar-fill");
         }
@@ -18819,7 +18819,7 @@
 
         const pZhCounts = pList.map(p => this.countEffectiveZh(p));
         const totalAllZh = pZhCounts.reduce((a, b) => a + b, 0);
-        const overParaIdx = pZhCounts.findIndex(c => c > 60);
+        const overParaIdx = pZhCounts.findIndex(c => c > 85);
 
         if (slangError) {
           statusTag.textContent = "發現違規口語！";
@@ -18827,10 +18827,10 @@
           statusTag.style.color = "#c62828";
           dialogue.textContent = `🦈 波塞頓提醒：在第 ${slangError.island + 1} 座潛水站發現了非書面口語「${slangError.slang}」！請回到該站修改成優美的國語書面語！`;
         } else if (overParaIdx >= 0) {
-          statusTag.textContent = "有段落超過 60 字上限！✂️";
+          statusTag.textContent = "有段落超過 85 字上限！✂️";
           statusTag.style.background = "#fee2e2";
           statusTag.style.color = "#b91c1c";
-          dialogue.textContent = `🦈 第 ${overParaIdx + 1} 座潛水站目前有 ${pZhCounts[overParaIdx]} 個中文字，超過每段 60 字限制囉！建議回到該站稍微精簡一下！`;
+          dialogue.textContent = `🦈 第 ${overParaIdx + 1} 座潛水站目前有 ${pZhCounts[overParaIdx]} 個中文字，超過每段 85 字限制囉！建議回到該站稍微精簡一下！`;
         } else if (totalAllZh > 300) {
           statusTag.textContent = "總字數超過 300 字！✂️";
           statusTag.style.background = "#fee2e2";
@@ -18862,11 +18862,11 @@
           const hasEndPunct = /[。！？…」』]$/.test(p);
           const hasSlang = SLANG_FILTER.some(s => p.includes(s));
           const isShort = zhLen < 15;
-          const isOver = zhLen > 60;
+          const isOver = zhLen > 85;
           const warns = [];
           if (!p) warns.push("尚未寫作此段");
           else {
-            if (isOver) warns.push(`超過 60 字上限（目前 ${zhLen} 字）`);
+            if (isOver) warns.push(`超過 85 字上限（目前 ${zhLen} 字）`);
             if (isShort) warns.push("內容偏短，可再補充細節");
             if (!hasEndPunct) warns.push("句尾記得加上「。」或「！」");
             if (hasSlang) warns.push("含口語詞彙，建議修正");
@@ -18876,7 +18876,7 @@
           card.innerHTML = `
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <strong style="font-size:13.5px; color:#0f172a;">${labels[idx]}</strong>
-              <span style="font-size:12px; font-weight:800; color:${warns.length ? "#c2410c" : "#059669"};">${zhLen} / 60 字</span>
+              <span style="font-size:12px; font-weight:800; color:${warns.length ? "#c2410c" : "#059669"};">${zhLen} / 85 字</span>
             </div>
             <div style="font-size:12.5px; color:${warns.length ? "#b45309" : "#047857"}; font-weight:700; line-height:1.45;">
               ${warns.length ? "⚠️ " + warns.join("；") : "✅ 段落與句尾標點完整！"}
