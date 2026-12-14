@@ -36,6 +36,8 @@ var PROP_GEMINI_API_KEY = "GEMINI_API_KEY";
 var PROP_GEMINI_MODEL = "GEMINI_MODEL";
 var DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
 var AI_MIN_PARAGRAPH_CHARS = 30;
+var AI_MAX_PARAGRAPH_ZH = 85; // 單段純中文字數上限（對齊前端 85 字規範，超過直接通知老師退回）
+var AI_MAX_TOTAL_ZH = 300;    // 四段純中文字數總上限（對齊前端 300 字規範，超過直接通知老師退回）
 var AI_COOLDOWN_MS = 45000;   // 同位學生同一段 45 秒冷卻，避免打字自動存檔連發爆額度
 var AI_BATCH_LIMIT = 8;       // 單次手動／排程批次上限 8 筆（防 GAS 6 分鐘逾時與限流）
 var AI_BATCH_SLEEP_MS = 500;  // 批次呼叫間隔 0.5 秒
@@ -825,6 +827,64 @@ function isParagraphReadyForAi(text) {
   return compactLen >= AI_MIN_PARAGRAPH_CHARS;
 }
 
+function countChineseChars(text) {
+  var m = String(text || "").match(/[\u4e00-\u9fff]/g);
+  return m ? m.length : 0;
+}
+
+function analyzeWordLimitStatus(paragraphs) {
+  var p = paragraphs || ["", "", "", ""];
+  var paraZh = [];
+  var totalZh = 0;
+  var overParaDetails = [];
+  var stageNames = ["第1段", "第2段", "第3段", "第4段"];
+  for (var i = 0; i < 4; i++) {
+    var cnt = countChineseChars(p[i]);
+    paraZh.push(cnt);
+    totalZh += cnt;
+    if (cnt > AI_MAX_PARAGRAPH_ZH) {
+      overParaDetails.push(stageNames[i] + " " + cnt + "/" + AI_MAX_PARAGRAPH_ZH + "字(超" + (cnt - AI_MAX_PARAGRAPH_ZH) + ")");
+    }
+  }
+  var totalOver = totalZh > AI_MAX_TOTAL_ZH;
+  if (totalOver) {
+    overParaDetails.push("全篇總計 " + totalZh + "/" + AI_MAX_TOTAL_ZH + "字(超" + (totalZh - AI_MAX_TOTAL_ZH) + ")");
+  }
+  return {
+    paraZh: paraZh,
+    totalZh: totalZh,
+    totalOver: totalOver,
+    overParaDetails: overParaDetails,
+    hasOverLimit: overParaDetails.length > 0,
+    summaryText: overParaDetails.join("、")
+  };
+}
+
+function buildOverLimitParaRejection(paraIdx, zhCount) {
+  var stageNames = ["第一段（起）", "第二段（承）", "第三段（轉）", "第四段（合）"];
+  var overBy = zhCount - AI_MAX_PARAGRAPH_ZH;
+  return [
+    "【建議結論】🔴 建議退回（字數超過限制）",
+    "【系統檢核通知老師】",
+    "・字數超標：" + (stageNames[paraIdx] || ("第" + (paraIdx + 1) + "段")) + "純中文字數達 " + zhCount + " 字，超過單段 " + AI_MAX_PARAGRAPH_ZH + " 字上限（超出 " + overBy + " 字）。",
+    "・處置建議：已跳過 AI 批閱以節省額度，請老師直接退回請學生精簡至 " + AI_MAX_PARAGRAPH_ZH + " 字以內後再重審。",
+    "【💬 給學生叮嚀草稿（老師可複製修改）】",
+    "「這一段寫了 " + zhCount + " 個中文字，超過每段最多 " + AI_MAX_PARAGRAPH_ZH + " 字的規定囉！請刪掉重複或囉唆的詞句，留下最精采的畫面再重新送出。」"
+  ].join("\n");
+}
+
+function buildOverLimitFullRejection(limitStatus) {
+  return [
+    "【全文總評結論】🔴 建議直接退回修改（字數超過限制）",
+    "【字數超限檢核通知老師】",
+    "・目前四段純中文字數合計：" + limitStatus.totalZh + " 字（總長上限 " + AI_MAX_TOTAL_ZH + " 字；單段上限 " + AI_MAX_PARAGRAPH_ZH + " 字）。",
+    "・超標明細：" + limitStatus.summaryText + "。",
+    "・處置建議：請老師直接退回超標段落，待學生精簡符合字數規範後系統將自動補審。",
+    "【💬 給學生總評草稿（老師可複製修改）】",
+    "「整篇文章字數超過限制囉（" + limitStatus.summaryText + "）！請先回到超字的段落精簡句子，符合每段不超過 " + AI_MAX_PARAGRAPH_ZH + " 字、全篇不超過 " + AI_MAX_TOTAL_ZH + " 字，老師就能幫你繼續批改！」"
+  ].join("\n");
+}
+
 function createEmptyAiCacheRecord() {
   return {
     paraHashes: ["", "", "", ""],
@@ -1081,6 +1141,7 @@ function processStudentAiPreReview(ss, userId, payload, opts) {
 
   var p = (payload && payload.paragraphs) ? payload.paragraphs : ["", "", "", ""];
   var totalChars = p.join("").replace(/[\s\r\n]/g, "").length;
+  var limitStatus = analyzeWordLimitStatus(p);
   var meta = parseStudentReviewMeta(JSON.stringify(payload || {}), totalChars);
 
   var cacheEntry = opts.cacheEntry || loadAiCacheForUser(ss, userId);
@@ -1091,7 +1152,7 @@ function processStudentAiPreReview(ss, userId, payload, opts) {
   var anyAiUpdated = false;
   var pendingCount = 0;
 
-  // 1. 逐段初審（第 0～3 段）
+  // 1. 逐段初審（第 0～3 段；字數超過 85 純中文字直接產出退回通知，不浪費 Gemini 額度）
   for (var idx = 0; idx < 4; idx++) {
     var paraText = String(p[idx] || "").trim();
     if (!isParagraphReadyForAi(paraText)) {
@@ -1108,6 +1169,18 @@ function processStudentAiPreReview(ss, userId, payload, opts) {
         rec.paraPending[idx] = false;
         cacheChanged = true;
       }
+      continue;
+    }
+
+    // 🚨 單段純中文字數超過 85 字：直接通知老師退回，不送 Gemini API
+    if (limitStatus.paraZh[idx] > AI_MAX_PARAGRAPH_ZH) {
+      rec.paraHashes[idx] = h;
+      rec.paraReviews[idx] = buildOverLimitParaRejection(idx, limitStatus.paraZh[idx]);
+      rec.paraTimes[idx] = nowMs;
+      rec.paraPending[idx] = false;
+      rec.lastError = "";
+      cacheChanged = true;
+      anyAiUpdated = true;
       continue;
     }
 
@@ -1154,6 +1227,15 @@ function processStudentAiPreReview(ss, userId, payload, opts) {
         rec.fullPending = false;
         cacheChanged = true;
       }
+    } else if (limitStatus.hasOverLimit) {
+      // 🚨 有任何段落超過 85 字或全篇超過 300 字：直接通知老師退回，不送 Gemini API
+      rec.fullHash = fullHash;
+      rec.fullReview = buildOverLimitFullRejection(limitStatus);
+      rec.fullTime = nowMs;
+      rec.fullPending = false;
+      rec.lastError = "";
+      cacheChanged = true;
+      anyAiUpdated = true;
     } else {
       var fullCooldown = (source === "auto" && rec.fullTime > 0 && (nowMs - rec.fullTime) < AI_COOLDOWN_MS);
       if (fullCooldown || rateLimited || callsMade >= maxCalls) {
@@ -1264,7 +1346,7 @@ function formatAiCellDisplay(paraText, reviewText, isPending) {
   return isPending ? "⏳ 待補審（可點選「🤖 AI 批次初審／補審」立即完成）" : "⏳ 等待 AI 初審";
 }
 
-function buildAiStatusSummary(p, rec) {
+function buildAiStatusSummary(p, rec, limitStatus) {
   var readyCount = 0;
   var reviewedCount = 0;
   var pendingParts = [];
@@ -1278,10 +1360,12 @@ function buildAiStatusSummary(p, rec) {
   }
   var fullReady = (readyCount === 4);
   if (fullReady && rec.fullPending) pendingParts.push("全文總檢");
-  var lines = [
-    "逐段初審：" + reviewedCount + " / " + readyCount + " 段",
-    "全文總檢：" + (fullReady ? (rec.fullReview && !rec.fullPending ? "✅ 已完成" : "⏳ 待補審") : "（四段完成後觸發）")
-  ];
+  var lines = [];
+  if (limitStatus && limitStatus.hasOverLimit) {
+    lines.push("🚨 通知老師直接退回：" + limitStatus.summaryText);
+  }
+  lines.push("逐段初審：" + reviewedCount + " / " + readyCount + " 段");
+  lines.push("全文總檢：" + (fullReady ? (rec.fullReview && !rec.fullPending ? "✅ 已完成" : "⏳ 待補審") : "（四段完成後觸發）"));
   if (pendingParts.length > 0) {
     lines.push("⏳ 待補審：" + pendingParts.join("、"));
   }
@@ -1300,27 +1384,40 @@ function buildWorkbenchRowObject(ss, userId, fallbackName, tierLabel, p, totalCh
   var seatLabel = String(resolveStudentSeatLabel(ss, userId, fallbackName) || "");
   var userLabel = seatLabel + "\n(" + userId + ")";
   var meta = parseStudentReviewMeta(jsonStr, totalChars);
+  var limitStatus = analyzeWordLimitStatus(p);
   var readyCount = 0;
   for (var i = 0; i < 4; i++) {
     if (isParagraphReadyForAi(p[i])) readyCount++;
   }
   var infoLines = [
     "主題：" + meta.topicLabel + (meta.roleLabel ? "（" + meta.roleLabel + "）" : ""),
-    "層級：" + (tierLabel || "挑戰者") + "｜" + readyCount + "/4 段｜" + (totalChars || 0) + " 字",
+    "層級：" + (tierLabel || "挑戰者") + "｜" + readyCount + "/4 段｜純中文 " + limitStatus.totalZh + "/" + AI_MAX_TOTAL_ZH + " 字",
     approvalsText || ""
   ];
+  if (limitStatus.hasOverLimit) {
+    infoLines.unshift("🚨【字數超限・請直接退回】" + limitStatus.summaryText);
+  }
   if (meta.offTopicNote) infoLines.push(meta.offTopicNote);
 
   var fullDisplay = readyCount < 4
-    ? "（四段皆達 30 字後自動產出全文總檢）"
+    ? (limitStatus.hasOverLimit
+      ? ("🚨【字數超限・建議直接退回】" + limitStatus.summaryText)
+      : "（四段皆達 30 字後自動產出全文總檢）")
     : (rec.fullReview
       ? (rec.fullPending ? ("⏳【段落已更新，全文待重檢】\n\n" + rec.fullReview) : rec.fullReview)
-      : "⏳ 待補審（可點選「🤖 AI 批次初審／補審」立即完成）");
+      : (limitStatus.hasOverLimit ? buildOverLimitFullRejection(limitStatus) : "⏳ 待補審（可點選「🤖 AI 批次初審／補審」立即完成）"));
 
   var sortKey = (seatLabel.match(/\((\d+)\)/) || ["", "99999"])[1];
   return {
     cleanId: String(userId || "").trim().toLowerCase(),
     sortKey: sortKey,
+    hasOverLimit: limitStatus.hasOverLimit,
+    paraOverFlags: [
+      limitStatus.paraZh[0] > AI_MAX_PARAGRAPH_ZH,
+      limitStatus.paraZh[1] > AI_MAX_PARAGRAPH_ZH,
+      limitStatus.paraZh[2] > AI_MAX_PARAGRAPH_ZH,
+      limitStatus.paraZh[3] > AI_MAX_PARAGRAPH_ZH
+    ],
     leftCols: [
       userLabel,
       infoLines.join("\n"),
@@ -1330,7 +1427,7 @@ function buildWorkbenchRowObject(ss, userId, fallbackName, tierLabel, p, totalCh
       formatAiCellDisplay(p[3], rec.paraReviews[3], rec.paraPending[3]),
       fullDisplay
     ],
-    statusCol: buildAiStatusSummary(p, rec)
+    statusCol: buildAiStatusSummary(p, rec, limitStatus)
   };
 }
 
@@ -1405,6 +1502,16 @@ function upsertSingleWorkbenchRow(ss, userId, payload, rec, meta, totalChars) {
     targetRow = wb.getLastRow();
     applyWorkbenchRowStyling(wb, targetRow, 1);
   }
+  // 字數超限直接以淡紅底色醒目標註通知老師退回（恢復正常時自動復原白底，絕不覆蓋第 8～9 欄）
+  try {
+    var alertBg = rowObj.hasOverLimit ? "#fee2e2" : "#ffffff";
+    wb.getRange(targetRow, 2, 1, 1).setBackground(alertBg);
+    wb.getRange(targetRow, 10, 1, 1).setBackground(alertBg);
+    wb.getRange(targetRow, 7, 1, 1).setBackground(alertBg);
+    for (var pi = 0; pi < 4; pi++) {
+      wb.getRange(targetRow, 3 + pi, 1, 1).setBackground(rowObj.paraOverFlags[pi] ? "#fee2e2" : "#ffffff");
+    }
+  } catch (e) {}
 }
 
 function syncAiWorkbenchSheet(ss, mainSheet) {
@@ -1451,6 +1558,7 @@ function syncAiWorkbenchSheet(ss, mainSheet) {
     var savedTeacher = preservedTeacherCols[cleanId] || ["⏳ 待老師終審", ""];
     rowsOut.push({
       sortKey: rowObj.sortKey,
+      rowObj: rowObj,
       vals: rowObj.leftCols.concat([savedTeacher[0], savedTeacher[1], rowObj.statusCol])
     });
   }
@@ -1463,6 +1571,17 @@ function syncAiWorkbenchSheet(ss, mainSheet) {
     var matrix = rowsOut.map(function(item) { return item.vals; });
     wb.getRange(2, 1, matrix.length, 10).setValues(matrix);
     applyWorkbenchRowStyling(wb, 2, matrix.length);
+    for (var ri = 0; ri < rowsOut.length; ri++) {
+      var ro = rowsOut[ri].rowObj;
+      if (ro && ro.hasOverLimit) {
+        wb.getRange(2 + ri, 2, 1, 1).setBackground("#fee2e2");
+        wb.getRange(2 + ri, 7, 1, 1).setBackground("#fee2e2");
+        wb.getRange(2 + ri, 10, 1, 1).setBackground("#fee2e2");
+        for (var pj = 0; pj < 4; pj++) {
+          if (ro.paraOverFlags[pj]) wb.getRange(2 + ri, 3 + pj, 1, 1).setBackground("#fee2e2");
+        }
+      }
+    }
     try { wb.autoResizeRows(2, matrix.length); } catch (e) {}
   }
 

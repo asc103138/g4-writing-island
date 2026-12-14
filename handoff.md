@@ -1,5 +1,34 @@
 # handoff.md - 多 Agent 交接紀錄
 
+## 2026-12-14 AI 初審字數超限（單段 > 85 字／全篇 > 300 字）直接通知老師退回
+- **執行人**：Antigravity Agent
+- **本次完成重點（[ocean-writing-adventure/google_sheets_gas_code.js](file:///g:/我的雲端硬碟/115四上作文/ocean-writing-adventure/google_sheets_gas_code.js)）**：
+  1. 對齊前端純中文字數上限（`AI_MAX_PARAGRAPH_ZH = 85`、`AI_MAX_TOTAL_ZH = 300`），新增 `countChineseChars` 與 `analyzeWordLimitStatus`。
+  2. 單段超過 85 純中文字或四段合計超過 300 純中文字時，跳過呼叫 Gemini API（0 浪費額度），直接產出 `🔴 建議退回（字數超過限制）` 與可複製之學生精簡叮嚀草稿。
+  3. 於 `🤖 AI 教師批閱工作台` 自動以淡紅底色（`#fee2e2`）醒目標註狀態欄與超標欄位通知老師退回（學生精簡至上限內後自動復原白底並送審，全程不覆蓋老師手填第 8～9 欄）。
+  4. 修復 Google Drive 跨機同步產生的 `.git/refs/heads/main.lock`、`.git/refs/remotes/origin/main.lock` 與 `.git/index.lock` 殘留鎖定。
+- **實測驗證**：`node --check` 通過（0 錯誤），GAS 模擬測試 7 項＋字數超限 3 項（單段 > 85、總計 > 300、精簡復原）全數通過。
+
+## 2026-12-12 《我最○○的人》85字精煉寫作管線、3 句修辭改寫與第 2 段結構重構
+- **執行人**：Antigravity Agent
+- **已推送 Commit**：
+  - `2081bdb`：實作單段純中文字數上限（初版 60 字）與四段合計 ≤ 300 字雙重上限，精簡 Step 2 連接骨架。
+  - `915af7f`：依 RDQ 規格重構 Step 1～3 為「Step 1 源頭控字（不偷刪字）➔ Step 2 每段 3 句核心句修辭改寫潤飾 ➔ Step 3 刪除同儕佳作與去強制擴寫」。
+  - `baa3d8b`：將單段純中文字數上限由 60 字修正為 **85 字**（四段總長維持 ≤ 300 字）。
+  - `83ea6cc`：依 RDQ 規格重構**第 2 段（第 1 站「承・外貌與優點」）**為「雙格焦點外貌＋句型 B 切換頁籤＋時地／外貌／優點均衡結構＋85 字小提醒」。
+- **已確認 RDQ 規格卡**：
+  - [rdq/RDQ-spec-ocean-sentence-60char-20261212.md](file:///Users/tunyuan/Library/CloudStorage/GoogleDrive-asc103138@st.tc.edu.tw/我的雲端硬碟/115四上作文/rdq/RDQ-spec-ocean-sentence-60char-20261212.md)（`status: confirmed`, `revisions: 1`）
+  - [rdq/RDQ-spec-ocean-station1-85char-20261212.md](file:///Users/tunyuan/Library/CloudStorage/GoogleDrive-asc103138@st.tc.edu.tw/我的雲端硬碟/115四上作文/rdq/RDQ-spec-ocean-station1-85char-20261212.md)（`status: confirmed`, `revisions: 0`）
+- **即時決策紀錄（Fact）**：
+  - [2026-12-12] **去累加三步曲管線** — 原本「Step 1 填 5 要素 → Step 2 加寫後半句 → Step 3 強制擴寫」會使字數無限膨脹甚至被迫截字；改為 Step 1 源頭控字（≤ 85 字）並完整帶入 Step 2 分成 3 句核心句直接做修辭替換改寫，Step 3 取消強制再加字與刪除同儕佳作（影響檔案：`ocean-writing-adventure/index.html`、`sync_preview.py`、`preview-dev.html`）。
+  - [2026-12-12] **第 2 段雙格焦點外貌** — 原本 4 格身分證式外貌＋20 字優點外殼光系統模板就超過 60 字；改為「臉型髮型體型＋眼神五官譬喻」雙格焦點，新增「遠看…近看…」句型 B 與 85 字小提醒，均衡分配時地／外貌／優點篇幅。
+- **Lesson 行為教訓**：
+  - [x1] **網頁實機驗證**：凡進行本機或線上頁面實機測試時，優先使用 `ego-browser`（ego lite）執行，不要改用 Playwright MCP，以保持一致的個人環境與既有測試流程。
+- **實測驗證**：`node --check` 雙檔通過（`exit=0`）；**ego lite (`ego-browser`)** 實機驗證單段 ≤ 85 字／超限紅色攔截／四段總計 ≤ 300 字／無同儕佳作／第 2 段雙格焦點與句型 B 切換全數通過，Console `0` Errors。
+- **下一步**：
+  - 課堂學生實機操作驗證 85 字上限與第 2 段新引導句型之實際寫作流暢度。
+  - 若需更新檢核測試，可確認後再執行 `ego-browser upgrade`。
+
 ## 2026-12-07 低階學生平板啟動與渲染效能分級優化
 - **執行人**：Antigravity Agent
 - **已推送 Commit**：`f76af58`（`perf(ocean): add low-end tablet adaptive lite mode, reduce point lights, defer canyon & pause modal 3D`）
