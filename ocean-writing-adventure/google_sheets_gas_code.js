@@ -231,6 +231,32 @@ function doPost(e) {
   }
 }
 
+function ensureTeacherPassCheckboxColumn(sheet) {
+  if (!sheet) return;
+  try {
+    var m1 = String(sheet.getRange(1, 13).getValue() || "").trim();
+    if (m1 !== "教師人工勾選通過") {
+      sheet.getRange(1, 13)
+        .setValue("教師人工勾選通過")
+        .setFontWeight("bold")
+        .setBackground("#dcfce7")
+        .setFontColor("#14532d")
+        .setVerticalAlignment("middle")
+        .setHorizontalAlignment("center")
+        .setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+      sheet.setColumnWidth(13, 115);
+    }
+    var lastRow = sheet.getLastRow();
+    if (lastRow >= 2) {
+      var cbRange = sheet.getRange(2, 13, lastRow - 1, 1);
+      if (typeof cbRange.insertCheckboxes === "function") {
+        cbRange.insertCheckboxes();
+      }
+      cbRange.setHorizontalAlignment("center").setVerticalAlignment("middle");
+    }
+  } catch (e) {}
+}
+
 function getOrCreateSheet(ss) {
   var sheet = ss.getSheetByName(MAIN_SHEET_NAME);
   if (!sheet) {
@@ -247,10 +273,13 @@ function getOrCreateSheet(ss) {
       "全文總字數",
       "教師過關進度",
       "教師評語紀錄",
-      "完整狀態JSON"
+      "完整狀態JSON",
+      "教師人工勾選通過"
     ];
     sheet.appendRow(headers);
     applyMainSheetLayout(sheet);
+  } else {
+    ensureTeacherPassCheckboxColumn(sheet);
   }
   return sheet;
 }
@@ -262,7 +291,7 @@ function formatTierLabel(tier) {
 }
 
 function applyMainSheetLayout(sheet) {
-  var headerRange = sheet.getRange(1, 1, 1, 12);
+  var headerRange = sheet.getRange(1, 1, 1, 13);
   headerRange
     .setFontWeight("bold")
     .setBackground("#dcfce7")
@@ -274,8 +303,8 @@ function applyMainSheetLayout(sheet) {
   sheet.setFrozenRows(1);
   sheet.setFrozenColumns(2);
 
-  // 設定各欄最適閱覽寬度（E~H 四段落欄寬設為 360px 並自動折行，方便教師逐段閱讀）
-  var widths = [200, 100, 145, 95, 360, 360, 360, 360, 85, 190, 260, 110];
+  // 設定各欄最適閱覽寬度（E~H 四段落欄寬設為 360px 並自動折行，M 欄為教師人工勾選通過）
+  var widths = [200, 100, 145, 95, 360, 360, 360, 360, 85, 190, 260, 110, 115];
   for (var i = 0; i < widths.length; i++) {
     sheet.setColumnWidth(i + 1, widths[i]);
   }
@@ -283,7 +312,7 @@ function applyMainSheetLayout(sheet) {
 
 function formatMainRowRange(sheet, rowIndex) {
   if (rowIndex < 2) return;
-  var rowRange = sheet.getRange(rowIndex, 1, 1, 12);
+  var rowRange = sheet.getRange(rowIndex, 1, 1, 13);
   var bg = (rowIndex % 2 === 0) ? "#ffffff" : "#f8fafc";
 
   rowRange
@@ -313,6 +342,13 @@ function formatMainRowRange(sheet, rowIndex) {
     .setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP)
     .setFontColor("#94a3b8")
     .setFontSize(9);
+
+  // M：教師人工勾選通過核取方塊
+  var cbCell = sheet.getRange(rowIndex, 13);
+  if (typeof cbCell.insertCheckboxes === "function") {
+    cbCell.insertCheckboxes();
+  }
+  cbCell.setHorizontalAlignment("center").setVerticalAlignment("middle");
 
   sheet.autoResizeRows(rowIndex, 1);
 }
@@ -491,12 +527,12 @@ function formatAllRowsForGrading() {
       updatedNames.push([nextLabel]);
 
       var bg = (i % 2 === 0) ? "#ffffff" : "#f8fafc";
-      bgMatrix.push([bg, bg, bg, bg, bg, bg, bg, bg, bg, bg, bg, bg]);
+      bgMatrix.push([bg, bg, bg, bg, bg, bg, bg, bg, bg, bg, bg, bg, bg]);
     }
 
     sheet.getRange(2, 2, rowCount, 1).setValues(updatedNames);
 
-    var allBody = sheet.getRange(2, 1, rowCount, 12);
+    var allBody = sheet.getRange(2, 1, rowCount, 13);
     allBody
       .setBackgrounds(bgMatrix)
       .setVerticalAlignment("top")
@@ -517,6 +553,12 @@ function formatAllRowsForGrading() {
       .setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP)
       .setFontColor("#94a3b8")
       .setFontSize(9);
+
+    var cbAll = sheet.getRange(2, 13, rowCount, 1);
+    if (typeof cbAll.insertCheckboxes === "function") {
+      cbAll.insertCheckboxes();
+    }
+    cbAll.setHorizontalAlignment("center").setVerticalAlignment("middle");
 
     sheet.autoResizeRows(2, rowCount);
   }
@@ -2035,14 +2077,17 @@ function collectDailyProgressMetrics(ss, todayStr) {
   var allSeats = registry.allSeats;
   var seatSet = registry.seatSet;
 
-  // 僅統計正式座號清單內學生（排除測試帳號）
+  // 僅統計正式座號清單內學生（排除測試帳號）；若 M 欄「教師人工勾選通過」有打勾即直接視為通過
   var seatApprovalsMap = {};
   for (var i = 1; i < data.length; i++) {
     var uid = String(data[i][0] || "").trim();
     if (!uid) continue;
     var seatLabel = resolveStudentSeatLabel(ss, uid, data[i][1]);
     if (!seatSet[seatLabel]) continue;
-    seatApprovalsMap[seatLabel] = parseApprovalsFromRow(data[i]);
+    var isManualChecked = (data[i][12] === true || String(data[i][12] || "").trim().toUpperCase() === "TRUE");
+    seatApprovalsMap[seatLabel] = isManualChecked
+      ? [true, true, true, true]
+      : parseApprovalsFromRow(data[i]);
   }
 
   var prevSnap = loadPreviousDailySnapshot();
