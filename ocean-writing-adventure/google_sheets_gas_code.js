@@ -127,6 +127,7 @@ function onOpen() {
       .createMenu("🌊 海底作文試算表工具")
       .addItem("✨ 一鍵整理所有排版與批閱分頁", "formatAllRowsForGrading")
       .addItem("📋 檢查全班 28 人登入狀態", "checkClassLoginStatus")
+      .addItem("✏️ 立即同步教師修訂至學生雲端", "syncAllTeacherEditsToState")
       .addSeparator()
       .addItem("🤖 AI 批次初審／補審未完成項目（每次最多 8 筆）", "runBatchAiPreReviewMenu")
       .addItem("🔄 重新整理「🤖 AI 教師批閱工作台」版面", "refreshAiWorkbenchSheet")
@@ -180,8 +181,9 @@ function doPost(e) {
       // ① 先以短鎖安全寫入學生主表，確保 28 人併發不互踩且絕不因 AI 延遲影響存檔成功
       var lock = LockService.getScriptLock();
       var locked = lock.tryLock(10000);
+      var saveResult = null;
       try {
-        saveUserData(sheet, userId, postData);
+        saveResult = saveUserData(sheet, userId, postData);
       } finally {
         if (locked) lock.releaseLock();
       }
@@ -200,7 +202,11 @@ function doPost(e) {
 
       return ContentService.createTextOutput(JSON.stringify({
         success: true,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
+        hasTeacherRevision: !!(saveResult && saveResult.hasTeacherRevision),
+        teacherRevisedAt: (saveResult && saveResult.teacherRevisedAt) || 0,
+        teacherRevisedFlags: (saveResult && saveResult.teacherRevisedFlags) || [false, false, false, false],
+        paragraphs: (saveResult && saveResult.paragraphs) || postData.paragraphs || ["", "", "", ""]
       })).setMimeType(ContentService.MimeType.JSON);
     } else if (postData.action === "load") {
       var loadRes = loadUserData(sheet, userId);
@@ -606,6 +612,122 @@ function checkClassLoginStatus() {
   return summary;
 }
 
+function normalizeParagraphForCompare(text) {
+  return String(text != null ? text : "").replace(/\r\n/g, "\n");
+}
+
+function detectSheetParagraphEdits(sheetRow, parsed) {
+  var obj = (parsed && typeof parsed === "object") ? parsed : {};
+  var jsonParagraphs = Array.isArray(obj.paragraphs) ? obj.paragraphs : ["", "", "", ""];
+  var existingFlags = Array.isArray(obj.teacherRevisedFlags)
+    ? [!!obj.teacherRevisedFlags[0], !!obj.teacherRevisedFlags[1], !!obj.teacherRevisedFlags[2], !!obj.teacherRevisedFlags[3]]
+    : [false, false, false, false];
+
+  var mergedParagraphs = ["", "", "", ""];
+  var mergedFlags = existingFlags.slice();
+  var anyChanged = false;
+
+  for (var idx = 0; idx < 4; idx++) {
+    var sheetVal = normalizeParagraphForCompare(sheetRow ? sheetRow[4 + idx] : "");
+    var jsonVal = normalizeParagraphForCompare(jsonParagraphs[idx]);
+    if (sheetRow && sheetVal !== jsonVal) {
+      mergedParagraphs[idx] = sheetVal;
+      mergedFlags[idx] = true;
+      anyChanged = true;
+    } else {
+      mergedParagraphs[idx] = jsonVal;
+    }
+  }
+
+  var baseRevAt = Number(obj.teacherRevisedAt || 0);
+  var effectiveRevAt = anyChanged ? Math.max(baseRevAt + 1, Date.now()) : baseRevAt;
+
+  return {
+    changed: anyChanged,
+    paragraphs: mergedParagraphs,
+    teacherRevisedAt: effectiveRevAt,
+    teacherRevisedFlags: mergedFlags
+  };
+}
+
+function syncRowTeacherParagraphEdits(sheet, rowIndex) {
+  if (!sheet || rowIndex < 2) return false;
+  var rowVals = sheet.getRange(rowIndex, 1, 1, 12).getValues()[0];
+  var userId = String(rowVals[0] || "").trim();
+  if (!userId) return false;
+
+  var parsed = {};
+  var rawJson = rowVals[11];
+  if (rawJson) {
+    try {
+      parsed = JSON.parse(rawJson);
+    } catch (e) {
+      parsed = {};
+    }
+  }
+
+  var detected = detectSheetParagraphEdits(rowVals, parsed);
+  if (!detected.changed) return false;
+
+  parsed.paragraphs = detected.paragraphs;
+  parsed.teacherRevisedAt = detected.teacherRevisedAt;
+  parsed.teacherRevisedFlags = detected.teacherRevisedFlags;
+
+  var totalChars = detected.paragraphs.join("").replace(/[\s\r\n]/g, "").length;
+  sheet.getRange(rowIndex, 3).setValue(new Date());
+  sheet.getRange(rowIndex, 9).setValue(totalChars);
+  sheet.getRange(rowIndex, 12).setValue(JSON.stringify(parsed));
+  return true;
+}
+
+function onEdit(e) {
+  try {
+    if (!e || !e.range) return;
+    var sheet = e.range.getSheet();
+    if (!sheet || sheet.getName() !== MAIN_SHEET_NAME) return;
+
+    var startRow = e.range.getRow();
+    var numRows = e.range.getNumRows();
+    var startCol = e.range.getColumn();
+    var endCol = startCol + e.range.getNumColumns() - 1;
+
+    // 僅偵測「第一段（起）」(E=5) 到「第四段（合）」(H=8)
+    if (endCol < 5 || startCol > 8) return;
+    var lastRow = startRow + numRows - 1;
+    if (lastRow < 2) return;
+
+    var fromRow = Math.max(2, startRow);
+    for (var r = fromRow; r <= lastRow; r++) {
+      syncRowTeacherParagraphEdits(sheet, r);
+    }
+  } catch (err) {
+    // 靜默保護，避免影響教師在試算表輸入
+  }
+}
+
+function syncAllTeacherEditsToState() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = getOrCreateSheet(ss);
+  var lastRow = sheet.getLastRow();
+  var updatedCount = 0;
+
+  for (var r = 2; r <= lastRow; r++) {
+    if (syncRowTeacherParagraphEdits(sheet, r)) {
+      updatedCount++;
+    }
+  }
+
+  try {
+    var msg = updatedCount > 0
+      ? "已偵測並同步 " + updatedCount + " 位學生的段落修訂至雲端同步狀態！學生重新整理或切換至最終批改頁面即可看到老師修改後的內容。"
+      : "目前沒有偵測到新的試算表段落修訂（E～H 欄與雲端 JSON 已是最新一致狀態）。";
+    SpreadsheetApp.getUi().alert("✏️ 同步教師修訂結果", msg, SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch (e) {
+    // 非 UI 環境執行時忽略
+  }
+  return updatedCount;
+}
+
 function loadUserData(sheet, userId) {
   var data = sheet.getDataRange().getValues();
   var cleanId = String(userId).trim().toLowerCase();
@@ -614,7 +736,17 @@ function loadUserData(sheet, userId) {
       var jsonStr = data[i][11];
       try {
         var parsed = JSON.parse(jsonStr);
-        return { found: true, state: parsed, lastUpdated: data[i][2] };
+        var detected = detectSheetParagraphEdits(data[i], parsed);
+        parsed.paragraphs = detected.paragraphs;
+        parsed.teacherRevisedAt = detected.teacherRevisedAt;
+        parsed.teacherRevisedFlags = detected.teacherRevisedFlags;
+        return {
+          found: true,
+          state: parsed,
+          lastUpdated: data[i][2],
+          teacherRevisedAt: detected.teacherRevisedAt,
+          teacherRevisedFlags: detected.teacherRevisedFlags
+        };
       } catch (err) {
         return { found: true, raw: jsonStr, lastUpdated: data[i][2] };
       }
@@ -632,6 +764,41 @@ function saveUserData(sheet, userId, payload) {
     if (String(data[i][0]).trim().toLowerCase() === cleanId) {
       rowIndex = i + 1; // 1-based index
       break;
+    }
+  }
+
+  var hasTeacherRevision = false;
+  var effectiveRevAt = Number(payload.teacherRevisedAt || 0);
+  var effectiveFlags = Array.isArray(payload.teacherRevisedFlags)
+    ? [!!payload.teacherRevisedFlags[0], !!payload.teacherRevisedFlags[1], !!payload.teacherRevisedFlags[2], !!payload.teacherRevisedFlags[3]]
+    : [false, false, false, false];
+
+  if (rowIndex > 0) {
+    var existingRow = data[rowIndex - 1];
+    var existingParsed = {};
+    if (existingRow[11]) {
+      try {
+        existingParsed = JSON.parse(existingRow[11]);
+      } catch (parseErr) {
+        existingParsed = {};
+      }
+    }
+    var detected = detectSheetParagraphEdits(existingRow, existingParsed);
+    var studentAckAt = Number(payload.teacherRevisedAckAt || 0);
+    if (detected.teacherRevisedAt > studentAckAt) {
+      hasTeacherRevision = true;
+      effectiveRevAt = detected.teacherRevisedAt;
+      effectiveFlags = detected.teacherRevisedFlags;
+      payload.paragraphs = detected.paragraphs.slice();
+      payload.teacherRevisedAt = effectiveRevAt;
+      payload.teacherRevisedFlags = effectiveFlags.slice();
+    } else {
+      effectiveRevAt = Math.max(effectiveRevAt, Number(existingParsed.teacherRevisedAt || 0));
+      payload.teacherRevisedAt = effectiveRevAt;
+      if (!Array.isArray(payload.teacherRevisedFlags) && Array.isArray(existingParsed.teacherRevisedFlags)) {
+        effectiveFlags = existingParsed.teacherRevisedFlags.slice();
+        payload.teacherRevisedFlags = effectiveFlags;
+      }
     }
   }
 
@@ -672,6 +839,13 @@ function saveUserData(sheet, userId, payload) {
     // 僅在新增學生列時套用該列基礎格式，避免學生自動存檔期間整表重繪跳動
     formatMainRowRange(sheet, targetRow);
   }
+
+  return {
+    hasTeacherRevision: hasTeacherRevision,
+    teacherRevisedAt: effectiveRevAt,
+    teacherRevisedFlags: effectiveFlags,
+    paragraphs: p.slice()
+  };
 }
 
 // ==============================================================================

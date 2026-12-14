@@ -2965,12 +2965,15 @@
           </div>
         </div>
 
-        <div class="step-actions-bar">
+        <div class="step-actions-bar" style="flex-wrap: wrap; gap: 8px;">
           <button class="btn-step-prev" onclick="window.islandApp.goToStep(2)">
             <span>← 上一步：修改句子</span>
           </button>
           <button class="btn-step-next finish step2-locked" id="btnStep3Next" onclick="window.islandApp.goToStep(4)">
             <span>🔒 還有 4 層 PIRLS 檢核未打勾（點我跳至待勾題）</span>
+          </button>
+          <button type="button" id="btnStep3TeacherOverride" onclick="window.islandApp.openStep3TeacherBypassModal()" style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); color: #92400e; border: 1.5px solid #f59e0b; border-radius: 12px; padding: 10px 14px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);">
+            <span>🔓 老師密碼放行 ➔ 第 4 步</span>
           </button>
         </div>
       </div>
@@ -2990,7 +2993,13 @@
 
         <!-- 最終段落完整預覽卡 -->
         <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
-          <div style="font-size: 15px; font-weight: 900; color: var(--primary);">📄 本段作文最終預覽：</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <div style="font-size: 15px; font-weight: 900; color: var(--primary);">📄 本段作文最終預覽：</div>
+              <span id="finalTeacherRevisedBadge" style="display: none; font-size: 12px; font-weight: 900; color: #065f46; background: #d1fae5; border: 1px solid #6ee7b7; padding: 2px 9px; border-radius: 999px;">✏️ 老師已在試算表協助修訂</span>
+            </div>
+            <button type="button" id="btnSyncTeacherRevision" onclick="window.islandApp.manualPullTeacherRevision()" style="font-size: 12px; font-weight: 800; color: #0369a1; background: #e0f2fe; border: 1px solid #bae6fd; border-radius: 999px; padding: 4px 10px; cursor: pointer;">🔄 檢查老師修訂</button>
+          </div>
           <div id="finalParagraphPreview" style="font-size: 16.5px; line-height: 1.85; color: #1e293b; font-family: var(--font-serif); background: #f8fafc; padding: 12px 16px; border-radius: 10px; border: 1px solid #e2e8f0; white-space: pre-wrap;"></div>
         </div>
 
@@ -3021,6 +3030,27 @@
 
     </div>
   </aside>
+
+  <!-- 第三步驟：教師密碼直接放行彈窗 -->
+  <div class="modal-backdrop" id="step3TeacherBypassModalBackdrop">
+    <div class="teacher-modal-card" style="max-width: 390px;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 17px; font-weight: 900; color: #92400e;">🔓 教師審查放行（第 3 步 ➔ 第 4 步）</h3>
+        <button type="button" onclick="window.islandApp.closeStep3TeacherBypassModal()" style="background: none; font-size: 18px; cursor: pointer;">✕</button>
+      </div>
+      <div style="font-size: 13.5px; color: #475569; line-height: 1.6; background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px;">
+        若老師認為本段內容已符合要求，輸入教師通關密碼後即可略過第 3 步限制，直接進入第 4 步批改與啟航。
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px;">
+        <label for="step3TeacherBypassPwdInput" style="font-size: 13px; font-weight: 700; color: #555;">請輸入教師通關密碼</label>
+        <input type="password" id="step3TeacherBypassPwdInput" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();window.islandApp.confirmStep3TeacherBypass();}" style="padding: 8px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1; font-size: 16px;" placeholder="請輸入教師密碼">
+      </div>
+      <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px;">
+        <button type="button" onclick="window.islandApp.closeStep3TeacherBypassModal()" style="padding: 9px 14px; border-radius: 10px; background: #f1f5f9; color: #475569; font-weight: 800; border: 1px solid #cbd5e1; cursor: pointer;">取消</button>
+        <button type="button" id="btnConfirmStep3Bypass" onclick="window.islandApp.confirmStep3TeacherBypass()" style="padding: 9px 16px; border-radius: 10px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: #ffffff; font-weight: 900; border: none; cursor: pointer;">🔓 確認放行到第 4 步</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 教師批改認證彈窗 -->
   <div class="modal-backdrop" id="teacherModalBackdrop">
@@ -6869,6 +6899,9 @@
         this.teacherApprovals = [true, true, true, true];
         this.teacherStamps = ["", "", "", ""];
         this.teacherComments = ["", "", "", ""];
+        this.teacherRevisedAt = 0;
+        this.teacherRevisedAckAt = 0;
+        this.teacherRevisedFlags = [false, false, false, false];
         this.puzzleSelections = [
           [0, 0, 0, 0],
           [0, 0, 0, 0],
@@ -6944,6 +6977,11 @@
             this.teacherApprovals = [true, true, true, true];
             this.teacherStamps = data.teacherStamps || ["", "", "", ""];
             this.teacherComments = data.teacherComments || ["", "", "", ""];
+            this.teacherRevisedAt = Number(data.teacherRevisedAt || 0);
+            this.teacherRevisedAckAt = Number(data.teacherRevisedAckAt || 0);
+            this.teacherRevisedFlags = Array.isArray(data.teacherRevisedFlags)
+              ? [!!data.teacherRevisedFlags[0], !!data.teacherRevisedFlags[1], !!data.teacherRevisedFlags[2], !!data.teacherRevisedFlags[3]]
+              : [false, false, false, false];
             this.puzzleSelections = data.puzzleSelections || [
               [0, 0, 0, 0],
               [0, 0, 0, 0],
@@ -7018,6 +7056,9 @@
             teacherApprovals: this.teacherApprovals,
             teacherStamps: this.teacherStamps,
             teacherComments: this.teacherComments,
+            teacherRevisedAt: this.teacherRevisedAt || 0,
+            teacherRevisedAckAt: this.teacherRevisedAckAt || 0,
+            teacherRevisedFlags: this.teacherRevisedFlags || [false, false, false, false],
             puzzleSelections: this.puzzleSelections,
             elementSelections: this.elementSelections,
             step2ClozeData: this.step2ClozeData,
@@ -7093,6 +7134,9 @@
               teacherApprovals: this.teacherApprovals,
               teacherStamps: this.teacherStamps,
               teacherComments: this.teacherComments,
+              teacherRevisedAt: this.teacherRevisedAt || 0,
+              teacherRevisedAckAt: this.teacherRevisedAckAt || 0,
+              teacherRevisedFlags: this.teacherRevisedFlags || [false, false, false, false],
               elementSelections: this.elementSelections,
               puzzleSelections: this.puzzleSelections,
               step2ClozeData: this.step2ClozeData,
@@ -7110,6 +7154,16 @@
             });
             const resJson = await resp.json();
             if (resJson && resJson.success) {
+              if (resJson.hasTeacherRevision) {
+                const applied = this.applyTeacherRevisionFromServer(
+                  resJson.teacherRevisedAt,
+                  resJson.teacherRevisedFlags,
+                  resJson.paragraphs
+                );
+                if (applied && window.islandApp && window.islandApp.refreshAfterTeacherRevision) {
+                  window.islandApp.refreshAfterTeacherRevision({ notify: true });
+                }
+              }
               this.lastSyncTime = new Date().toLocaleTimeString("zh-TW", { hour: '2-digit', minute: '2-digit', second: '2-digit' });
               localStorage.setItem("g4_ocean_last_sync_time", this.lastSyncTime);
               return true;
@@ -7149,6 +7203,18 @@
             if (data.teacherApprovals) this.teacherApprovals = data.teacherApprovals;
             if (data.teacherStamps) this.teacherStamps = data.teacherStamps;
             if (data.teacherComments) this.teacherComments = data.teacherComments;
+            if (data.teacherRevisedAt) {
+              this.teacherRevisedAt = Number(data.teacherRevisedAt) || 0;
+              this.teacherRevisedAckAt = Math.max(this.teacherRevisedAckAt || 0, this.teacherRevisedAt);
+            }
+            if (Array.isArray(data.teacherRevisedFlags)) {
+              this.teacherRevisedFlags = [
+                !!data.teacherRevisedFlags[0],
+                !!data.teacherRevisedFlags[1],
+                !!data.teacherRevisedFlags[2],
+                !!data.teacherRevisedFlags[3]
+              ];
+            }
             if (data.elementSelections) this.elementSelections = data.elementSelections;
             if (data.puzzleSelections) this.puzzleSelections = data.puzzleSelections;
             if (data.step2ClozeData) this.step2ClozeData = data.step2ClozeData;
@@ -7180,6 +7246,59 @@
           }
         } catch (e) {
           console.warn("無法從雲端試算表讀取:", e);
+        }
+        return false;
+      }
+
+      applyTeacherRevisionFromServer(serverRevAt, serverFlags, serverParagraphs) {
+        const revAt = Number(serverRevAt || 0);
+        if (!revAt || revAt <= (this.teacherRevisedAckAt || 0)) return false;
+        if (!Array.isArray(serverParagraphs)) return false;
+
+        let changed = false;
+        const nextFlags = Array.isArray(this.teacherRevisedFlags)
+          ? [...this.teacherRevisedFlags]
+          : [false, false, false, false];
+
+        for (let i = 0; i < 4; i++) {
+          const incoming = typeof serverParagraphs[i] === "string" ? serverParagraphs[i] : this.paragraphs[i];
+          if (incoming !== this.paragraphs[i]) {
+            this.paragraphs[i] = incoming;
+            nextFlags[i] = true;
+            changed = true;
+          } else if (Array.isArray(serverFlags) && serverFlags[i]) {
+            nextFlags[i] = true;
+          }
+        }
+
+        this.teacherRevisedAt = Math.max(this.teacherRevisedAt || 0, revAt);
+        this.teacherRevisedAckAt = Math.max(this.teacherRevisedAckAt || 0, revAt);
+        this.teacherRevisedFlags = nextFlags;
+        this.saveState(true);
+        return changed;
+      }
+
+      async pullTeacherRevisionFromCloud() {
+        if (!this.currentUser || !this.gasApiUrl) return false;
+        try {
+          const resp = await fetch(this.gasApiUrl + "?action=load&user_id=" + encodeURIComponent(this.currentUser));
+          const res = await resp.json();
+          if (res && res.found && res.state) {
+            const s = res.state;
+            const revAt = Number(res.teacherRevisedAt || s.teacherRevisedAt || 0);
+            const flags = res.teacherRevisedFlags || s.teacherRevisedFlags;
+            const paragraphs = s.paragraphs;
+            const applied = this.applyTeacherRevisionFromServer(revAt, flags, paragraphs);
+            if (s.teacherApprovals) this.teacherApprovals = s.teacherApprovals;
+            if (s.teacherStamps) this.teacherStamps = s.teacherStamps;
+            if (s.teacherComments) this.teacherComments = s.teacherComments;
+            if (applied) {
+              this.saveState(true);
+            }
+            return applied;
+          }
+        } catch (e) {
+          console.warn("檢查教師試算表修訂失敗:", e);
         }
         return false;
       }
@@ -17026,7 +17145,17 @@
           if (finalEl) {
             finalEl.textContent = state.paragraphs[this.currentIsland] || "尚未填寫段落內容";
           }
+          const revBadge = document.getElementById("finalTeacherRevisedBadge");
+          if (revBadge) {
+            const isRevised = !!(state.teacherRevisedFlags && state.teacherRevisedFlags[this.currentIsland]);
+            revBadge.style.display = isRevised ? "inline-flex" : "none";
+          }
           this.updateTeacherUI(this.currentIsland);
+          if (state.currentUser && state.gasApiUrl) {
+            state.pullTeacherRevisionFromCloud().then((updated) => {
+              if (updated) this.refreshAfterTeacherRevision({ notify: true });
+            });
+          }
         }
         return true;
       }
@@ -18666,6 +18795,49 @@
         }
       }
 
+      openStep3TeacherBypassModal() {
+        if (state.teacherMode) {
+          this.applyStep3TeacherBypass();
+          return;
+        }
+        const backdrop = document.getElementById("step3TeacherBypassModalBackdrop");
+        const input = document.getElementById("step3TeacherBypassPwdInput");
+        if (input) input.value = "";
+        if (backdrop) backdrop.classList.add("open");
+        setTimeout(() => { if (input) input.focus(); }, 60);
+      }
+
+      closeStep3TeacherBypassModal() {
+        const backdrop = document.getElementById("step3TeacherBypassModalBackdrop");
+        if (backdrop) backdrop.classList.remove("open");
+      }
+
+      confirmStep3TeacherBypass() {
+        const input = document.getElementById("step3TeacherBypassPwdInput");
+        const pwd = input ? input.value.trim() : "";
+        if (pwd !== "40329") {
+          this.showToast("❌ 教師密碼錯誤！請重新輸入教師通關密碼。");
+          if (input) {
+            input.focus();
+            input.select();
+          }
+          return;
+        }
+        this.closeStep3TeacherBypassModal();
+        this.applyStep3TeacherBypass();
+      }
+
+      applyStep3TeacherBypass() {
+        const islandIdx = this.currentIsland;
+        const textarea = document.getElementById("paragraphInput");
+        if (textarea && islandIdx !== null && islandIdx !== undefined) {
+          state.paragraphs[islandIdx] = textarea.value;
+          state.saveState();
+        }
+        this.goToStep(4, { skipValidation: true });
+        this.showToast("🔓 教師密碼認證通過，已直接放行前往第 4 步批改！", 2600);
+      }
+
       approveParagraph() {
         if (!state.teacherMode) {
           const pwd = document.getElementById("teacherPwdInput").value;
@@ -18958,6 +19130,69 @@
         const backdrop = document.getElementById("guardianModalBackdrop");
         backdrop.classList.add("open");
         this.runGuardianReview();
+        if (state.currentUser && state.gasApiUrl) {
+          state.pullTeacherRevisionFromCloud().then((updated) => {
+            if (updated) {
+              this.refreshAfterTeacherRevision({ notify: true });
+            }
+          });
+        }
+      }
+
+      refreshAfterTeacherRevision({ notify = false } = {}) {
+        if (this.currentIsland !== null && this.currentIsland !== undefined) {
+          const finalEl = document.getElementById("finalParagraphPreview");
+          if (finalEl) {
+            finalEl.textContent = state.paragraphs[this.currentIsland] || "尚未填寫段落內容";
+          }
+          const revBadge = document.getElementById("finalTeacherRevisedBadge");
+          if (revBadge) {
+            const isRevised = !!(state.teacherRevisedFlags && state.teacherRevisedFlags[this.currentIsland]);
+            revBadge.style.display = isRevised ? "inline-flex" : "none";
+          }
+          if (this.currentStep === 3) {
+            const editor = document.getElementById("paragraphInput");
+            if (editor && editor.value !== (state.paragraphs[this.currentIsland] || "")) {
+              editor.value = state.paragraphs[this.currentIsland] || "";
+            }
+          }
+          this.updateTeacherUI(this.currentIsland);
+        }
+        const backdrop = document.getElementById("guardianModalBackdrop");
+        if (backdrop && backdrop.classList.contains("open")) {
+          this.runGuardianReview();
+        }
+        if (this.updateNavStepDots) this.updateNavStepDots();
+        if (notify) {
+          this.showToast("✏️ 老師已在試算表協助修訂你的段落，已同步顯示於最終批改頁面！", 3500);
+        }
+      }
+
+      async manualPullTeacherRevision() {
+        if (!state.currentUser || !state.gasApiUrl) {
+          this.showToast("⚠️ 請先登入學生帳號才能從試算表同步老師修訂喔！", 2600);
+          return;
+        }
+        const btn = document.getElementById("btnSyncTeacherRevision");
+        const oldText = btn ? btn.textContent : "";
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "⏳ 同步中...";
+        }
+        try {
+          const updated = await state.pullTeacherRevisionFromCloud();
+          if (updated) {
+            this.refreshAfterTeacherRevision({ notify: true });
+          } else {
+            this.refreshAfterTeacherRevision({ notify: false });
+            this.showToast("✅ 已確認最新進度（目前沒有新的試算表修訂）。", 2400);
+          }
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = oldText || "🔄 檢查老師修訂";
+          }
+        }
       }
 
       closeGuardianModal() {
@@ -19035,9 +19270,10 @@
           }
           const card = document.createElement("div");
           card.className = `treasure-card ${warns.length ? "has-warn" : ""}`;
+          const isTeacherRevised = !!(state.teacherRevisedFlags && state.teacherRevisedFlags[idx]);
           card.innerHTML = `
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <strong style="font-size:13.5px; color:#0f172a;">${labels[idx]}</strong>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong style="font-size:13.5px; color:#0f172a;">${labels[idx]}${isTeacherRevised ? ' <span style="font-size:11px; font-weight:900; color:#065f46; background:#d1fae5; border:1px solid #6ee7b7; padding:1px 6px; border-radius:999px; margin-left:4px;">✏️ 老師已修訂</span>' : ''}</strong>
               <span style="font-size:12px; font-weight:800; color:${warns.length ? "#c2410c" : "#059669"};">${zhLen} / 85 字</span>
             </div>
             <div style="font-size:12.5px; color:${warns.length ? "#b45309" : "#047857"}; font-weight:700; line-height:1.45;">
@@ -19391,7 +19627,11 @@
         setTimeout(async () => {
           if (!state.currentUser || !state.gasApiUrl) return;
           if (state.hasLocalWork()) {
-            // 本機已有作答內容：直接安全備份上傳，絕不以雲端空白紀錄覆蓋本機心血
+            // 先檢查老師是否在試算表有最新修訂，再安全備份上傳
+            const pulledRev = await state.pullTeacherRevisionFromCloud();
+            if (pulledRev) {
+              this.refreshAfterTeacherRevision({ notify: true });
+            }
             const ok = await state.syncToCloud(0);
             if (!ok) {
               // 班級同時重整若遇短暫併發延遲，3.5 秒後自動補送一次
