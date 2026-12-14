@@ -1,10 +1,11 @@
 # handoff.md - 多 Agent 交接紀錄
 
-## 2026-12-14（續）教師試算表修訂同步、第 3 步密碼放行、每日進度追蹤與成長圖表
+## 2026-12-14（續）教師試算表修訂同步、第 3 步密碼放行、每日進度追蹤與逐段勾選通過欄
 - **執行人**：Antigravity Agent
 - **已推送 Commit**：
   - `4d86516`：實作「教師試算表修訂同步至學生最終批改頁面」＋「第 3 步驟教師密碼直接放行第 4 步」。
   - `f498649`：依 RDQ 規格新增 GAS「每日完成段落數量與人數自動化追蹤、雙圖表生成與教師摘要日報」。
+  - `20ab79a` / `191916d`：新增 `學生作文進度總表` M～P 欄「☑️ 第一段(起)～第四段(合)通過」逐段核取方塊、一鍵跳轉選單並整合至每日統計通過條件。
 - **本次完成重點**：
   1. **試算表教師修訂雙向同步**（`google_sheets_gas_code.js`、`ocean-writing-adventure/index.html`、`preview-dev.html`）：
      - 教師於 `學生作文進度總表` E～H 欄直接修正學生段落時，GAS 透過 `onEdit(e)`、`detectSheetParagraphEdits()` 與選單「✏️ 立即同步教師修訂至學生雲端」同步更新 JSON 與 `teacherRevisedAt`/`teacherRevisedFlags`，並在 `saveUserData()` 阻擋學生舊版自動存檔覆蓋老師修改。
