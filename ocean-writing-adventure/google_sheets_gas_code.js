@@ -30,6 +30,8 @@ var REVIEW_SHEET_NAME = "教師批閱閱讀版";
 var ROSTER_SHEET_NAME = "學生名冊對照";
 var AI_WORKBENCH_SHEET_NAME = "🤖 AI 教師批閱工作台";
 var AI_CACHE_SHEET_NAME = "_AI初審快取";
+var DAILY_TRACKER_SHEET_NAME = "📈 每日成長追蹤";
+var PROP_DAILY_STUDENT_SNAPSHOT = "DAILY_STUDENT_APPROVAL_SNAPSHOT";
 
 // 🤖 Gemini AI 初審設定（金鑰絕不寫在程式碼中，僅存於 Apps Script Script Properties）
 var PROP_GEMINI_API_KEY = "GEMINI_API_KEY";
@@ -138,6 +140,10 @@ function onOpen() {
       .addItem("🧪 測試 Gemini API 連線", "testGeminiConnection")
       .addItem("⏱️ 開啟自動背景補審排程（每 5 分鐘補審）", "enableAutoAiTrigger")
       .addItem("⏹️ 關閉自動背景補審排程", "disableAutoAiTrigger")
+      .addSeparator()
+      .addItem("📊 立即執行今日進度統計與圖表", "runDailyProgressCheckMenu")
+      .addItem("📈 開啟每日 20:00 自動進度統計＋寄信", "enableDailyProgressTrigger")
+      .addItem("⏹️ 關閉每日自動進度統計", "disableDailyProgressTrigger")
       .addToUi();
   } catch (e) {
     // Web App 背景執行時無 UI 上下文，忽略即可
@@ -1914,6 +1920,474 @@ function disableAutoAiTrigger(silent) {
   if (!silent) {
     try {
       SpreadsheetApp.getUi().alert("⏹️ 已關閉自動背景補審排程", "共移除 " + removed + " 個排程。", SpreadsheetApp.getUi().ButtonSet.OK);
+    } catch (e) {}
+  }
+}
+
+// ==============================================================================
+// 📈 每日完成段落數量與人數自動化追蹤、原生圖表與教師摘要日報
+// ※ 僅統計正式座號清單（排除測試帳號），僅使用班級座號（絕不輸出真實姓名）
+// ==============================================================================
+
+function getOfficialSeatRegistry(ss) {
+  var seatSet = {};
+  for (var key in ACCOUNT_SEAT_MAP) {
+    if (Object.prototype.hasOwnProperty.call(ACCOUNT_SEAT_MAP, key)) {
+      seatSet[ACCOUNT_SEAT_MAP[key]] = true;
+    }
+  }
+
+  if (ss) {
+    var rosterSheet = ss.getSheetByName(ROSTER_SHEET_NAME);
+    if (rosterSheet) {
+      var rData = rosterSheet.getDataRange().getValues();
+      if (rData.length > 1) {
+        var hdr = rData[0].map(function(h) { return String(h || "").trim(); });
+        var idxSeat = hdr.indexOf("座號");
+        var idxCls = hdr.indexOf("班級");
+        for (var i = 1; i < rData.length; i++) {
+          var seatNum = idxSeat >= 0 ? Number(rData[i][idxSeat]) : 0;
+          var clsNum = idxCls >= 0 ? Number(rData[i][idxCls]) : 3;
+          if (seatNum > 0) {
+            var sPad = seatNum < 10 ? "0" + seatNum : String(seatNum);
+            seatSet["4年" + clsNum + "班 " + sPad + "號 (40" + clsNum + sPad + ")"] = true;
+          }
+        }
+      }
+    }
+  }
+
+  return {
+    seatSet: seatSet,
+    allSeats: Object.keys(seatSet).sort()
+  };
+}
+
+function formatShortSeatCode(seatLabel) {
+  var m = String(seatLabel || "").match(/(\d{2})號/);
+  if (m) return m[1] + "號";
+  return String(seatLabel || "").slice(0, 12);
+}
+
+function formatLocalDateYmd(dateObj) {
+  var d = dateObj || new Date();
+  try {
+    return Utilities.formatDate(d, Session.getScriptTimeZone() || "Asia/Taipei", "yyyy-MM-dd");
+  } catch (e) {
+    var y = d.getFullYear();
+    var m = ("0" + (d.getMonth() + 1)).slice(-2);
+    var day = ("0" + d.getDate()).slice(-2);
+    return y + "-" + m + "-" + day;
+  }
+}
+
+function parseApprovalsFromRow(row) {
+  var approvals = [false, false, false, false];
+  var rawJson = row && row[11];
+  if (rawJson) {
+    try {
+      var parsed = JSON.parse(rawJson);
+      if (parsed && Array.isArray(parsed.teacherApprovals)) {
+        for (var i = 0; i < 4; i++) {
+          approvals[i] = !!parsed.teacherApprovals[i];
+        }
+        return approvals;
+      }
+    } catch (e) {}
+  }
+
+  var textCol = String((row && row[9]) || "");
+  if (textCol) {
+    var segNames = ["起", "承", "轉", "合"];
+    for (var j = 0; j < 4; j++) {
+      if (textCol.indexOf(segNames[j] + ": ✅") >= 0) {
+        approvals[j] = true;
+      }
+    }
+  }
+  return approvals;
+}
+
+function loadPreviousDailySnapshot() {
+  try {
+    var raw = PropertiesService.getScriptProperties().getProperty(PROP_DAILY_STUDENT_SNAPSHOT);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") return parsed;
+    }
+  } catch (e) {}
+  return { date: "", counts: {}, completedStudents: 0, completedParagraphs: 0 };
+}
+
+function saveCurrentDailySnapshot(snapshotObj) {
+  try {
+    PropertiesService.getScriptProperties().setProperty(
+      PROP_DAILY_STUDENT_SNAPSHOT,
+      JSON.stringify(snapshotObj)
+    );
+  } catch (e) {}
+}
+
+function collectDailyProgressMetrics(ss, todayStr) {
+  var mainSheet = getOrCreateSheet(ss);
+  var data = mainSheet.getDataRange().getValues();
+  var registry = getOfficialSeatRegistry(ss);
+  var allSeats = registry.allSeats;
+  var seatSet = registry.seatSet;
+
+  // 僅統計正式座號清單內學生（排除測試帳號）
+  var seatApprovalsMap = {};
+  for (var i = 1; i < data.length; i++) {
+    var uid = String(data[i][0] || "").trim();
+    if (!uid) continue;
+    var seatLabel = resolveStudentSeatLabel(ss, uid, data[i][1]);
+    if (!seatSet[seatLabel]) continue;
+    seatApprovalsMap[seatLabel] = parseApprovalsFromRow(data[i]);
+  }
+
+  var prevSnap = loadPreviousDailySnapshot();
+  var prevCounts = (prevSnap && prevSnap.counts) || {};
+  var hasPrevDifferentDay = !!(prevSnap && prevSnap.date && prevSnap.date !== todayStr);
+
+  var completedStudents = 0;
+  var completedParagraphs = 0;
+  var paraCompletedCounts = [0, 0, 0, 0];
+  var incompleteSeats = [];
+  var stagnantSeats = [];
+  var currentCounts = {};
+
+  for (var s = 0; s < allSeats.length; s++) {
+    var label = allSeats[s];
+    var appr = seatApprovalsMap[label] || [false, false, false, false];
+    var studentDoneCount = 0;
+    for (var p = 0; p < 4; p++) {
+      if (appr[p]) {
+        studentDoneCount++;
+        paraCompletedCounts[p]++;
+      }
+    }
+    currentCounts[label] = studentDoneCount;
+    completedParagraphs += studentDoneCount;
+
+    if (studentDoneCount === 4) {
+      completedStudents++;
+    } else {
+      incompleteSeats.push(formatShortSeatCode(label) + "(" + studentDoneCount + "/4)");
+      if (hasPrevDifferentDay) {
+        var prevDone = Number(prevCounts[label] || 0);
+        if (studentDoneCount <= prevDone) {
+          stagnantSeats.push(formatShortSeatCode(label) + "(" + studentDoneCount + "/4)");
+        }
+      }
+    }
+  }
+
+  var totalOfficialStudents = allSeats.length;
+  var maxPossibleParagraphs = totalOfficialStudents * 4;
+  var completionRatePct = maxPossibleParagraphs > 0
+    ? Math.round((completedParagraphs / maxPossibleParagraphs) * 1000) / 10
+    : 0;
+
+  var deltaStudents = hasPrevDifferentDay ? (completedStudents - Number(prevSnap.completedStudents || 0)) : 0;
+  var deltaParagraphs = hasPrevDifferentDay ? (completedParagraphs - Number(prevSnap.completedParagraphs || 0)) : 0;
+
+  return {
+    date: todayStr,
+    totalOfficialStudents: totalOfficialStudents,
+    completedStudents: completedStudents,
+    completedParagraphs: completedParagraphs,
+    paraCompletedCounts: paraCompletedCounts,
+    completionRatePct: completionRatePct,
+    incompleteSeats: incompleteSeats,
+    stagnantSeats: stagnantSeats,
+    hasPrevDifferentDay: hasPrevDifferentDay,
+    deltaStudents: deltaStudents,
+    deltaParagraphs: deltaParagraphs,
+    currentCounts: currentCounts
+  };
+}
+
+function getOrCreateDailyTrackerSheet(ss) {
+  var sheet = ss.getSheetByName(DAILY_TRACKER_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(DAILY_TRACKER_SHEET_NAME);
+  }
+  var headers = [
+    "日期",
+    "全班應到人數",
+    "四段全過關人數",
+    "累計完成段落數",
+    "第一段(起)過關人數",
+    "第二段(承)過關人數",
+    "第三段(轉)過關人數",
+    "第四段(合)過關人數",
+    "全班段落完成率(%)",
+    "尚未全過關座號",
+    "進度停滯提醒座號"
+  ];
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.getRange(1, 1, 1, headers.length)
+      .setFontWeight("bold")
+      .setBackground("#0f766e")
+      .setFontColor("#ffffff")
+      .setHorizontalAlignment("center")
+      .setVerticalAlignment("middle")
+      .setWrap(true);
+    sheet.setFrozenRows(1);
+    sheet.setColumnWidth(1, 110);
+    for (var c = 2; c <= 9; c++) {
+      sheet.setColumnWidth(c, 125);
+    }
+    sheet.setColumnWidth(10, 260);
+    sheet.setColumnWidth(11, 240);
+  }
+  return sheet;
+}
+
+function upsertDailyTrackerRow(trackerSheet, metrics) {
+  var sheetLastRow = trackerSheet.getLastRow();
+  var targetRow = -1;
+  var lastDateRow = 1;
+
+  if (sheetLastRow >= 2) {
+    var dateVals = trackerSheet.getRange(2, 1, sheetLastRow - 1, 1).getValues();
+    for (var i = 0; i < dateVals.length; i++) {
+      var cellVal = dateVals[i][0];
+      var cellDateStr = (cellVal instanceof Date)
+        ? formatLocalDateYmd(cellVal)
+        : String(cellVal || "").trim();
+      if (cellDateStr) {
+        lastDateRow = i + 2;
+        if (cellDateStr === metrics.date) {
+          targetRow = i + 2;
+        }
+      }
+    }
+  }
+
+  var rowValues = [
+    metrics.date,
+    metrics.totalOfficialStudents,
+    metrics.completedStudents,
+    metrics.completedParagraphs,
+    metrics.paraCompletedCounts[0],
+    metrics.paraCompletedCounts[1],
+    metrics.paraCompletedCounts[2],
+    metrics.paraCompletedCounts[3],
+    metrics.completionRatePct,
+    metrics.incompleteSeats.length > 0 ? metrics.incompleteSeats.join("、") : "🎉 全班全數過關！",
+    metrics.stagnantSeats.length > 0
+      ? metrics.stagnantSeats.join("、")
+      : (metrics.hasPrevDifferentDay ? "✅ 今日無人停滯" : "（首次紀錄，明日開始比對停滯）")
+  ];
+
+  if (targetRow < 0) {
+    targetRow = lastDateRow + 1;
+    lastDateRow = targetRow;
+  }
+  trackerSheet.getRange(targetRow, 1, 1, rowValues.length).setValues([rowValues]);
+
+  trackerSheet.getRange(targetRow, 1).setNumberFormat("@").setHorizontalAlignment("center");
+  trackerSheet.getRange(targetRow, 2, 1, 8).setHorizontalAlignment("center");
+  trackerSheet.getRange(targetRow, 10, 1, 2).setWrap(true);
+
+  // 右側 M1:N5 寫入最新各段完成人數分布，供長條圖繪製
+  var stageDist = [
+    ["段落", "最新過關人數"],
+    ["第一段(起)", metrics.paraCompletedCounts[0]],
+    ["第二段(承)", metrics.paraCompletedCounts[1]],
+    ["第三段(轉)", metrics.paraCompletedCounts[2]],
+    ["第四段(合)", metrics.paraCompletedCounts[3]]
+  ];
+  trackerSheet.getRange(1, 13, 5, 2).setValues(stageDist);
+  trackerSheet.getRange(1, 13, 1, 2)
+    .setFontWeight("bold")
+    .setBackground("#1d4ed8")
+    .setFontColor("#ffffff")
+    .setHorizontalAlignment("center");
+  trackerSheet.setColumnWidth(13, 115);
+  trackerSheet.setColumnWidth(14, 115);
+
+  return Math.max(2, lastDateRow);
+}
+
+function updateDailyProgressCharts(trackerSheet, lastDataRow) {
+  try {
+    if (!trackerSheet || typeof trackerSheet.newChart !== "function") return;
+    var existing = trackerSheet.getCharts();
+    for (var i = 0; i < existing.length; i++) {
+      trackerSheet.removeChart(existing[i]);
+    }
+
+    var chartAnchorRow = Math.max(lastDataRow + 2, 7);
+
+    // 圖表 1：每日完成人數與完成段落數成長折線圖
+    var growthChart = trackerSheet.newChart()
+      .setChartType(Charts.ChartType.LINE)
+      .addRange(trackerSheet.getRange(1, 1, lastDataRow, 1))
+      .addRange(trackerSheet.getRange(1, 3, lastDataRow, 2))
+      .setNumHeaders(1)
+      .setOption("title", "📈 每日完成人數與完成段落數成長趨勢")
+      .setOption("legend", { position: "top" })
+      .setOption("pointSize", 6)
+      .setOption("curveType", "none")
+      .setOption("hAxis", { title: "日期" })
+      .setOption("vAxis", { title: "人數 / 段落數", minValue: 0 })
+      .setOption("width", 560)
+      .setOption("height", 320)
+      .setPosition(chartAnchorRow, 1, 0, 0)
+      .build();
+    trackerSheet.insertChart(growthChart);
+
+    // 圖表 2：最新各段（起／承／轉／合）完成人數分布長條圖
+    var stageChart = trackerSheet.newChart()
+      .setChartType(Charts.ChartType.COLUMN)
+      .addRange(trackerSheet.getRange(1, 13, 5, 2))
+      .setNumHeaders(1)
+      .setOption("title", "📊 最新各段（起／承／轉／合）完成人數分布")
+      .setOption("legend", { position: "none" })
+      .setOption("hAxis", { title: "文章段落" })
+      .setOption("vAxis", { title: "過關人數", minValue: 0 })
+      .setOption("width", 480)
+      .setOption("height", 320)
+      .setPosition(chartAnchorRow, 7, 0, 0)
+      .build();
+    trackerSheet.insertChart(stageChart);
+  } catch (chartErr) {
+    // 非圖表支援環境略過
+  }
+}
+
+function sendDailyProgressEmail(ss, metrics) {
+  try {
+    var recipient = "";
+    try {
+      recipient = Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail() || "";
+    } catch (e) {}
+    if (!recipient) return false;
+
+    var deltaStudentsTxt = metrics.hasPrevDifferentDay
+      ? "（較前日 " + (metrics.deltaStudents >= 0 ? "+" + metrics.deltaStudents : metrics.deltaStudents) + " 人）"
+      : "";
+    var deltaParasTxt = metrics.hasPrevDifferentDay
+      ? "（較前日 " + (metrics.deltaParagraphs >= 0 ? "+" + metrics.deltaParagraphs : metrics.deltaParagraphs) + " 段）"
+      : "";
+
+    var subject = "📊 [115四上作文] " + metrics.date + " 寫作進度日報（完成 " +
+      metrics.completedStudents + "/" + metrics.totalOfficialStudents + " 人・共 " +
+      metrics.completedParagraphs + " 段）";
+
+    var sheetUrl = ss && typeof ss.getUrl === "function" ? ss.getUrl() : "";
+    var lines = [
+      "老師您好，這是今日（" + metrics.date + "）《我最○○的人》班級寫作進度自動統計摘要：",
+      "",
+      "• 全班正式人數：" + metrics.totalOfficialStudents + " 人（已排除測試帳號）",
+      "• 四段全過關完成人數：" + metrics.completedStudents + " 人 " + deltaStudentsTxt,
+      "• 累計完成段落數（已蓋章過關）：" + metrics.completedParagraphs + " / " + (metrics.totalOfficialStudents * 4) + " 段（完成率 " + metrics.completionRatePct + "%） " + deltaParasTxt,
+      "",
+      "【各段過關人數分布】",
+      "  - 第一段（起）：" + metrics.paraCompletedCounts[0] + " 人",
+      "  - 第二段（承）：" + metrics.paraCompletedCounts[1] + " 人",
+      "  - 第三段（轉）：" + metrics.paraCompletedCounts[2] + " 人",
+      "  - 第四段（合）：" + metrics.paraCompletedCounts[3] + " 人",
+      "",
+      "【課堂提醒名單（僅顯示座號，不含真名）】",
+      "• 尚未四段全過關座號：" + (metrics.incompleteSeats.length > 0 ? metrics.incompleteSeats.join("、") : "全班已全數過關！"),
+      "• 進度停滯座號：" + (metrics.stagnantSeats.length > 0
+        ? metrics.stagnantSeats.join("、")
+        : (metrics.hasPrevDifferentDay ? "今日無人停滯" : "首次紀錄，明日開始比對"))
+    ];
+    if (sheetUrl) {
+      lines.push("");
+      lines.push("📈 查看試算表與每日成長圖表：" + sheetUrl);
+    }
+
+    MailApp.sendEmail(recipient, subject, lines.join("\n"));
+    return true;
+  } catch (mailErr) {
+    return false;
+  }
+}
+
+function runDailyProgressCheck(options) {
+  var opts = options || {};
+  var shouldSendEmail = opts.sendEmail !== false;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var todayStr = opts.dateOverride || formatLocalDateYmd(new Date());
+
+  var metrics = collectDailyProgressMetrics(ss, todayStr);
+  var trackerSheet = getOrCreateDailyTrackerSheet(ss);
+  var lastDataRow = upsertDailyTrackerRow(trackerSheet, metrics);
+  updateDailyProgressCharts(trackerSheet, lastDataRow);
+
+  saveCurrentDailySnapshot({
+    date: todayStr,
+    counts: metrics.currentCounts,
+    completedStudents: metrics.completedStudents,
+    completedParagraphs: metrics.completedParagraphs
+  });
+
+  var emailSent = false;
+  if (shouldSendEmail) {
+    emailSent = sendDailyProgressEmail(ss, metrics);
+  }
+
+  return {
+    metrics: metrics,
+    emailSent: emailSent
+  };
+}
+
+function runDailyProgressCheckMenu() {
+  var res = runDailyProgressCheck({ sendEmail: true });
+  var m = res.metrics;
+  var msg = "日期：" + m.date + "\n" +
+    "• 四段全過關完成人數：" + m.completedStudents + " / " + m.totalOfficialStudents + " 人\n" +
+    "• 累計完成段落數：" + m.completedParagraphs + " / " + (m.totalOfficialStudents * 4) + " 段（" + m.completionRatePct + "%）\n" +
+    "• 各段過關：起 " + m.paraCompletedCounts[0] + "｜承 " + m.paraCompletedCounts[1] + "｜轉 " + m.paraCompletedCounts[2] + "｜合 " + m.paraCompletedCounts[3] + "\n" +
+    "• 尚未全過關座號：" + (m.incompleteSeats.length ? m.incompleteSeats.join("、") : "全數過關") + "\n" +
+    "• 每日成長圖表已更新於「" + DAILY_TRACKER_SHEET_NAME + "」分頁！\n" +
+    (res.emailSent ? "✉️ 已同步寄送日報至您的 Gmail 信箱。" : "ℹ️ 本次未寄出 Email（可能尚未授權寄信權限或非有效信箱）。");
+  try {
+    SpreadsheetApp.getUi().alert("📊 今日進度統計完成", msg, SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch (e) {}
+  return res;
+}
+
+function enableDailyProgressTrigger() {
+  disableDailyProgressTrigger(true);
+  ScriptApp.newTrigger("runDailyProgressCheck")
+    .timeBased()
+    .everyDays(1)
+    .atHour(20)
+    .create();
+
+  // 立即建立今日快照與成長圖表（不重複寄信打擾，並確認權限）
+  runDailyProgressCheck({ sendEmail: false });
+
+  try {
+    SpreadsheetApp.getUi().alert(
+      "📈 已開啟每日自動進度追蹤與寄信排程",
+      "系統將於每天 20:00～21:00 自動統計正式座號的「完成人數」與「完成段落數」，更新「" +
+        DAILY_TRACKER_SHEET_NAME + "」分頁與成長圖表，並寄送摘要日報到您的信箱。\n\n✨ 已同步為您產生今日第一筆快照與圖表！",
+      SpreadsheetApp.getUi().ButtonSet.OK
+    );
+  } catch (e) {}
+}
+
+function disableDailyProgressTrigger(silent) {
+  var triggers = ScriptApp.getProjectTriggers();
+  var removed = 0;
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === "runDailyProgressCheck") {
+      ScriptApp.deleteTrigger(triggers[i]);
+      removed++;
+    }
+  }
+  if (!silent) {
+    try {
+      SpreadsheetApp.getUi().alert("⏹️ 已關閉每日自動進度追蹤排程", "共移除 " + removed + " 個排程。", SpreadsheetApp.getUi().ButtonSet.OK);
     } catch (e) {}
   }
 }
