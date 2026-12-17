@@ -456,6 +456,57 @@ function parseStudentReviewMeta(jsonStr, totalChars) {
   return meta;
 }
 
+function extractDraftCommentFromAiText(aiText) {
+  var raw = String(aiText || "").trim();
+  if (!raw) return "";
+
+  var markerRegex = /【\s*💬[^】]*】\s*\n?([\s\S]*?)(?=\n【|$)/;
+  var m = raw.match(markerRegex);
+  var picked = m && m[1] ? m[1].trim() : "";
+
+  if (!picked) {
+    var adviceMatch = raw.match(/・\s*處置建議：\s*([^\n]+)/);
+    if (adviceMatch && adviceMatch[1]) {
+      picked = adviceMatch[1].trim();
+    }
+  }
+
+  if (!picked) {
+    var lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+    picked = lines.length > 0 ? lines[lines.length - 1] : raw;
+  }
+
+  picked = picked.replace(/^「+/, "").replace(/」+$/, "").trim();
+  return picked;
+}
+
+function buildCopyableAiAdviceForStudent(aiRec) {
+  if (!aiRec) {
+    return "（尚未產生 AI 初審建議，請先執行「🤖 AI 批次初審／補審」）";
+  }
+  var blocks = [];
+  if (aiRec.fullReview) {
+    var fullDraft = extractDraftCommentFromAiText(aiRec.fullReview);
+    if (fullDraft) {
+      blocks.push("【全篇總評建議】\n" + fullDraft);
+    }
+  }
+  var segNames = ["第一段（起）", "第二段（承）", "第三段（轉）", "第四段（合）"];
+  var paraReviews = Array.isArray(aiRec.paraReviews) ? aiRec.paraReviews : [];
+  for (var i = 0; i < 4; i++) {
+    if (paraReviews[i]) {
+      var pDraft = extractDraftCommentFromAiText(paraReviews[i]);
+      if (pDraft) {
+        blocks.push("【" + segNames[i] + "】" + pDraft);
+      }
+    }
+  }
+  if (blocks.length === 0) {
+    return "（尚未產生 AI 初審建議，請先執行「🤖 AI 批次初審／補審」）";
+  }
+  return blocks.join("\n\n");
+}
+
 function syncTeacherReviewSheet(ss, mainSheet) {
   var reviewSheet = ss.getSheetByName(REVIEW_SHEET_NAME);
   if (!reviewSheet) {
@@ -463,11 +514,13 @@ function syncTeacherReviewSheet(ss, mainSheet) {
   }
 
   var mainData = mainSheet.getDataRange().getValues();
+  var aiCacheMap = loadAllAiCaches(ss);
   var headers = [
     "學生帳號 / 代號",
     "主題・對象 / 批閱狀態",
     "完整四段作文（教師直式批閱版）",
     "教師評語紀錄",
+    "💬 AI 初審給學生建議（可直接複製）",
     "最後更新時間"
   ];
 
@@ -478,11 +531,14 @@ function syncTeacherReviewSheet(ss, mainSheet) {
     .setFontColor("#1e3a8a")
     .setVerticalAlignment("middle")
     .setHorizontalAlignment("center");
+  reviewSheet.getRange(1, 5)
+    .setBackground("#ede9fe")
+    .setFontColor("#4c1d95");
 
   reviewSheet.setFrozenRows(1);
   reviewSheet.setFrozenColumns(1);
 
-  var colWidths = [180, 235, 680, 260, 145];
+  var colWidths = [180, 235, 620, 240, 340, 145];
   for (var c = 0; c < colWidths.length; c++) {
     reviewSheet.setColumnWidth(c + 1, colWidths[c]);
   }
@@ -499,6 +555,7 @@ function syncTeacherReviewSheet(ss, mainSheet) {
   for (var i = 1; i < mainData.length; i++) {
     var r = mainData[i];
     if (!r[0]) continue;
+    var cleanId = String(r[0] || "").trim().toLowerCase();
     var seatLabel = String(resolveStudentSeatLabel(ss, r[0], r[1]) || "");
     var userLabel = seatLabel + "\n(" + r[0] + ")";
     var meta = parseStudentReviewMeta(r[11], r[8]);
@@ -513,8 +570,10 @@ function syncTeacherReviewSheet(ss, mainSheet) {
     }
     var statusLabel = statusLines.join("\n");
     var essayText = formatParagraphReadingText([r[4], r[5], r[6], r[7]]);
+    var aiEntry = aiCacheMap[cleanId];
+    var copyableAdvice = buildCopyableAiAdviceForStudent(aiEntry ? aiEntry.record : null);
     var sortKey = (seatLabel.match(/\((\d+)\)/) || ["", "99999"])[1];
-    rowsOut.push({ sortKey: sortKey, vals: [userLabel, statusLabel, essayText, r[10] || "", r[2] || ""] });
+    rowsOut.push({ sortKey: sortKey, vals: [userLabel, statusLabel, essayText, r[10] || "", copyableAdvice, r[2] || ""] });
   }
 
   rowsOut.sort(function(a, b) {
@@ -523,13 +582,13 @@ function syncTeacherReviewSheet(ss, mainSheet) {
   var sortedVals = rowsOut.map(function(item) { return item.vals; });
 
   if (sortedVals.length > 0) {
-    var bodyRange = reviewSheet.getRange(2, 1, sortedVals.length, 5);
+    var bodyRange = reviewSheet.getRange(2, 1, sortedVals.length, 6);
     bodyRange.setValues(sortedVals);
 
     var bgMatrix = [];
     for (var j = 0; j < sortedVals.length; j++) {
       var bg = (j % 2 === 0) ? "#ffffff" : "#f8fafc";
-      bgMatrix.push([bg, bg, bg, bg, bg]);
+      bgMatrix.push([bg, bg, bg, bg, "#faf5ff", bg]);
     }
 
     bodyRange
@@ -541,13 +600,13 @@ function syncTeacherReviewSheet(ss, mainSheet) {
       .setBorder(true, true, true, true, true, true, "#cbd5e1", SpreadsheetApp.BorderStyle.SOLID);
 
     reviewSheet.getRange(2, 2, sortedVals.length, 1).setHorizontalAlignment("left");
-    reviewSheet.getRange(2, 5, sortedVals.length, 1).setNumberFormat("yyyy/mm/dd hh:mm");
+    reviewSheet.getRange(2, 6, sortedVals.length, 1).setNumberFormat("yyyy/mm/dd hh:mm");
     reviewSheet.autoResizeRows(2, sortedVals.length);
   }
 
   var newLastRow = 1 + sortedVals.length;
   if (prevLastRow > newLastRow) {
-    reviewSheet.getRange(newLastRow + 1, 1, prevLastRow - newLastRow, 5).clearContent().clearFormat();
+    reviewSheet.getRange(newLastRow + 1, 1, prevLastRow - newLastRow, 6).clearContent().clearFormat();
   }
 }
 
@@ -1864,9 +1923,10 @@ function refreshAiWorkbenchSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var mainSheet = getOrCreateSheet(ss);
   syncAiWorkbenchSheet(ss, mainSheet);
+  syncTeacherReviewSheet(ss, mainSheet);
   SpreadsheetApp.flush();
   try {
-    ss.toast("✅ 已更新「🤖 AI 教師批閱工作台」並完整保留教師終審欄！", "🌊 海底作文試算表工具", 4);
+    ss.toast("✅ 已更新「🤖 AI 教師批閱工作台」與「教師批閱閱讀版」之 AI 建議欄！", "🌊 海底作文試算表工具", 4);
   } catch (e) {}
 }
 
